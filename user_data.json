@@ -28,12 +28,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://bsky.app/profile/middleeasteye-rss.bsky.social/post/3n3m76lw2zx2h",
-      "time": "2026-12-01T12:01:25.561Z",
-      "updated_at": 1796126525879,
+      "key": "https://bsky.app/profile/madalenassim.bsky.social/post/3n3m7f6okbs2o",
+      "time": "2026-12-01T12:05:07.754Z",
+      "updated_at": 1796126719998,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1796126552065
+  "updated_at": 1796126720002
 }

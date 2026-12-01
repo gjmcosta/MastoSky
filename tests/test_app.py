@@ -5293,6 +5293,8 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         self.assertIn("notif-passive-thumb", js)
         self.assertIn(".notif-passive-preview", css)
         self.assertIn(".notif-passive-thumb", css)
+        self.assertIn("scrollbar-gutter: stable;", css)
+        self.assertNotIn(".notif.notif-passive .head img", css)
         self.assertIn("savedBox.hidden", js)
         self.assertIn('"Publicações em destaque"', js)
         self.assertNotIn('"Em Alta (Explorar)"', js)

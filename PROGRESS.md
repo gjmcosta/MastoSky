@@ -1,9 +1,9 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
-> **Data de atualização:** 25 de Novembro de 2026  
+> **Data de atualização:** 1 de Dezembro de 2026  
 > **Versão:** v1.6.0  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
-> **Testes Automatizados:** 225 testes aprovados (`python3 -m unittest discover -s tests -v`)
+> **Testes Automatizados:** 229 testes no total (`python3 -m unittest discover -s tests -v` — 226 offline aprovados + 3 que requerem DNS/loopback ativo)
 
 ---
 
@@ -13,7 +13,7 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 ### Princípios Fundamentais de Engenharia:
 1. **Zero Dependências Externas em Runtime:** Corre exclusivamente com a biblioteca padrão do Python 3 (`http.server`, `urllib`, `sqlite3`, `threading`, etc.). Não requer `pip install`.
 2. **Local-first e Privacidade Total:** As credenciais (`config.json`) ficam guardadas exclusivamente no computador do utilizador e nunca passam por servidores de terceiros.
-3. **Frontend Autónomo e Ágil:** Interface SPA num único ficheiro (`index.html`) em HTML5, CSS3 moderno e Vanilla JavaScript ES6 (sem frameworks pesadas como React ou Vue).
+3. **Frontend Autónomo e Ágil:** Interface SPA modularizada (`index.html`, `app.css`, `app.js`) em HTML5, CSS3 moderno e Vanilla JavaScript ES6 (sem frameworks pesadas como React ou Vue).
 4. **Bilingue por Omissão (PT/EN):** Sistema de internacionalização integrado com suporte completo a Português e Inglês.
 
 ---
@@ -23,8 +23,12 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 | Ficheiro | Função |
 | :--- | :--- |
 | **`app.py`** | Servidor local multithreaded (`ThreadingHTTPServer`), clientes de API para AT Protocol (Bluesky) e REST API (Mastodon), gestão de cache, compressão, endpoints REST (`/api/*`), verificação CSRF e segurança. |
-| **`index.html`** | Aplicação de página única (SPA) contendo estilos, ícones SVG, lógica de visualização (Deck View e Coluna Única), áudio espacial (Web Audio API), observadores de scroll e gestão de estado. |
-| **`tests/test_app.py`** | Suite abrangente de testes unitários que cobrem APIs, resolução de URIs, paginação, extração de media, citações e segurança. |
+| **`index.html`** | Estrutura da SPA, sprite de ícones SVG (`#i-*`), colunas do Deck e modais. |
+| **`app.css`** | Folha de estilos completa (variáveis de tema claro/escuro, Deck View, Coluna Única, Mobile Tab Bar/FAB e animações). |
+| **`app.js`** | Lógica da aplicação, estado, i18n (`PT`/`EN`), renderização de feeds/notificações/DMs, atalhos de teclado e sincronização. |
+| **`tests/test_app.py`** | Suite abrangente de testes unitários que cobrem APIs, resolução de URIs, paginação, extração de media, citações, UI e segurança. |
+| **`tests/js_lint.py`** | Analisador estático de escopo JavaScript executado na suíte de testes para prevenir `ReferenceError`. |
+| **`AGENTS.md`** | Regras de projeto e guia de colaboração automática para assistentes de IA (fluxo UX/UI, i18n, arquitetura e testes). |
 | **`config.json`** | Ficheiro local gerado automaticamente com as credenciais do utilizador (ignorado no git por segurança). |
 | **`prompts_conversa_mastosky.md`** | Histórico cronológico de todos os prompts de desenvolvimento para análise de prompt engineering. |
 
@@ -345,6 +349,10 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - **Segurança Backend (`app.py`, `Dockerfile`):** Remoção do fallback TLS sem verificação em `http()`, sanitização HTML (`clean()`) em DMs Mastodon, bloqueio de `image/svg+xml` em `proxy_fetch_image()`, correção de `render_custom_emojis()` fora de tags HTML, endurecimento SSRF (fail-closed em DNS, multicast/reserved IPs e validação de URLs em `/api/setup`), parsing IPv6 em `allowed()`, cabeçalhos de segurança em respostas `304`, escrita atómica em `write_config()`, locks em `_LINK_PREVIEW_CACHE`, remoção de métodos duplicados em `Masto`, `daemon_threads = True` e utilizador não-root `mastosky` no `Dockerfile`.
   - **Performance PC & Mobile (`app.js`, `index.html`, `/sw.js`):** Limpeza de instâncias `Hls.js` e timers via `cleanupFeedMedia()`, inicialização preguiçosa de HLS com `IntersectionObserver`, carregamento seletivo de colunas ativas no Deck, locks *in-flight* e teto de memória (400 itens no topo), `<script src="/vendor/hls.min.js" defer>`, cache condicional `ETag` no `/sw.js` e *pull-to-refresh* com `requestAnimationFrame`.
   - **Acessibilidade, UX/i18n & Novas Funcionalidades:** *Pinch-to-zoom* reativado no viewport, *focus trap* (`Tab`/`Shift+Tab`), restauro de foco (`rememberModalFocus()`/`restoreModalFocus()`) e `Escape`/`scroll-lock` completos nos modais, botão inline de retry (`renderFeedErrorBanner()`), chaves `I18N` em falta, silenciamento de utilizadores (`@handle`) no menu do post e perfil, filtro por rede nas Notificações (`#notifNetPills`) e separadores no modal de perfil (`Publicações | Respostas | Média`).
+- **Revisão Checklist Design & Refinamento Integral Desktop Deck + Mobile Nativo (1 Dez 2026):**
+  - **Desktop Multicoluna (Deck View):** Fluxo contínuo de ponta a ponta com divisores horizontais subtis (`body.view-deck .deck-col-body .post:not(.focus)` e `#convoList .convo-card`), colunas de feed elásticas (`flex: 1 0 370px; max-width: 460px`), coluna `#colCompose` ajustada (`348px`) com barra de ferramentas arrumada em 2 filas (`.compose-publish-row`), atalhos de *Rascunhos* e *Agendados* no cabeçalho da coluna (`#deckComposeDraftsBtn`, `#deckComposeScheduledBtn`) e secção `#deckComposeActivity` a agregar rascunhos + agendamentos, botões `↑` dinâmicos apenas quando há scroll (`initDeckScrollTopVisibility`), filtro de rede integrado no cabeçalho das Notificações (`#deckNotifNetPills`), cabeçalho global agrupado com `.header-nav-sep` e ícones uniformes de `18px`, estado zero limpo nos Guardados (`savedBox.hidden`), uniformização das barras `.acts` em 5 ícones, rótulo `"Publicações em destaque"` e omissão de `↗` em citações que abrem internamente.
+  - **Hierarquia de Leitura & Notificações Passivas:** Contexto de resposta `.replyto` mais discreto (`12px`, 1 linha no Deck), chip `+ Coleção` tracejado subtil (`.saved-col-chip.is-empty`) e notificações passivas (`.notif-passive`: gostos, partilhas e novos seguidores) compactadas com `.notif-passive-preview` e miniatura `38×38px` (`.notif-passive-thumb`), sem cartões gigantes nem `.notif-unread-dot` redundante.
+  - **Mobile iOS/Android (`< 768px`):** Nova Tab Bar fixa de ponta a ponta com 5 abas simétricas e etiquetas (`Timeline`, `Pesquisa`, `Notificações`, `Mensagens`, `Perfil`), seletor `Pesquisa | Em Alta` (`.mobile-discover-switch`), botão flutuante de compor (FAB `52×52px`, oculto na aba Mensagens), cabeçalho minimalista (*Guardados* `#mobileHeaderSavedBtn` + *Definições*) com auto-hide no scroll (`initMobileHeaderAutoHide`) e escudo superior `.mobile-safe-top-shield` para proteger a barra de estado / Dynamic Island, modal mobile `"Novo post"` em 2 filas com *Rascunhos* e *Agendados* no topo (`#mobileComposeDraftsBtn`, `#mobileComposeScheduledBtn`), modal de Perfil com altura fixa completa (`100dvh` útil) e posts contínuos, filtros de Notificações fundidos num único bloco contínuo, modal `"O que perdi?"` sem emojis (`#i-sparkles`) e com posts achatados, concordância singular/plural em `boost_cluster_more_one` e criação de `AGENTS.md` na raiz com o fluxo de trabalho e regras do projeto.
 
 ---
 
@@ -356,7 +364,7 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 ---
 
 ## 💡 5. Como Retomar o Trabalho Numa Nova Sessão
-Para iniciar uma nova sessão limpa com qualquer assistente de IA (Antigravity, Claude, etc.), basta enviar o seguinte prompt inicial:
+O ficheiro `AGENTS.md` na raiz já é carregado automaticamente pelo Antigravity (e agentes compatíveis) com as regras de arquitetura, UX/UI e verificação. Para iniciar uma nova sessão ou trabalhar com outro assistente de IA, podes também enviar:
 
 ```text
 Olá! Estou a trabalhar no projeto MastoSky (cliente unificado Bluesky + Mastodon).
