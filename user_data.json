@@ -30,12 +30,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://masto.pt/@jornalmapa/117679546767437720",
-      "time": "2026-11-25T22:56:21.094Z",
-      "updated_at": 1795647454340,
+      "key": "https://piaille.fr/@fukc/117707415173920160",
+      "time": "2026-12-01T11:01:46.000Z",
+      "updated_at": 1796122972350,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1795647454595
+  "updated_at": 1796122972604
 }

@@ -5196,6 +5196,42 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         ]:
             self.assertIn(marker, html)
 
+    def test_deck_desktop_visual_refinements(self):
+        root = Path(__file__).resolve().parent.parent
+        html_only = (root / "index.html").read_text(encoding="utf-8")
+        css = (root / "app.css").read_text(encoding="utf-8")
+        js = (root / "app.js").read_text(encoding="utf-8")
+
+        # 1. Agrupamento do cabeçalho com separador vertical
+        self.assertIn('class="header-nav-sep"', html_only)
+        self.assertIn(".header-nav-sep", css)
+
+        # 2. Botão "Topo" removido da coluna de composição e condicional nas restantes colunas
+        compose_start = html_only.index('id="colCompose"')
+        timeline_start = html_only.index('id="colTimeline"')
+        compose_block = html_only[compose_start:timeline_start]
+        self.assertNotIn("colComposeBody').scrollTo", compose_block)
+        self.assertIn("deck-act-btn deck-top-btn", html_only)
+        self.assertIn("body.view-deck .deck-col.is-scrolled .deck-top-btn", css)
+        self.assertIn("function initDeckScrollTopVisibility()", js)
+
+        # 3. Fluxo contínuo com divisores, colunas elásticas, coluna de composição mais estreita e topos leves
+        for marker in [
+            "flex: 1 0 370px;",
+            "body.view-deck .deck-col.deck-col-compose",
+            "body.view-deck .deck-col-body .post:not(.focus)",
+            "body.view-deck #colSaved .saved-col-pills",
+            ".notif.notif-passive",
+            "body.view-deck .replyto .pv",
+            ".acts button.act-save:hover .saved-col-chip.is-empty",
+        ]:
+            self.assertIn(marker, css)
+
+        # 4. Notificações passivas e agendamentos em #deckComposeActivity
+        self.assertIn("isPassiveNotif", js)
+        self.assertIn("notif-passive", js)
+        self.assertIn("scheduledItemsCache", js)
+
 
 if __name__ == "__main__":
     unittest.main()

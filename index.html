@@ -500,25 +500,6 @@
             data-i18n="deck.header_add_col" title="Adicionar coluna ao Deck"
             data-i18n-title="deck.add_col_btn">+ Coluna</button>
           <div class="header-nav-group">
-            <button type="button" class="header-nav-btn" id="mobileConnectBtn" title="Ligar Telemóvel / iPad"
-              data-i18n-title="header.mobile_connect_title" aria-label="Ligar Telemóvel / iPad">
-              <svg class="ico" style="width:16px;height:16px">
-                <use href="#i-phone" />
-              </svg>
-              <span id="headerLanBadge" class="header-lan-badge" hidden>LAN</span>
-            </button>
-            <button type="button" class="header-nav-btn" id="shortcutsBtn" title="Atalhos de teclado (?)"
-              data-i18n-title="header.shortcuts_title" aria-label="Atalhos de teclado">
-              <svg class="ico">
-                <use href="#i-keyboard" />
-              </svg>
-            </button>
-            <button type="button" class="header-nav-btn" id="themeToggleBtn" title="Alternar modo claro / escuro"
-              data-i18n-title="header.theme_toggle_title" aria-label="Alternar tema">
-              <svg class="ico" id="themeToggleIcon" style="width:16px;height:16px">
-                <use href="#i-moon" />
-              </svg>
-            </button>
             <button type="button" class="header-nav-btn" id="viewToggleBtn" title="Mudar para vista em colunas"
               data-i18n-title="header.view_mode_single_title" aria-label="Mudar visualização">
               <svg class="ico" id="viewToggleIcon">
@@ -529,6 +510,26 @@
               aria-label="Atualizar">
               <svg class="ico">
                 <use href="#i-refresh" />
+              </svg>
+            </button>
+            <span class="header-nav-sep" aria-hidden="true"></span>
+            <button type="button" class="header-nav-btn" id="mobileConnectBtn" title="Ligar Telemóvel / iPad"
+              data-i18n-title="header.mobile_connect_title" aria-label="Ligar Telemóvel / iPad">
+              <svg class="ico" style="width:16px;height:16px">
+                <use href="#i-phone" />
+              </svg>
+              <span id="headerLanBadge" class="header-lan-badge" hidden>LAN</span>
+            </button>
+            <button type="button" class="header-nav-btn" id="themeToggleBtn" title="Alternar modo claro / escuro"
+              data-i18n-title="header.theme_toggle_title" aria-label="Alternar tema">
+              <svg class="ico" id="themeToggleIcon" style="width:16px;height:16px">
+                <use href="#i-moon" />
+              </svg>
+            </button>
+            <button type="button" class="header-nav-btn" id="shortcutsBtn" title="Atalhos de teclado (?)"
+              data-i18n-title="header.shortcuts_title" aria-label="Atalhos de teclado">
+              <svg class="ico">
+                <use href="#i-keyboard" />
               </svg>
             </button>
             <button type="button" class="header-nav-btn" id="settingsBtn" title="Definições / Contas"
@@ -863,10 +864,6 @@
               title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
-            <button type="button" class="deck-act-btn" onclick="$('colComposeBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
-                <use href="#i-arrow-up" />
-              </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('compose')"
               title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
                 <use href="#i-close" />
@@ -901,7 +898,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn"
+            <button type="button" class="deck-act-btn deck-top-btn"
               onclick="$('colTimelineBody').scrollTo({top:0,behavior:'smooth'})" title="Topo"
               data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
@@ -987,7 +984,7 @@
             </span>
           </div>
           <div class="deck-col-actions">
-            <button type="button" class="deck-act-btn" onclick="$('colThreadBody').scrollTo({top:0,behavior:'smooth'})"
+            <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colThreadBody').scrollTo({top:0,behavior:'smooth'})"
               title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
@@ -1024,7 +1021,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn" onclick="$('colExploreBody').scrollTo({top:0,behavior:'smooth'})"
+            <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colExploreBody').scrollTo({top:0,behavior:'smooth'})"
               title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
@@ -1073,7 +1070,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn" onclick="$('colSearchBody').scrollTo({top:0,behavior:'smooth'})"
+            <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colSearchBody').scrollTo({top:0,behavior:'smooth'})"
               title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
@@ -1167,7 +1164,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn" onclick="$('colSavedBody').scrollTo({top:0,behavior:'smooth'})"
+            <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colSavedBody').scrollTo({top:0,behavior:'smooth'})"
               title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
@@ -1233,7 +1230,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn" onclick="$('colNotifsBody').scrollTo({top:0,behavior:'smooth'})"
+            <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colNotifsBody').scrollTo({top:0,behavior:'smooth'})"
               title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
@@ -1346,7 +1343,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn"
+            <button type="button" class="deck-act-btn deck-top-btn"
               onclick="$('colMessagesBody').scrollTo({top:0,behavior:'smooth'})" title="Topo"
               data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
@@ -1442,7 +1439,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn" onclick="$('colListsBody').scrollTo({top:0,behavior:'smooth'})"
+            <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colListsBody').scrollTo({top:0,behavior:'smooth'})"
               title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
@@ -1486,7 +1483,7 @@
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
-            <button type="button" class="deck-act-btn" onclick="$('colProfileBody').scrollTo({top:0,behavior:'smooth'})"
+            <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colProfileBody').scrollTo({top:0,behavior:'smooth'})"
               title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>

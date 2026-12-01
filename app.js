@@ -6733,8 +6733,9 @@
         const postKey = targetPost ? getPostKey(targetPost) : key;
         const isReplyTarget = Boolean(reply && targetPost && getPostKey(reply) === postKey);
         const isThreadTarget = Boolean(threadIt && targetPost && getPostKey(threadIt) === postKey);
+        const isPassiveNotif = n.kind === "like" || n.kind === "like_repost" || n.kind === "boost" || n.kind === "boost_repost" || n.kind === "follow" || n.kind === "follow_request";
 
-        const p = el("article", "post notif " + n.network + (isFresh ? " fresh" : "") + (isReplyTarget ? " is-reply-target" : "") + (isThreadTarget ? " is-thread-active" : ""));
+        const p = el("article", "post notif " + n.network + (isPassiveNotif ? " notif-passive" : "") + (isFresh ? " fresh" : "") + (isReplyTarget ? " is-reply-target" : "") + (isThreadTarget ? " is-thread-active" : ""));
         p.dataset.notifKey = key;
         if (postKey) p.dataset.postKey = postKey;
         if (isFresh) {
@@ -11531,14 +11532,18 @@
       }
     }
 
+    let scheduledItemsCache = [];
+
     function renderDeckComposeActivity() {
       const box = $("deckComposeActivity");
       if (!box) return;
       const drafts = getSavedDrafts();
+      const scheduled = (scheduledItemsCache || []).filter(it => it.status !== "published");
       box.hidden = false;
       box.replaceChildren();
 
-      if (!drafts.length) {
+      if (!drafts.length && !scheduled.length) {
+        box.classList.add("is-empty");
         const hint = el("div", "deck-compose-activity-hint");
         const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
         const mod = isMac ? "⌘" : "Ctrl";
@@ -11549,27 +11554,77 @@
         return;
       }
 
-      const head = el("div", "deck-compose-activity-head");
-      const title = el("span", null, t("drafts.modal_title"));
-      const count = el("span", null, String(drafts.length));
-      head.append(title, count);
-      box.append(head);
+      box.classList.remove("is-empty");
 
-      drafts.slice(0, 3).forEach(d => {
-        const btn = el("button", "deck-compose-activity-item");
-        btn.type = "button";
-        const ico = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        ico.setAttribute("class", "ico");
-        const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-        use.setAttribute("href", "#i-draft");
-        ico.append(use);
+      if (drafts.length) {
+        const head = el("div", "deck-compose-activity-head");
+        const title = el("span", null, t("drafts.modal_title"));
+        const count = el("span", null, String(drafts.length));
+        head.append(title, count);
+        box.append(head);
 
-        const preview = (d.text || (d.thread && d.thread[0] && d.thread[0].text) || "").trim() || t("drafts.media_only");
-        const txt = el("span", "deck-compose-activity-txt", preview);
-        const meta = el("span", "deck-compose-activity-meta", d.updatedAt ? ago(new Date(d.updatedAt).toISOString()) : "");
-        btn.append(ico, txt, meta);
-        btn.onclick = () => loadDraftFromLibrary(d.id);
-        box.append(btn);
+        drafts.slice(0, 3).forEach(d => {
+          const btn = el("button", "deck-compose-activity-item");
+          btn.type = "button";
+          const ico = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          ico.setAttribute("class", "ico");
+          const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+          use.setAttribute("href", "#i-draft");
+          ico.append(use);
+
+          const preview = (d.text || (d.thread && d.thread[0] && d.thread[0].text) || "").trim() || t("drafts.media_only");
+          const txt = el("span", "deck-compose-activity-txt", preview);
+          const meta = el("span", "deck-compose-activity-meta", d.updatedAt ? ago(new Date(d.updatedAt).toISOString()) : "");
+          btn.append(ico, txt, meta);
+          btn.onclick = () => loadDraftFromLibrary(d.id);
+          box.append(btn);
+        });
+      }
+
+      if (scheduled.length) {
+        const sHead = el("div", "deck-compose-activity-head");
+        if (drafts.length) sHead.style.marginTop = "4px";
+        const sTitle = el("span", null, t("scheduled.title"));
+        const sCount = el("span", null, String(scheduled.length));
+        sHead.append(sTitle, sCount);
+        box.append(sHead);
+
+        scheduled.slice(0, 3).forEach(it => {
+          const btn = el("button", "deck-compose-activity-item");
+          btn.type = "button";
+          const ico = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          ico.setAttribute("class", "ico");
+          const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+          use.setAttribute("href", "#i-calendar-clock");
+          ico.append(use);
+
+          const payload = it.payload || {};
+          const preview = (payload.text || (Array.isArray(payload.thread) && payload.thread[0] && payload.thread[0].text) || "").trim() || t("drafts.media_only");
+          const txt = el("span", "deck-compose-activity-txt", preview);
+          const meta = el("span", "deck-compose-activity-meta", it.scheduled_at ? formatScheduledTime(it.scheduled_at) : "");
+          btn.append(ico, txt, meta);
+          btn.onclick = () => openScheduledModal();
+          box.append(btn);
+        });
+      }
+    }
+
+    function initDeckScrollTopVisibility() {
+      const container = $("deckContainer");
+      if (!container) return;
+      container.querySelectorAll(".deck-col").forEach(col => {
+        const body = col.querySelector(".deck-col-body");
+        if (!body || body.dataset.scrollTopInit) return;
+        body.dataset.scrollTopInit = "1";
+        let rafPending = false;
+        body.addEventListener("scroll", () => {
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(() => {
+            rafPending = false;
+            col.classList.toggle("is-scrolled", body.scrollTop > 120);
+          });
+        }, { passive: true });
       });
     }
 
@@ -14046,7 +14101,6 @@
     };
 
     // --- AGENDAMENTO DE PUBLICAÇÕES (SCHEDULED POSTS) ---
-    let scheduledItemsCache = [];
 
     function toLocalDatetimeValue(unixSec) {
       const d = new Date(unixSec * 1000);
@@ -14074,6 +14128,7 @@
       } else {
         badge.hidden = true;
       }
+      renderDeckComposeActivity();
     }
 
     async function refreshScheduledBadge() {
@@ -16189,6 +16244,7 @@
     initSavedEvents();
     initConvoEvents();
     initDeckDragAndDrop();
+    initDeckScrollTopVisibility();
     initNewPostsPillDismissers();
     syncStatusAndAiConfig();
     updateLanBadges();
