@@ -395,6 +395,7 @@
           <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           <polyline points="9 22 9 12 15 12 15 22" />
         </svg>
+        <span class="side-nav-label" data-i18n="tabs.timeline">Timeline</span>
       </button>
       <button type="button" class="side-nav-btn" data-tab="explore" title="Em Alta" data-i18n-title="tabs.explore"
         aria-label="Em Alta">
@@ -411,6 +412,7 @@
           <circle cx="11" cy="11" r="7" />
           <line x1="16.5" y1="16.5" x2="21" y2="21" />
         </svg>
+        <span class="side-nav-label" data-i18n="tabs.search">Pesquisa</span>
       </button>
       <button type="button" class="side-nav-btn" data-tab="saved" title="Guardados" data-i18n-title="tabs.saved"
         aria-label="Guardados">
@@ -425,6 +427,7 @@
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
+        <span class="side-nav-label" data-i18n="tabs.notifs">Notificações</span>
         <span class="side-nav-badge" id="sideBadge" hidden><span class="star-badge star-badge-pulse" aria-hidden="true"></span><span
             id="sideBadgeCount"></span></span>
       </button>
@@ -434,6 +437,7 @@
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
+        <span class="side-nav-label" data-i18n="tabs.messages">Mensagens</span>
         <span class="side-nav-badge" id="sideMessagesBadge" hidden><span class="star-badge star-badge-pulse"
             aria-hidden="true"></span><span id="sideMessagesBadgeCount"></span></span>
       </button>
@@ -450,6 +454,7 @@
           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
           <circle cx="12" cy="7" r="4" />
         </svg>
+        <span class="side-nav-label" data-i18n="tabs.profile">Perfil</span>
       </button>
       <div class="side-nav-divider"></div>
       <button type="button" class="side-nav-btn side-nav-compose" id="sideComposeBtn" title="Novo post"
@@ -530,6 +535,12 @@
               data-i18n-title="header.shortcuts_title" aria-label="Atalhos de teclado">
               <svg class="ico">
                 <use href="#i-keyboard" />
+              </svg>
+            </button>
+            <button type="button" class="header-nav-btn mobile-only-header-btn" id="mobileHeaderSavedBtn"
+              onclick="setTab('saved')" title="Guardados" data-i18n-title="tabs.saved" aria-label="Guardados">
+              <svg class="ico">
+                <use href="#i-bookmark" />
               </svg>
             </button>
             <button type="button" class="header-nav-btn" id="settingsBtn" title="Definições / Contas"
@@ -1033,6 +1044,10 @@
         </div>
         <div class="deck-col-body" id="colExploreBody">
           <div id="pExplore" hidden>
+            <div class="mobile-discover-switch" role="tablist" aria-label="Descobrir">
+              <button type="button" class="mobile-discover-pill" data-discover-tab="search" onclick="setTab('search')" data-i18n="tabs.search">Pesquisa</button>
+              <button type="button" class="mobile-discover-pill active" data-discover-tab="explore" onclick="setTab('explore')" data-i18n="tabs.explore">Em Alta</button>
+            </div>
             <div class="lists-source-bar" id="exploreSourceBar">
               <svg class="ico" style="width:15px;height:15px;color:var(--accent);flex-shrink:0" aria-hidden="true">
                 <use href="#i-sparkles" />
@@ -1082,6 +1097,10 @@
         </div>
         <div class="deck-col-body" id="colSearchBody">
           <div id="pSearch" hidden>
+            <div class="mobile-discover-switch" role="tablist" aria-label="Descobrir">
+              <button type="button" class="mobile-discover-pill active" data-discover-tab="search" onclick="setTab('search')" data-i18n="tabs.search">Pesquisa</button>
+              <button type="button" class="mobile-discover-pill" data-discover-tab="explore" onclick="setTab('explore')" data-i18n="tabs.explore">Em Alta</button>
+            </div>
             <div class="search-box">
               <div class="search-input-wrap">
                 <input type="text" id="searchInput" placeholder="Pesquisar posts, @users ou #tags..."
@@ -2269,8 +2288,10 @@
       <div class="setup-box catchup-box">
         <div class="setup-header">
           <h2 id="catchUpTitle" style="display:inline-flex;align-items:center;gap:8px">
-            <span>✨</span>
-            <span data-i18n="catchup.title">O que perdi? (Catch-Up)</span>
+            <svg class="ico" style="width:18px;height:18px;color:var(--accent);flex-shrink:0" aria-hidden="true">
+              <use href="#i-sparkles" />
+            </svg>
+            <span data-i18n="catchup.title">O que perdi?</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeCatchUp" title="Fechar (Esc)"
             data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
@@ -2283,7 +2304,12 @@
             <button type="button" class="tl-pill active" data-cu-hours="12">12h</button>
             <button type="button" class="tl-pill" data-cu-hours="24">24h</button>
           </div>
-          <button type="button" class="send-sm" id="catchUpAiBtn" data-i18n="catchup.ai_btn">✨ Resumir com IA</button>
+          <button type="button" class="send-sm catchup-ai-btn" id="catchUpAiBtn">
+            <svg class="ico" style="width:14px;height:14px" aria-hidden="true">
+              <use href="#i-sparkles" />
+            </svg>
+            <span data-i18n="catchup.ai_btn">Resumir com IA</span>
+          </button>
         </div>
         <div id="catchUpMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
         <div id="catchUpAiBox" class="catchup-ai-box" hidden></div>

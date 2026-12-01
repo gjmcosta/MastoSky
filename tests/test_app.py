@@ -5232,6 +5232,40 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         self.assertIn("notif-passive", js)
         self.assertIn("scheduledItemsCache", js)
 
+    def test_mobile_ux_tabbar_fab_and_edge_to_edge_refinements(self):
+        root = Path(__file__).resolve().parent.parent
+        html_only = (root / "index.html").read_text(encoding="utf-8")
+        css = (root / "app.css").read_text(encoding="utf-8")
+        js = (root / "app.js").read_text(encoding="utf-8")
+
+        # 1. Atalho de Guardados no header mobile, switcher Pesquisa/Em Alta, etiquetas na tab bar e Catch-Up sem emoji
+        self.assertIn('id="mobileHeaderSavedBtn"', html_only)
+        self.assertIn('class="mobile-discover-switch"', html_only)
+        self.assertIn('class="side-nav-label"', html_only)
+        cu_start = html_only.index('id="catchUpOverlay"')
+        cu_end = html_only.index('id="readerOverlay"')
+        cu_block = html_only[cu_start:cu_end]
+        self.assertIn('#i-sparkles', cu_block)
+        self.assertNotIn("✨", cu_block)
+
+        # 2. Tab bar fixa de ponta a ponta, FAB de compor, auto-hide do topo, posts edge-to-edge, filtro 100% e Catch-Up limpo
+        for marker in [
+            "backdrop-filter: blur(14px);",
+            "bottom: calc(100% + 14px);",
+            ".top-nav-wrap.header-hidden",
+            "body:not(.view-deck) #deckContainer .post:not(.focus)",
+            "flex: 1 1 0;\n        justify-content: center;",
+            ".catchup-list .post",
+        ]:
+            self.assertIn(marker, css)
+
+        # 3. Auto-hide do cabeçalho, sincronização do atalho Guardados, plural de republicações e título Catch-Up limpo
+        self.assertIn("function initMobileHeaderAutoHide()", js)
+        self.assertIn("boost_cluster_more_one", js)
+        self.assertIn("mobileHeaderSavedBtn", js)
+        self.assertIn('"O que perdi?"', js)
+        self.assertNotIn("(Catch-Up)", js)
+
 
 if __name__ == "__main__":
     unittest.main()

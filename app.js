@@ -348,6 +348,7 @@
           empty_timeline: "Ainda não há posts para mostrar. Segue mais contas ou adiciona a outra rede!",
           filter_all: "Ambas",
           filter_no_boosts: "Sem boosts",
+          boost_cluster_more_one: "+ 1 republicação de {name}",
           boost_cluster_more: "+ {n} republicações de {name}",
           boost_cluster_less: "Recolher republicações de {name}",
           empty_filtered: "Nenhuma publicação corresponde aos filtros selecionados.",
@@ -365,9 +366,9 @@
         },
         catchup: {
           btn: "Resumo",
-          title: "O que perdi? (Catch-Up)",
+          title: "O que perdi?",
           desc: "Os destaques com mais interação da tua Timeline recente, num só olhar.",
-          ai_btn: "✨ Resumir com IA",
+          ai_btn: "Resumir com IA",
           ai_loading: "A gerar resumo da Timeline...",
           ai_not_configured: "Configura um fornecedor de IA (Gemini ou Ollama) nas Definições para gerar resumos automáticos.",
           meta: "{total} publicações nas últimas {hours}h · Top {shown} destaques",
@@ -1080,6 +1081,7 @@
           empty_timeline: "No posts yet. Follow more accounts or connect the other network!",
           filter_all: "Both",
           filter_no_boosts: "No reposts",
+          boost_cluster_more_one: "+ 1 more boost by {name}",
           boost_cluster_more: "+ {n} more boosts by {name}",
           boost_cluster_less: "Collapse boosts by {name}",
           empty_filtered: "No posts match the active filters.",
@@ -1097,9 +1099,9 @@
         },
         catchup: {
           btn: "Catch-Up",
-          title: "What Did I Miss? (Catch-Up)",
+          title: "What Did I Miss?",
           desc: "Top highlights with the highest engagement from your recent timeline.",
-          ai_btn: "✨ Summarize with AI",
+          ai_btn: "Summarize with AI",
           ai_loading: "Summarizing your timeline...",
           ai_not_configured: "Configure an AI provider (Gemini or Ollama) in Settings to generate AI summaries.",
           meta: "{total} posts in the last {hours}h · Top {shown} highlights",
@@ -5093,7 +5095,9 @@
       const updateToggle = () => {
         const label = isOpen
           ? t("feed.boost_cluster_less", { name: cluster.booster })
-          : t("feed.boost_cluster_more", { n: rest.length, name: cluster.booster });
+          : (rest.length === 1
+            ? t("feed.boost_cluster_more_one", { name: cluster.booster })
+            : t("feed.boost_cluster_more", { n: rest.length, name: cluster.booster }));
         toggleBtn.innerHTML =
           `<span class="boost-cluster-toggle-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-repost"/></svg><span></span></span>` +
           `<span>${isOpen ? "▴" : "▾"}</span>`;
@@ -7955,7 +7959,14 @@
         }
       }
       document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === newTab));
-      document.querySelectorAll(".side-nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === newTab));
+      document.querySelectorAll(".side-nav-btn[data-tab]").forEach(b => {
+        b.classList.toggle(
+          "active",
+          b.dataset.tab === newTab || (isCompactMobileViewport() && newTab === "explore" && b.dataset.tab === "search")
+        );
+      });
+      if ($("mobileHeaderSavedBtn")) $("mobileHeaderSavedBtn").classList.toggle("active", newTab === "saved");
+      if ($("topNavWrap")) $("topNavWrap").classList.remove("header-hidden");
       seenBefore = localStorage.getItem("notifSeen") || seenBefore;
       if (newTab === "explore" && !exploreItems.length) loadExplore();
       if (newTab === "profile" && !profileLoaded) loadProfile();
@@ -11626,6 +11637,36 @@
           });
         }, { passive: true });
       });
+    }
+
+    function initMobileHeaderAutoHide() {
+      const wrap = $("topNavWrap");
+      if (!wrap) return;
+      let lastY = window.scrollY || 0;
+      let rafPending = false;
+      window.addEventListener("scroll", () => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          if (!isCompactMobileViewport() || viewMode === "deck" || document.body.classList.contains("mobile-compose-open")) {
+            wrap.classList.remove("header-hidden");
+            lastY = window.scrollY || 0;
+            return;
+          }
+          const y = Math.max(0, window.scrollY || 0);
+          if (y <= 36) {
+            wrap.classList.remove("header-hidden");
+            lastY = y;
+          } else if (y - lastY > 12 && y > 72) {
+            wrap.classList.add("header-hidden");
+            lastY = y;
+          } else if (lastY - y > 8) {
+            wrap.classList.remove("header-hidden");
+            lastY = y;
+          }
+        });
+      }, { passive: true });
     }
 
     function updateDraftsBadge() {
@@ -16245,6 +16286,7 @@
     initConvoEvents();
     initDeckDragAndDrop();
     initDeckScrollTopVisibility();
+    initMobileHeaderAutoHide();
     initNewPostsPillDismissers();
     syncStatusAndAiConfig();
     updateLanBadges();
