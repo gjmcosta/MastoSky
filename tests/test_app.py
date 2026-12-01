@@ -5238,8 +5238,9 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         css = (root / "app.css").read_text(encoding="utf-8")
         js = (root / "app.js").read_text(encoding="utf-8")
 
-        # 1. Atalho de Guardados no header mobile, switcher Pesquisa/Em Alta, etiquetas na tab bar e Catch-Up sem emoji
+        # 1. Atalho de Guardados no header mobile, switcher Pesquisa/Em Alta, etiquetas na tab bar, pills de rede no cabeçalho do Deck e Catch-Up sem emoji
         self.assertIn('id="mobileHeaderSavedBtn"', html_only)
+        self.assertIn('id="deckNotifNetPills"', html_only)
         self.assertIn('class="mobile-discover-switch"', html_only)
         self.assertIn('class="side-nav-label"', html_only)
         cu_start = html_only.index('id="catchUpOverlay"')
@@ -5248,13 +5249,14 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         self.assertIn('#i-sparkles', cu_block)
         self.assertNotIn("✨", cu_block)
 
-        # 2. Tab bar fixa de ponta a ponta, FAB de compor, auto-hide do topo, posts edge-to-edge, filtro 100% e Catch-Up limpo
+        # 2. Tab bar fixa de ponta a ponta, FAB de compor, auto-hide do topo, posts edge-to-edge, filtro limpo e Catch-Up limpo
         for marker in [
             "backdrop-filter: blur(14px);",
             "bottom: calc(100% + 14px);",
             ".top-nav-wrap.header-hidden",
             "body:not(.view-deck) #deckContainer .post:not(.focus)",
-            "flex: 1 1 0;\n        justify-content: center;",
+            "body.view-deck #notifNetPills",
+            ".deck-notif-net-pills",
             ".catchup-list .post",
         ]:
             self.assertIn(marker, css)
@@ -5265,6 +5267,37 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         self.assertIn("mobileHeaderSavedBtn", js)
         self.assertIn('"O que perdi?"', js)
         self.assertNotIn("(Catch-Up)", js)
+
+    def test_checklist_design_desktop_polish_fixes(self):
+        root = Path(__file__).resolve().parent.parent
+        html_only = (root / "index.html").read_text(encoding="utf-8")
+        css = (root / "app.css").read_text(encoding="utf-8")
+        js = (root / "app.js").read_text(encoding="utf-8")
+
+        # 1. Cabeçalho de Notificações limpo e títulos truncados sem cortar crachás
+        self.assertNotIn("markAllNotifsReadHeadBtn", html_only)
+        self.assertIn('class="deck-col-title-text"', html_only)
+        self.assertIn(".deck-col-title-text", css)
+        self.assertIn(".deck-col-title .badge", css)
+
+        # 2. Compositor em 2 linhas limpas + atalhos de Rascunhos/Agendados no cabeçalho da coluna
+        self.assertIn('id="deckComposeDraftsBtn"', html_only)
+        self.assertIn('id="deckComposeScheduledBtn"', html_only)
+        self.assertIn('class="compose-publish-row"', html_only)
+        self.assertIn(".compose-publish-row", css)
+        self.assertIn("deckDraftsBadge", js)
+        self.assertIn("deckScheduledBadge", js)
+
+        # 3. Notificações passivas compactas com miniatura, zero-state em Guardados e consistência
+        self.assertIn("notif-passive-preview", js)
+        self.assertIn("notif-passive-thumb", js)
+        self.assertIn(".notif-passive-preview", css)
+        self.assertIn(".notif-passive-thumb", css)
+        self.assertIn("savedBox.hidden", js)
+        self.assertIn('"Publicações em destaque"', js)
+        self.assertNotIn('"Em Alta (Explorar)"', js)
+        self.assertIn("if (q.url && !q.ref)", js)
+        self.assertNotIn('el("button", "act-btn act-thread")', js)
 
 
 if __name__ == "__main__":

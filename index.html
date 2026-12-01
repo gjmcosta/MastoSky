@@ -520,14 +520,14 @@
             <span class="header-nav-sep" aria-hidden="true"></span>
             <button type="button" class="header-nav-btn" id="mobileConnectBtn" title="Ligar Telemóvel / iPad"
               data-i18n-title="header.mobile_connect_title" aria-label="Ligar Telemóvel / iPad">
-              <svg class="ico" style="width:16px;height:16px">
+              <svg class="ico">
                 <use href="#i-phone" />
               </svg>
               <span id="headerLanBadge" class="header-lan-badge" hidden>LAN</span>
             </button>
             <button type="button" class="header-nav-btn" id="themeToggleBtn" title="Alternar modo claro / escuro"
               data-i18n-title="header.theme_toggle_title" aria-label="Alternar tema">
-              <svg class="ico" id="themeToggleIcon" style="width:16px;height:16px">
+              <svg class="ico" id="themeToggleIcon">
                 <use href="#i-moon" />
               </svg>
             </button>
@@ -787,6 +787,10 @@
                 </svg>
                 <span id="scheduledBadge" class="drafts-badge" hidden>0</span>
               </button>
+            </div>
+          </div>
+          <div class="compose-publish-row">
+            <div class="compose-audience">
               <button type="button" class="tool tool--network" id="netToggleBtn" title="Rede onde publicar"
                 data-i18n-title="composer.net_target_title" aria-label="Rede onde publicar">
                 <svg class="ico" id="netToggleIcon">
@@ -801,34 +805,34 @@
                 </svg>
                 <span id="visToggleText" class="tool-label">Público</span>
               </button>
+              <select id="targetSelect" hidden></select>
+              <select id="mastoVisibility" hidden>
+                <option id="optVisPub" value="public" selected>Público</option>
+                <option id="optVisUnl" value="unlisted">Não listado</option>
+                <option id="optVisPriv" value="private">Seguidores</option>
+                <option id="optVisDir" value="direct">Direta</option>
+              </select>
             </div>
-            <select id="targetSelect" hidden></select>
-            <select id="mastoVisibility" hidden>
-              <option id="optVisPub" value="public" selected>Público</option>
-              <option id="optVisUnl" value="unlisted">Não listado</option>
-              <option id="optVisPriv" value="private">Seguidores</option>
-              <option id="optVisDir" value="direct">Direta</option>
-            </select>
-          </div>
-          <div class="bar-right">
-            <span class="draft-indicator" id="draftIndicator" title="Rascunho em curso guardado"
-              data-i18n-title="drafts.draft_saved_tip" hidden>
-              <span class="draft-indicator-dot"></span>
-              <span class="draft-indicator-text" data-i18n="drafts.draft_saved">Guardado</span>
-              <button type="button" class="draft-discard-link" id="discardComposerBtn" title="Descartar rascunho"
-                data-i18n-title="drafts.discard">✕</button>
-            </span>
-            <span class="count-wrap">
-              <span class="count-rings" id="countRings" aria-hidden="true"></span>
-              <span class="count" id="count"></span>
-            </span>
-            <button type="button" class="tool" id="scheduleOpenBtn" title="Agendar publicação"
-              data-i18n-title="scheduled.pick_btn_title" aria-label="Agendar publicação" disabled>
-              <svg class="ico">
-                <use href="#i-calendar-clock" />
-              </svg>
-            </button>
-            <button class="send" id="send" disabled data-i18n="composer.send">Publicar</button>
+            <div class="bar-right">
+              <span class="draft-indicator" id="draftIndicator" title="Rascunho em curso guardado"
+                data-i18n-title="drafts.draft_saved_tip" hidden>
+                <span class="draft-indicator-dot"></span>
+                <span class="draft-indicator-text" data-i18n="drafts.draft_saved">Guardado</span>
+                <button type="button" class="draft-discard-link" id="discardComposerBtn" title="Descartar rascunho"
+                  data-i18n-title="drafts.discard">✕</button>
+              </span>
+              <span class="count-wrap">
+                <span class="count-rings" id="countRings" aria-hidden="true"></span>
+                <span class="count" id="count"></span>
+              </span>
+              <button type="button" class="tool" id="scheduleOpenBtn" title="Agendar publicação"
+                data-i18n-title="scheduled.pick_btn_title" aria-label="Agendar publicação" disabled>
+                <svg class="ico">
+                  <use href="#i-calendar-clock" />
+                </svg>
+              </button>
+              <button class="send" id="send" disabled data-i18n="composer.send">Publicar</button>
+            </div>
           </div>
         </div>
         <div class="schedule-picker-bar" id="schedulePickerBar" hidden>
@@ -875,6 +879,16 @@
               title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
+            <button type="button" class="deck-act-btn deck-compose-head-btn" id="deckComposeDraftsBtn"
+              onclick="openDraftsModal()" title="Rascunhos" data-i18n-title="drafts.btn_title" aria-label="Rascunhos">
+              <svg class="ico" style="width:14px;height:14px"><use href="#i-draft" /></svg>
+              <span id="deckDraftsBadge" class="deck-head-mini-badge" hidden>0</span>
+            </button>
+            <button type="button" class="deck-act-btn deck-compose-head-btn" id="deckComposeScheduledBtn"
+              onclick="openScheduledModal()" title="Publicações agendadas" data-i18n-title="scheduled.btn_title" aria-label="Publicações agendadas">
+              <svg class="ico" style="width:14px;height:14px"><use href="#i-list" /></svg>
+              <span id="deckScheduledBadge" class="deck-head-mini-badge" hidden>0</span>
+            </button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('compose')"
               title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
                 <use href="#i-close" />
@@ -1226,7 +1240,7 @@
                 class="ico">
                 <use href="#i-drag-grip" />
               </svg></span>
-            <span class="deck-col-title"><span data-i18n="header.col_notifs">Notificações</span> <span class="badge"
+            <span class="deck-col-title"><span class="deck-col-title-text" data-i18n="header.col_notifs">Notificações</span> <span class="badge"
                 id="deckNotifsBadge" hidden onclick="markAllNotifsAsRead()" title="Marcar todas como lidas"
                 data-i18n-title="notifs.mark_all_read" style="cursor:pointer"><span class="star-badge"></span><span
                   id="deckBadgeCount"></span></span></span>
@@ -1240,11 +1254,18 @@
               title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
-            <button type="button" class="deck-act-btn" id="markAllNotifsReadHeadBtn" onclick="markAllNotifsAsRead()"
-              title="Marcar todas como lidas" data-i18n-title="notifs.mark_all_read"><svg class="ico"
-                style="width:14px;height:14px">
-                <use href="#i-check-all" />
-              </svg></button>
+            <div class="tl-filter-pills deck-notif-net-pills" id="deckNotifNetPills">
+              <button type="button" class="tl-pill active" data-notif-net="all" onclick="setNotifNet('all')"
+                title="Ambas" data-i18n-title="search.net_all" data-i18n="search.net_all">Ambas</button>
+              <button type="button" class="tl-pill" data-notif-net="bluesky" onclick="setNotifNet('bluesky')"
+                title="Bluesky" aria-label="Bluesky">
+                <svg class="ico net-ico-bsky" style="width:12px;height:12px"><use href="#i-brand-bsky" /></svg>
+              </button>
+              <button type="button" class="tl-pill" data-notif-net="mastodon" onclick="setNotifNet('mastodon')"
+                title="Mastodon" aria-label="Mastodon">
+                <svg class="ico net-ico-masto" style="width:12px;height:12px"><use href="#i-brand-masto" /></svg>
+              </button>
+            </div>
             <button type="button" class="deck-act-btn" onclick="loadNotifs()" title="Atualizar"
               data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
@@ -1307,7 +1328,7 @@
                 </button>
               </div>
             </div>
-            <div class="search-net-bar notif-net-bar" id="notifNetPills">
+            <div class="notif-net-bar" id="notifNetPills">
               <button type="button" class="filter-pill active" data-notif-net="all" onclick="setNotifNet('all')"
                 data-i18n="search.net_all">Ambas</button>
               <button type="button" class="filter-pill" data-notif-net="bluesky" onclick="setNotifNet('bluesky')"><svg
@@ -1341,7 +1362,7 @@
                 class="ico">
                 <use href="#i-drag-grip" />
               </svg></span>
-            <span class="deck-col-title"><span data-i18n="header.col_messages">Mensagens</span> <span class="badge"
+            <span class="deck-col-title"><span class="deck-col-title-text" data-i18n="header.col_messages">Mensagens</span> <span class="badge"
                 id="deckMessagesBadge" hidden><span class="star-badge star-badge-pulse"></span><span
                   id="deckMessagesBadgeCount"></span></span></span>
           </div>

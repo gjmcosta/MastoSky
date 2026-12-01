@@ -32,7 +32,7 @@
           profile: "Perfil"
         },
         lists: {
-          explore_trending: "Em Alta (Explorar)",
+          explore_trending: "Publicações em destaque",
           select_ph: "Escolher Feed ou Lista...",
           empty_none: "Nenhum Feed Bluesky ou Lista Mastodon encontrado.",
           loading: "A carregar feed...",
@@ -765,7 +765,7 @@
           profile: "Profile"
         },
         lists: {
-          explore_trending: "Trending (Explore)",
+          explore_trending: "Featured & Trending",
           select_ph: "Choose Feed or List...",
           empty_none: "No Bluesky Feeds or Mastodon Lists found.",
           loading: "Loading feed...",
@@ -1963,7 +1963,7 @@
         head.setAttribute("draggable", "true");
 
         head.ondragstart = (e) => {
-          if (e.target.closest(".deck-act-btn")) {
+          if (e.target.closest("button")) {
             e.preventDefault();
             return;
           }
@@ -3521,7 +3521,7 @@
         qWhen.title = fullDateStr(q.time);
         head.append(qWhen);
       }
-      if (q.url) {
+      if (q.url && !q.ref) {
         const ext = el("a", "quote-ext-link", "↗");
         ext.href = su(q.url) || "#";
         ext.target = "_blank";
@@ -4192,6 +4192,12 @@
 
       renderSavedCollectionsBar(allSaved, cols);
 
+      const savedBox = document.querySelector("#pSaved .saved-box");
+      const isColFormOpen = Boolean($("savedColFormRow") && !$("savedColFormRow").hidden);
+      if (savedBox) {
+        savedBox.hidden = (allSaved.length === 0 && cols.length === 0 && !savedFilterQuery && !isColFormOpen);
+      }
+
       let filtered = allSaved;
 
       if (savedFilterCollection === "none") {
@@ -4818,22 +4824,6 @@
       };
 
       acts.append(bR, bB, bL, bS);
-
-      const hasReplies = Number(it.replies || 0) > 0;
-      const isReply = Boolean(it.is_reply || (it.reply_to && (it.reply_to.name || it.reply_to.text)));
-      const isConversation = hasReplies || isReply;
-
-      if (!o.focus && isConversation) {
-        const bT = el("button", "act-btn act-thread");
-        bT.title = t("actions.view_thread") + (hasReplies ? " (" + it.replies + ")" : "");
-        bT.setAttribute("aria-label", t("actions.view_thread"));
-        bT.innerHTML = ICONS.thread;
-        bT.onclick = (e) => {
-          e.stopPropagation();
-          openThread(it, false, p);
-        };
-        acts.append(bT);
-      }
 
       const bMore = buildPostMoreButton(it, p, body, acts, { allowOwnActions: true });
       if (bMore) acts.append(bMore);
@@ -6565,7 +6555,7 @@
     function setNotifNet(net) {
       currentNotifNet = net || "all";
       localStorage.setItem("mastosky_notif_net", currentNotifNet);
-      document.querySelectorAll("#notifNetPills .filter-pill").forEach(p => {
+      document.querySelectorAll("[data-notif-net]").forEach(p => {
         p.classList.toggle("active", p.dataset.notifNet === currentNotifNet);
       });
       renderNotifs();
@@ -6658,7 +6648,7 @@
       document.querySelectorAll("#notifFilterPills .filter-pill").forEach(p => {
         p.classList.toggle("active", p.dataset.notifFilter === currentNotifFilter);
       });
-      document.querySelectorAll("#notifNetPills .filter-pill").forEach(p => {
+      document.querySelectorAll("[data-notif-net]").forEach(p => {
         p.classList.toggle("active", p.dataset.notifNet === currentNotifNet);
       });
 
@@ -6838,15 +6828,43 @@
         const notifMutedMatch = muteMode !== "hide" ? getMutedMatch(n) : null;
         const notifBodyTarget = createMutedContentWrapper(p, notifMutedMatch);
         const hasMedia = n.media && n.media.length;
-        if (n.html && (!hasMedia || !n.html.includes("📷 [Imagem]"))) {
-          const b = el("div", "body");
-          b.innerHTML = n.html;
-          b.addEventListener("click", (e) => handlePostHtmlClicks(e, n.network));
-          notifBodyTarget.append(b);
+        if (isPassiveNotif) {
+          const thumbItem = hasMedia ? n.media[0] : null;
+          const thumbSrc = thumbItem ? su(thumbItem.thumb || (thumbItem.type !== "video" && thumbItem.type !== "external" ? thumbItem.url : "")) : "";
+          const hasRichHtml = Boolean(n.html && (!hasMedia || !n.html.includes("📷 [Imagem]")));
+          const fallbackTxt = (thumbItem && (thumbItem.title || thumbItem.alt)) || (n.quote && n.quote.text) || "";
+          if (hasRichHtml || fallbackTxt || thumbSrc) {
+            const pv = el("div", "notif-passive-preview");
+            if (hasRichHtml) {
+              const b = el("div", "body");
+              b.innerHTML = n.html;
+              b.addEventListener("click", (e) => handlePostHtmlClicks(e, n.network));
+              pv.append(b);
+            } else if (fallbackTxt) {
+              pv.append(el("div", "body", fallbackTxt));
+            } else {
+              pv.append(el("div", "body", ""));
+            }
+            if (thumbSrc) {
+              const th = el("img", "notif-passive-thumb");
+              th.src = thumbSrc;
+              th.alt = "";
+              th.loading = "lazy";
+              pv.append(th);
+            }
+            notifBodyTarget.append(pv);
+          }
+        } else {
+          if (n.html && (!hasMedia || !n.html.includes("📷 [Imagem]"))) {
+            const b = el("div", "body");
+            b.innerHTML = n.html;
+            b.addEventListener("click", (e) => handlePostHtmlClicks(e, n.network));
+            notifBodyTarget.append(b);
+          }
+          const m = renderMedia(n.media);
+          if (m) notifBodyTarget.append(m);
+          if (n.quote) notifBodyTarget.append(renderQuote(n.quote));
         }
-        const m = renderMedia(n.media);
-        if (m) notifBodyTarget.append(m);
-        if (n.quote) notifBodyTarget.append(renderQuote(n.quote));
         if (n.ref || targetPost) {
           const acts = el("div", "acts");
           const postTarget = targetPost || n;
@@ -6895,19 +6913,6 @@
 
           acts.append(bR, bB, bL, bS);
 
-          if (targetPost) {
-            const c = el("button", "act-btn act-thread");
-            c.title = t("actions.view_thread");
-            c.setAttribute("aria-label", t("actions.view_thread"));
-            c.innerHTML = ICONS.thread;
-            c.onclick = (e) => {
-              e.stopPropagation();
-              markSingleNotifRead(n, p);
-              openThread(targetPost, false, p);
-            };
-            acts.append(c);
-          }
-
           const notifTrText = ((postTarget && postTarget.text) || n.text || "").trim();
           const bMore = buildPostMoreButton(postTarget, p, p.querySelector(".body"), acts, {
             translateText: notifTrText,
@@ -6947,7 +6952,6 @@
       if ($("sideBadgeCount")) $("sideBadgeCount").textContent = unreadCount > 99 ? "99+" : unreadCount;
       if ($("deckNotifsBadge")) $("deckNotifsBadge").hidden = !unreadCount;
       if ($("deckBadgeCount")) $("deckBadgeCount").textContent = unreadCount > 99 ? "99+" : unreadCount;
-      if ($("markAllNotifsReadHeadBtn")) $("markAllNotifsReadHeadBtn").style.display = unreadCount ? "inline-flex" : "none";
 
       // Contagens por categoria (respeitando filtro de rede das notificações)
       const netNotifs = currentNotifNet === "all" ? allNotifs : allNotifs.filter(n => n.network === currentNotifNet);
@@ -11671,15 +11675,17 @@
 
     function updateDraftsBadge() {
       const drafts = getSavedDrafts();
-      const badge = $("draftsBadge");
-      if (badge) {
+      const label = drafts.length > 99 ? "99+" : String(drafts.length);
+      ["draftsBadge", "deckDraftsBadge"].forEach(id => {
+        const badge = $(id);
+        if (!badge) return;
         if (drafts.length > 0) {
-          badge.textContent = drafts.length > 99 ? "99+" : drafts.length;
+          badge.textContent = label;
           badge.hidden = false;
         } else {
           badge.hidden = true;
         }
-      }
+      });
       renderDeckComposeActivity();
     }
 
@@ -14160,15 +14166,18 @@
     }
 
     function updateScheduledBadge(items) {
-      const badge = $("scheduledBadge");
-      if (!badge) return;
       const activeCount = (items || []).filter(it => it.status !== "published").length;
-      if (activeCount > 0) {
-        badge.textContent = activeCount > 99 ? "99+" : String(activeCount);
-        badge.hidden = false;
-      } else {
-        badge.hidden = true;
-      }
+      const label = activeCount > 99 ? "99+" : String(activeCount);
+      ["scheduledBadge", "deckScheduledBadge"].forEach(id => {
+        const badge = $(id);
+        if (!badge) return;
+        if (activeCount > 0) {
+          badge.textContent = label;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      });
       renderDeckComposeActivity();
     }
 
