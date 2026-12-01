@@ -5299,6 +5299,30 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         self.assertIn("if (q.url && !q.ref)", js)
         self.assertNotIn('el("button", "act-btn act-thread")', js)
 
+    def test_mobile_polish_round2_composer_profile_messages_and_safe_area(self):
+        root = Path(__file__).resolve().parent.parent
+        html_only = (root / "index.html").read_text(encoding="utf-8")
+        css = (root / "app.css").read_text(encoding="utf-8")
+        js = (root / "app.js").read_text(encoding="utf-8")
+
+        self.assertIn('class="mobile-safe-top-shield"', html_only)
+        self.assertIn('id="mobileComposeDraftsBtn"', html_only)
+        self.assertIn('id="mobileComposeScheduledBtn"', html_only)
+        self.assertIn('class="profile-hub-feed-head"', html_only)
+
+        for marker in [
+            ".mobile-safe-top-shield",
+            ".user-profile-modal-body .post:not(.focus)",
+            "body:not(.view-deck):has(#pMessages:not([hidden])) .side-nav-btn.side-nav-compose",
+            "body:not(.view-deck) #convoList .convo-card",
+            "body:not(.view-deck) #pNotifs .notif-net-bar",
+            ".notif-unread-dot",
+        ]:
+            self.assertIn(marker, css)
+
+        self.assertIn("mobileDraftsBadge", js)
+        self.assertIn("mobileScheduledBadge", js)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4881,17 +4881,7 @@
     }
 
     .notif-unread-dot {
-      position: absolute;
-      top: 5px;
-      right: 7px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--glyph-c, var(--accent));
-      box-shadow: 0 0 6px var(--glyph-c, var(--accent));
-      display: block;
-      animation: unreadPulse 2s infinite ease-in-out;
-      flex-shrink: 0
+      display: none;
     }
 
     @keyframes unreadPulse {
@@ -6301,7 +6291,8 @@
       display: none !important;
     }
 
-    .mobile-discover-switch {
+    .mobile-discover-switch,
+    .mobile-safe-top-shield {
       display: none;
     }
 
@@ -6436,6 +6427,96 @@
         color: var(--ink);
       }
 
+      .mobile-compose-head-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mobile-compose-head-btn {
+        position: relative;
+        height: 34px;
+        min-width: 34px;
+        padding: 0 8px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+      }
+
+      body:not(.view-deck) #singleComposeWrap #draftsBtn,
+      body:not(.view-deck) #singleComposeWrap #scheduledBtn {
+        display: none !important;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 8px;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .bar-left,
+      body:not(.view-deck) #singleComposeWrap .compose-tools {
+        width: 100%;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose-tools {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: 4px;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose-tools::-webkit-scrollbar {
+        display: none;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose-tools .tool {
+        min-width: 38px;
+        height: 38px;
+        padding: 0 7px;
+        flex-shrink: 0;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose-publish-row {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+
+      body:not(.view-deck) #singleComposeWrap #visToggleText {
+        display: none;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose-publish-row .tool {
+        min-width: 38px;
+        height: 38px;
+        padding: 0 7px;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .bar-right {
+        gap: 6px;
+      }
+
+      .mobile-safe-top-shield {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: env(safe-area-inset-top, 0px);
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        z-index: 120;
+        pointer-events: none;
+      }
+
       body:not(.view-deck) {
         overflow-x: clip;
         touch-action: pan-y;
@@ -6511,6 +6592,53 @@
 
       body:not(.view-deck) #colSaved .saved-col-pill {
         flex-shrink: 0;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-header-bar {
+        padding: 3px;
+        margin-bottom: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        border-bottom: 0;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-net-bar {
+        margin: 0 0 8px;
+        padding: 3px;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+      }
+
+      body:not(.view-deck) #pNotifs .notif-net-bar .filter-pill {
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-summary-banner {
+        padding: 5px 10px;
+        margin: 0 0 8px;
+      }
+
+      body:not(.view-deck) #convoList .convo-card {
+        max-width: none;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+        border-radius: 0;
+        margin: 0 -14px;
+        padding: 12px 16px;
+        transform: none;
+      }
+
+      body:not(.view-deck) #convoList .convo-card.is-unread {
+        border-left: 4px solid var(--accent);
+        padding-left: 12px;
+        background: color-mix(in srgb, var(--accent) 8%, var(--card));
+      }
+
+      body:not(.view-deck) #convoList > .convo-card:first-child {
+        border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
       }
 
       .mobile-discover-switch {
@@ -6675,10 +6803,14 @@
         overflow-y: hidden;
       }
 
-      .setup-box.settings-dialog {
-        padding: 0;
+      .setup-box.settings-dialog,
+      .setup-box.user-profile-box {
         overflow-y: hidden;
         height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      }
+
+      .setup-box.settings-dialog {
+        padding: 0;
       }
 
       .user-profile-modal-body,
@@ -6967,6 +7099,7 @@
         height: 22px;
       }
 
+      body:not(.view-deck):has(#pMessages:not([hidden])) .side-nav-btn.side-nav-compose,
       body:has(#convoThreadView:not([hidden])) .side-nav-btn.side-nav-compose {
         display: none !important;
       }
@@ -7854,6 +7987,20 @@
       scrollbar-width: thin;
     }
 
+    .user-profile-modal-body .post:not(.focus) {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+      border-radius: 0;
+      margin: 0;
+      padding: 12px 2px;
+      box-shadow: none;
+    }
+
+    .user-profile-modal-body .post:not(.focus):last-child {
+      border-bottom: 0;
+    }
+
     .panel-section {
       background: color-mix(in srgb, var(--surface-2) 40%, var(--card));
       border: 1px solid var(--line);
@@ -8601,6 +8748,26 @@
       flex: 1;
       overflow-y: auto;
       min-height: 0
+    }
+
+    body.view-deck .deck-col-body #convoList .convo-card {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+      border-radius: 0;
+      margin: 0 -12px;
+      padding: 11px 14px;
+      transform: none;
+    }
+
+    body.view-deck .deck-col-body #convoList .convo-card:hover {
+      background: color-mix(in srgb, var(--surface-2) 40%, transparent);
+    }
+
+    body.view-deck .deck-col-body #convoList .convo-card.is-unread {
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+      background: color-mix(in srgb, var(--accent) 8%, var(--card));
     }
 
     body.view-deck #convoThreadView[hidden],

@@ -386,6 +386,7 @@
     <div class="cosmos-stars"></div>
   </div>
 
+  <div class="mobile-safe-top-shield" aria-hidden="true"></div>
   <nav class="side-nav-rail" id="sideNavRail" aria-label="Navegação rápida">
     <div class="side-nav-inner">
       <button type="button" class="side-nav-btn active" data-tab="timeline" title="Timeline"
@@ -635,8 +636,20 @@
       <section class="compose" id="composeSection">
         <div class="mobile-compose-head" id="mobileComposeHead">
           <span class="mobile-compose-title" id="mobileComposeTitle" data-i18n="header.col_compose">Novo post</span>
-          <button type="button" class="setup-close-btn" id="closeMobileComposeBtn" title="Fechar (Esc)"
-            aria-label="Fechar">✕</button>
+          <div class="mobile-compose-head-actions">
+            <button type="button" class="mobile-compose-head-btn" id="mobileComposeDraftsBtn"
+              onclick="openDraftsModal()" title="Rascunhos" data-i18n-title="drafts.btn_title" aria-label="Rascunhos">
+              <svg class="ico" style="width:16px;height:16px"><use href="#i-draft" /></svg>
+              <span id="mobileDraftsBadge" class="deck-head-mini-badge" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-compose-head-btn" id="mobileComposeScheduledBtn"
+              onclick="openScheduledModal()" title="Publicações agendadas" data-i18n-title="scheduled.btn_title" aria-label="Publicações agendadas">
+              <svg class="ico" style="width:16px;height:16px"><use href="#i-list" /></svg>
+              <span id="mobileScheduledBadge" class="deck-head-mini-badge" hidden>0</span>
+            </button>
+            <button type="button" class="setup-close-btn" id="closeMobileComposeBtn" title="Fechar (Esc)"
+              aria-label="Fechar">✕</button>
+          </div>
         </div>
         <div class="replying" id="replying" hidden>
           <span id="replyingTo"></span>
@@ -1549,7 +1562,7 @@
               </div>
 
               <div class="panel-section" id="profileHubFeedSection">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                <div class="profile-hub-feed-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap">
                   <div class="panel-sec-title" style="margin-bottom:0">
                     <svg class="ico" style="width:14px;height:14px">
                       <use href="#i-thread" />

@@ -11676,7 +11676,7 @@
     function updateDraftsBadge() {
       const drafts = getSavedDrafts();
       const label = drafts.length > 99 ? "99+" : String(drafts.length);
-      ["draftsBadge", "deckDraftsBadge"].forEach(id => {
+      ["draftsBadge", "deckDraftsBadge", "mobileDraftsBadge"].forEach(id => {
         const badge = $(id);
         if (!badge) return;
         if (drafts.length > 0) {
@@ -14168,7 +14168,7 @@
     function updateScheduledBadge(items) {
       const activeCount = (items || []).filter(it => it.status !== "published").length;
       const label = activeCount > 99 ? "99+" : String(activeCount);
-      ["scheduledBadge", "deckScheduledBadge"].forEach(id => {
+      ["scheduledBadge", "deckScheduledBadge", "mobileScheduledBadge"].forEach(id => {
         const badge = $(id);
         if (!badge) return;
         if (activeCount > 0) {

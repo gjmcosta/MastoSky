@@ -13,6 +13,7 @@
       "compose",
       "timeline",
       "notifs",
+      "explore",
       "profile"
     ],
     "notif_sound": true,
@@ -27,12 +28,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://bsky.app/profile/reuters.com/post/3n3m6o7iefc27",
-      "time": "2026-12-01T11:52:17.176Z",
-      "updated_at": 1796125947375,
+      "key": "https://bsky.app/profile/middleeasteye-rss.bsky.social/post/3n3m76lw2zx2h",
+      "time": "2026-12-01T12:01:25.561Z",
+      "updated_at": 1796126525879,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1796125947386
+  "updated_at": 1796126552065
 }
