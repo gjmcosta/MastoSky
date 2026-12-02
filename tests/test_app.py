@@ -5369,6 +5369,54 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         self.assertNotIn('"🔗 "', fn_body)
         self.assertIn("#i-vis-public", fn_body)
 
+    def test_video_aspect_ratio_and_ghost_click_prevention(self):
+        # 1. Bluesky video embed: aspectRatio presente vs ausente
+        m_with_ar, _ = app.extract_bsky_embed({
+            "$type": "app.bsky.embed.video#view",
+            "playlist": "https://v/p.m3u8",
+            "thumbnail": "https://v/t.jpg",
+            "aspectRatio": {"width": 720, "height": 1280},
+        })
+        self.assertEqual(m_with_ar[0]["aspectRatio"], {"width": 720, "height": 1280})
+
+        m_without_ar, _ = app.extract_bsky_embed({
+            "$type": "app.bsky.embed.video#view",
+            "playlist": "https://v/p.m3u8",
+            "thumbnail": "https://v/t.jpg",
+        })
+        self.assertNotIn("aspectRatio", m_without_ar[0])
+
+        # 2. Mastodon video attachment: aspectRatio extraído de meta.original
+        masto_media = app.extract_masto_media({
+            "media_attachments": [
+                {
+                    "type": "video",
+                    "url": "https://m/v.mp4",
+                    "preview_url": "https://m/p.jpg",
+                    "description": "Clip",
+                    "meta": {"original": {"width": 1080, "height": 1920}},
+                }
+            ]
+        })
+        self.assertEqual(masto_media[0]["aspectRatio"], {"width": 1080, "height": 1920})
+
+        # 3. CSS & JS markers para estabilidade de vídeo e prevenção de ghost click
+        root = Path(__file__).resolve().parent.parent
+        css = (root / "app.css").read_text(encoding="utf-8")
+        js = (root / "app.js").read_text(encoding="utf-8")
+
+        vid_css_start = css.index("    .post-video {")
+        vid_css_end = css.index("}", vid_css_start)
+        self.assertIn("object-fit: contain", css[vid_css_start:vid_css_end])
+
+        self.assertIn("function pauseVideosIn(", js)
+        self.assertIn("function shouldSuppressPostCardClick(", js)
+        self.assertIn("v.style.aspectRatio", js)
+
+        cu_start = js.index("function closeCatchUpModal(")
+        cu_end = js.index("}", cu_start)
+        self.assertIn("pauseVideosIn(", js[cu_start:cu_end])
+
 
 if __name__ == "__main__":
     unittest.main()

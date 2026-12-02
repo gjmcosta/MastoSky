@@ -85,12 +85,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://bsky.app/profile/revistaforum.com.br/post/3n3oroymu6y2i",
-      "time": "2026-12-02T12:38:02.955Z",
-      "updated_at": 1796215098534,
+      "key": "https://bsky.app/profile/andre-wemans.bsky.social/post/3n3orq7ndd427",
+      "time": "2026-12-02T12:38:44.062Z",
+      "updated_at": 1796215143156,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1796215098536
+  "updated_at": 1796215143162
 }

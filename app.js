@@ -2542,6 +2542,15 @@
       return s;
     }
 
+    function pauseVideosIn(container) {
+      if (!container) return;
+      container.querySelectorAll("video").forEach(v => {
+        if (!v.paused && !v.loop) {
+          try { v.pause(); } catch (_) { }
+        }
+      });
+    }
+
     function cleanupFeedMedia(container) {
       if (!container) return;
       container.querySelectorAll("video").forEach(v => {
@@ -3086,6 +3095,28 @@
       });
     }
 
+    let _lastPointerStart = { ts: 0, post: null, quote: null, inMediaOrControl: false };
+
+    function recordPointerStart(e) {
+      const tEl = e && e.target && e.target.closest ? e.target : null;
+      if (!tEl) return;
+      _lastPointerStart = {
+        ts: Date.now(),
+        post: tEl.closest("article.post"),
+        quote: tEl.closest(".quote-card"),
+        inMediaOrControl: Boolean(tEl.closest("a, button, input, textarea, select, video, .media, .author-link"))
+      };
+    }
+
+    function shouldSuppressPostCardClick(postEl) {
+      if (Date.now() - _lastPointerStart.ts >= 800) return false;
+      if (_lastPointerStart.inMediaOrControl) return true;
+      return Boolean(_lastPointerStart.post && postEl && _lastPointerStart.post !== postEl);
+    }
+
+    document.addEventListener("pointerdown", recordPointerStart, { capture: true, passive: true });
+    document.addEventListener("touchstart", recordPointerStart, { capture: true, passive: true });
+
     document.addEventListener("click", (e) => {
       const post = e.target.closest("article.post");
       if (post && !e.target.closest("a, button, input, textarea, select")) {
@@ -3381,6 +3412,30 @@
           v.preload = "metadata";
           v.playsInline = true;
           if (su(x.thumb)) v.poster = x.thumb;
+          if (x.aspectRatio && x.aspectRatio.width > 0 && x.aspectRatio.height > 0) {
+            v.style.aspectRatio = Number(x.aspectRatio.width) + " / " + Number(x.aspectRatio.height);
+          } else if (su(x.thumb)) {
+            const probeImg = new Image();
+            probeImg.onload = () => {
+              if (!v.style.aspectRatio && probeImg.naturalWidth > 0 && probeImg.naturalHeight > 0) {
+                v.style.aspectRatio = probeImg.naturalWidth + " / " + probeImg.naturalHeight;
+              }
+            };
+            probeImg.src = x.thumb;
+          }
+          const lockVideoAspect = () => {
+            if (!v.style.aspectRatio && v.clientWidth > 0 && v.clientHeight > 0) {
+              v.style.aspectRatio = v.clientWidth + " / " + v.clientHeight;
+            }
+          };
+          v.addEventListener("pointerdown", lockVideoAspect, { passive: true });
+          v.addEventListener("touchstart", lockVideoAspect, { passive: true });
+          v.addEventListener("loadedmetadata", () => {
+            if (v.videoWidth > 0 && v.videoHeight > 0) {
+              v.style.aspectRatio = v.videoWidth + " / " + v.videoHeight;
+            }
+          });
+          v.addEventListener("click", (e) => e.stopPropagation());
           if (x.type === "gifv") {
             v.autoplay = true;
             v.loop = true;
@@ -3388,6 +3443,13 @@
           }
           attachVideo(v, su(x.url));
           if (x.type !== "gifv") {
+            v.addEventListener("play", () => {
+              document.querySelectorAll("video").forEach(other => {
+                if (other !== v && !other.paused && !other.loop) {
+                  try { other.pause(); } catch (_) { }
+                }
+              });
+            });
             const onVideoStop = () => {
               if (_deferredTimelineRender && !isFeedVideoPlaying($("feed"))) {
                 const f = $("feed");
@@ -3541,7 +3603,8 @@
         if (qm) card.append(qm);
       }
       card.onclick = (e) => {
-        if (e.target.closest("a, button, video, img, input, textarea")) return;
+        if (e.target.closest("a, button, video, img, input, textarea, select, .media")) return;
+        if (Date.now() - _lastPointerStart.ts < 800 && (_lastPointerStart.inMediaOrControl || (_lastPointerStart.quote && _lastPointerStart.quote !== card))) return;
         e.stopPropagation();
         openThread(q);
       };
@@ -4834,6 +4897,7 @@
         p.classList.add("clickable-post");
         p.onclick = (e) => {
           if (e.target.closest("a, button, input, textarea, select, video, .media, .author-link, .quote-box")) return;
+          if (shouldSuppressPostCardClick(p)) return;
           const sel = window.getSelection ? window.getSelection().toString() : "";
           if (sel && sel.trim().length > 0) return;
           openThread(it, false, p);
@@ -5178,6 +5242,8 @@
       if (metaEl) {
         metaEl.textContent = t("catchup.meta", { total: totalInWindow, hours: catchUpHours, shown: top.length });
       }
+      pauseVideosIn(feedEl);
+      cleanupFeedMedia(feedEl);
       feedEl.replaceChildren();
       if (!top.length) {
         feedEl.append(el("div", "empty", t("catchup.empty", { hours: catchUpHours })));
@@ -5200,6 +5266,8 @@
     function closeCatchUpModal() {
       const overlay = $("catchUpOverlay");
       if (!overlay) return;
+      pauseVideosIn(overlay);
+      cleanupFeedMedia($("catchUpFeed"));
       overlay.hidden = true;
       restoreModalFocus();
     }
@@ -6927,6 +6995,7 @@
           p.classList.add("clickable-post");
           p.onclick = (e) => {
             if (e.target.closest("a, button, input, textarea, select, video, .media, .author-link, .quote-box")) return;
+            if (shouldSuppressPostCardClick(p)) return;
             const sel = window.getSelection ? window.getSelection().toString() : "";
             if (sel && sel.trim().length > 0) return;
             markSingleNotifRead(n, p);
@@ -7469,6 +7538,7 @@
     function closeUserProfileModal() {
       const overlay = $("userProfileOverlay");
       if (overlay) {
+        pauseVideosIn(overlay);
         overlay.hidden = true;
       }
       restoreModalFocus();
@@ -7898,6 +7968,9 @@
     function setTab(newTab, isInit = false) {
       if (!isInit && viewMode === "single" && typeof tab !== "undefined" && tab) {
         const prevPanel = getSingleTabPanel(tab);
+        if (prevPanel && !prevPanel.hidden && tab !== newTab) {
+          pauseVideosIn(prevPanel);
+        }
         if (!prevPanel || !prevPanel.hidden) {
           tabScrolls[tab] = {
             scrollY: window.scrollY,
@@ -8182,13 +8255,18 @@
       if (colId === "compose") {
         if ($("deckComposeWrap")) $("deckComposeWrap").hidden = true;
       }
-      if (mainEl) mainEl.hidden = true;
+      if (mainEl) {
+        pauseVideosIn(mainEl);
+        mainEl.hidden = true;
+      }
       threadEl.hidden = false;
 
       const back = el("button", "ghost back", t("actions.back"));
       back.onclick = () => closeColumnThread(colId);
 
       if (!keep) {
+        pauseVideosIn(threadEl);
+        cleanupFeedMedia(threadEl);
         threadEl.replaceChildren(back, el("div", "empty", t("feed.loading_thread")));
       }
 
@@ -8203,6 +8281,8 @@
 
       if (threadIt !== it) return;
 
+      pauseVideosIn(threadEl);
+      cleanupFeedMedia(threadEl);
       threadEl.replaceChildren(back);
       if (d.error) {
         threadEl.append(renderThreadErrorBanner(it, d.error, originEl));
@@ -8245,7 +8325,11 @@
         colThread.hidden = true;
         colThread.style.order = "";
         const content = $("deckThreadContent");
-        if (content) content.replaceChildren();
+        if (content) {
+          pauseVideosIn(content);
+          cleanupFeedMedia(content);
+          content.replaceChildren();
+        }
       }
       document.querySelectorAll(".post.is-thread-active").forEach(el => el.classList.remove("is-thread-active"));
       threadIt = null;
@@ -8269,6 +8353,8 @@
       const bodyEl = $("col" + (colId === "compose" ? "Compose" : capCol) + "Body");
 
       if (threadEl) {
+        pauseVideosIn(threadEl);
+        cleanupFeedMedia(threadEl);
         threadEl.hidden = true;
         threadEl.replaceChildren();
       }

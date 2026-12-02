@@ -3698,7 +3698,8 @@
       border-radius: 8px;
       margin-top: 8px;
       outline: none;
-      display: block
+      display: block;
+      object-fit: contain
     }
 
     .post-translate-wrap {

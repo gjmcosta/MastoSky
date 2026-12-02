@@ -1834,6 +1834,17 @@ def _extract_bsky_embed(embed, did=None):
             "thumb": thumb,
             "alt": embed.get("alt", "")
         }
+        ar = embed.get("aspectRatio")
+        if not isinstance(ar, dict) and isinstance(embed.get("video"), dict):
+            ar = embed["video"].get("aspectRatio")
+        if isinstance(ar, dict):
+            try:
+                aw = int(ar.get("width") or 0)
+                ah = int(ar.get("height") or 0)
+                if aw > 0 and ah > 0:
+                    vid_item["aspectRatio"] = {"width": aw, "height": ah}
+            except (TypeError, ValueError):
+                pass
         if did and cid:
             vid_item["did"] = did
             vid_item["cid"] = cid
@@ -1988,12 +1999,23 @@ def extract_masto_media(st, allow_card=True):
     for m in st.get("media_attachments", []):
         mtype = m.get("type")
         if mtype in ("image", "video", "gifv"):
-            media.append({
+            item_dict = {
                 "type": mtype,
                 "url": m.get("url") or m.get("preview_url"),
                 "thumb": m.get("preview_url") or m.get("url"),
                 "alt": m.get("description") or ""
-            })
+            }
+            if mtype in ("video", "gifv") and isinstance(m.get("meta"), dict):
+                orig = m["meta"].get("original") or m["meta"].get("small")
+                if isinstance(orig, dict):
+                    try:
+                        mw = int(orig.get("width") or 0)
+                        mh = int(orig.get("height") or 0)
+                        if mw > 0 and mh > 0:
+                            item_dict["aspectRatio"] = {"width": mw, "height": mh}
+                    except (TypeError, ValueError):
+                        pass
+            media.append(item_dict)
     if not media and allow_card and st.get("card") and st["card"].get("url"):
         card = st["card"]
         media.append({
