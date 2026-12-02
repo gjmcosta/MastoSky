@@ -148,7 +148,7 @@
           partial_editing_note: "Podes rever a tua publicação e reenviar apenas para a rede em falta.",
           partial_retrying: "A reenviar...",
           gif_btn_title: "Inserir GIF animado",
-          gif_modal_title: "🎬 Pesquisar GIFs",
+          gif_modal_title: "Pesquisar GIFs",
           gif_search_ph: "Pesquisar GIFs (ex: engraçado, aplausos, gatos)...",
           gif_loading: "A carregar GIFs...",
           gif_empty: "Nenhum GIF encontrado.",
@@ -299,7 +299,7 @@
           confirm_delete: "Tens a certeza que queres eliminar esta publicação?",
           edit: "Editar publicação",
           edit_bsky: "Apagar e editar no compositor",
-          edit_modal_title: "✏️ Editar publicação",
+          edit_modal_title: "Editar publicação",
           edit_cw_ph: "Aviso de conteúdo (opcional)",
           edit_save_btn: "Guardar alterações",
           edit_saving: "A guardar...",
@@ -639,7 +639,7 @@
           muted_remove_aria: "Remover filtro"
         },
         mobile: {
-          title: "📱 Ligar Telemóvel / iPad",
+          title: "Ligar Telemóvel / iPad",
           desc: "Acede ao MastoSky a partir de qualquer iPhone, Android ou iPad na tua rede local (Wi-Fi) e instala-o no ecrã inicial como uma aplicação nativa.",
           close: "Fechar (Esc)",
           copy: "Copiar",
@@ -881,7 +881,7 @@
           partial_editing_note: "You can review your post and resend only to the missing network.",
           partial_retrying: "Retrying...",
           gif_btn_title: "Insert animated GIF",
-          gif_modal_title: "🎬 Search GIFs",
+          gif_modal_title: "Search GIFs",
           gif_search_ph: "Search GIFs (e.g. funny, applause, cats)...",
           gif_loading: "Loading GIFs...",
           gif_empty: "No GIFs found.",
@@ -1032,7 +1032,7 @@
           confirm_delete: "Are you sure you want to delete this post?",
           edit: "Edit post",
           edit_bsky: "Delete and edit in composer",
-          edit_modal_title: "✏️ Edit post",
+          edit_modal_title: "Edit post",
           edit_cw_ph: "Content warning (optional)",
           edit_save_btn: "Save changes",
           edit_saving: "Saving...",
@@ -1372,7 +1372,7 @@
           muted_remove_aria: "Remove filter"
         },
         mobile: {
-          title: "📱 Connect Mobile / iPad",
+          title: "Connect Mobile / iPad",
           desc: "Access MastoSky from any iPhone, Android, or iPad on your local Wi-Fi and install it on your home screen as a standalone app.",
           close: "Close (Esc)",
           copy: "Copy",
@@ -2445,19 +2445,19 @@
       return svg;
     }
     const ICONS = {
-      reply: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>',
-      boost: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
-      like: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-      bookmark: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
-      bookmarkFill: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
-      thread: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><line x1="12" y1="7.5" x2="12" y2="16.5" stroke-dasharray="2 2"/><circle cx="12" cy="19" r="2.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
-      translate: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="12.5" height="11.5" rx="2.5"/><path d="M14 10.5h6a2.5 2.5 0 0 1 2.5 2.5v6.5a2.5 2.5 0 0 1-2.5 2.5h-7.5a2.5 2.5 0 0 1-2.5-2.5V13.5"/><path d="M7.75 4.2v1.6M4.5 5.8h6.5M9.6 5.8c-.5 2.4-2 4.2-4.6 5.3M5.6 7c1.2 1.8 2.8 3.2 4.8 4.1"/><path d="M14.2 19.5l2.6-5.8 2.6 5.8M15 17.8h3.6"/></svg>',
-      edit: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
-      trash: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
-      share: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
-      download: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
-      folder: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-      more: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg>'
+      reply: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-reply"/></svg>',
+      boost: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-repost"/></svg>',
+      like: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg>',
+      bookmark: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-bookmark"/></svg>',
+      bookmarkFill: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-bookmark-fill"/></svg>',
+      thread: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-thread"/></svg>',
+      translate: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-translate"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-edit"/></svg>',
+      trash: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-trash"/></svg>',
+      share: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-share"/></svg>',
+      download: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-download"/></svg>',
+      folder: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-folder"/></svg>',
+      more: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-more"/></svg>'
     };
 
     function getDownloadableVideoHref(mediaList) {
@@ -3409,7 +3409,7 @@
             const img = el("img"); img.src = su(x.thumb) || ""; img.loading = "lazy"; a.append(img);
           } else {
             const ph = el("div", "ext-placeholder");
-            ph.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>';
+            ph.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><use href="#i-draft"/></svg>';
             a.append(ph);
           }
           const info = el("div", "ext-info");
@@ -6030,17 +6030,17 @@
     });
 
     const NOTIF_ICONS = {
-      like: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      like_repost: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      boost: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11v-1a4 4 0 0 1 4-4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m7 22-4-4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13v1a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      boost_repost: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11v-1a4 4 0 0 1 4-4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m7 22-4-4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13v1a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      reply: '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 17 4 12 9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 18v-2a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      mention: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      quote: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      poll: '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="20" x2="6" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-      update: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      status: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-      other: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.73 21a2 2 0 0 1-3.46 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      like: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>',
+      like_repost: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>',
+      boost: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-repost"/></svg>',
+      boost_repost: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-repost"/></svg>',
+      reply: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reply"/></svg>',
+      mention: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mention"/></svg>',
+      quote: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg>',
+      poll: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-poll"/></svg>',
+      update: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-edit"/></svg>',
+      status: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-status"/></svg>',
+      other: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg>'
     };
     const GLYPH = NOTIF_ICONS;
     let seenBefore = localStorage.getItem("notifSeen");
@@ -10444,12 +10444,25 @@
         return;
       }
 
+      const makeLinkDomainEl = (domainText) => {
+        const wrap = el("span", "composer-link-domain");
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "ico");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+        use.setAttribute("href", "#i-vis-public");
+        svg.appendChild(use);
+        wrap.append(svg, el("span", "composer-link-domain-text", domainText));
+        return wrap;
+      };
+
       if (loadingUrl) {
         let dom = loadingUrl;
         try { dom = new URL(loadingUrl).hostname.replace(/^www\./, ""); } catch (_) { }
         const meta = el("div", "composer-link-meta");
         meta.append(
-          el("span", "composer-link-domain", "🔗 " + dom),
+          makeLinkDomainEl(dom),
           el("span", "composer-link-desc", currentLang === "en" ? "Loading link preview..." : "A carregar pré-visualização da ligação...")
         );
         const rm = el("button", "composer-link-rm", "✕");
@@ -10476,7 +10489,7 @@
       }
       const meta = el("div", "composer-link-meta");
       meta.append(
-        el("span", "composer-link-domain", "🌐 " + (composerLinkCard.domain || "")),
+        makeLinkDomainEl(composerLinkCard.domain || ""),
         el("span", "composer-link-title", composerLinkCard.title || composerLinkCard.url)
       );
       if (composerLinkCard.description) {

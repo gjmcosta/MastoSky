@@ -2270,10 +2270,12 @@ class ProxyImageTests(unittest.TestCase):
         self.assertIn("act(postTarget, \"like\", bL)", html)
         self.assertIn("toggleSavePost(postTarget, bS)", html)
         # Ícones distintos para responder e ver conversa
-        # Responder: seta curva
-        self.assertIn('reply: \'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>', html)
-        # Conversa: nós/cadeia conectados
-        self.assertIn('thread: \'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><line x1="12" y1="7.5" x2="12" y2="16.5" stroke-dasharray="2 2"/>', html)
+        # Responder: seta curva (#i-reply)
+        self.assertIn('reply: \'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-reply"/></svg>\'', html)
+        self.assertIn('id="i-reply"', html)
+        # Conversa: nós/cadeia conectados (#i-thread)
+        self.assertIn('thread: \'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-thread"/></svg>\'', html)
+        self.assertIn('id="i-thread"', html)
 
     def test_crosspost_card_enhancements(self):
         html = _read_frontend()
@@ -3161,7 +3163,8 @@ class ProxyImageTests(unittest.TestCase):
         self.assertIn(".acts button.act-translate", html)
         self.assertIn("act-btn act-translate", html)
         self.assertIn("ICONS.translate", html)
-        self.assertIn('<rect x="1.5" y="2" width="12.5" height="11.5" rx="2.5"/>', html)
+        self.assertIn('translate: \'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-translate"/></svg>\'', html)
+        self.assertIn('id="i-translate"', html)
         self.assertIn('/api/translate', html)
 
         # Suporte a traduções nas ações do post
@@ -5324,6 +5327,47 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
 
         self.assertIn("mobileDraftsBadge", js)
         self.assertIn("mobileScheduledBadge", js)
+
+    def test_mobile_composer_layout_no_overlap(self):
+        root = Path(__file__).resolve().parent.parent
+        html_only = (root / "index.html").read_text(encoding="utf-8")
+        css = (root / "app.css").read_text(encoding="utf-8")
+        js = (root / "app.js").read_text(encoding="utf-8")
+
+        # 1. #draftIndicator dentro de .compose-audience
+        aud_start = html_only.index('<div class="compose-audience">')
+        bar_right_start = html_only.index('<div class="bar-right">', aud_start)
+        audience_block = html_only[aud_start:bar_right_start]
+        self.assertIn('id="draftIndicator"', audience_block)
+
+        # 2. .count impede quebra em múltiplas linhas e mobile/deck usam coluna nas sub-filas de publicação
+        count_start = css.index("    .count {")
+        count_end = css.index("}", count_start)
+        self.assertIn("white-space: nowrap", css[count_start:count_end])
+
+        self.assertIn("body:not(.view-deck) #singleComposeWrap .compose-publish-row", css)
+        pub_mob_start = css.index("body:not(.view-deck) #singleComposeWrap .compose-publish-row")
+        pub_mob_end = css.index("}", pub_mob_start)
+        self.assertIn("flex-direction: column", css[pub_mob_start:pub_mob_end])
+
+        pub_deck_start = css.index(".deck-col-compose .compose-publish-row")
+        pub_deck_end = css.index("}", pub_deck_start)
+        self.assertIn("flex-direction: column", css[pub_deck_start:pub_deck_end])
+
+        tools_mob_marker = "body:not(.view-deck) #singleComposeWrap .compose-tools {\n        flex-wrap:"
+        self.assertIn(tools_mob_marker, css)
+        tools_mob_start = css.index(tools_mob_marker)
+        tools_mob_end = css.index("}", tools_mob_start)
+        self.assertIn("flex-wrap: wrap", css[tools_mob_start:tools_mob_end])
+        self.assertNotIn("overflow-x: auto", css[tools_mob_start:tools_mob_end])
+
+        # 3. Preview de ligação do compositor sem emojis residuais e usando #i-vis-public
+        fn_start = js.index("function renderComposerLinkPreview(")
+        fn_end = js.index("\n    function ", fn_start + 1)
+        fn_body = js[fn_start:fn_end]
+        self.assertNotIn('"🌐 "', fn_body)
+        self.assertNotIn('"🔗 "', fn_body)
+        self.assertIn("#i-vis-public", fn_body)
 
 
 if __name__ == "__main__":

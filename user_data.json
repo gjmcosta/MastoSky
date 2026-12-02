@@ -1,5 +1,62 @@
 {
-  "saved_posts": [],
+  "saved_posts": [
+    {
+      "network": "bluesky",
+      "name": "Magui",
+      "handle": "@maguilima.bsky.social",
+      "author_id": "did:plc:nt2g7lotr2tmc32jw5ea4m3n",
+      "author_handle": "maguilima.bsky.social",
+      "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:nt2g7lotr2tmc32jw5ea4m3n/bafkreifpdxjx3di7mnfc5wnphqhrkmwhdsgioblflycof3unxhbtmu3x3u",
+      "text": "Dia 1: j\u00e1 fui.",
+      "html": "Dia 1: j\u00e1 fui.",
+      "time": "2026-12-01T10:12:39.958Z",
+      "boosted_by": null,
+      "reply_to": null,
+      "media": [],
+      "quote": {
+        "network": "bluesky",
+        "name": "Patr\u00edcia AF",
+        "handle": "@pfreixo.bsky.social",
+        "author_id": "did:plc:uma2attjxsaynvgo6yvr5kmz",
+        "author_handle": "pfreixo.bsky.social",
+        "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:uma2attjxsaynvgo6yvr5kmz/bafkreid2ked2sksyt3sc5huejsawb5mgyptnlzo5cqqahbdt2nbfpl7laa",
+        "text": "It\"s on!\nA ver se este ano me aguento para l\u00e1 da primeira semana.\n#Whamageddon",
+        "html": "It&quot;s on!<br>A ver se este ano me aguento para l\u00e1 da primeira semana.<br><a href=\"https://bsky.app/hashtag/Whamageddon\" target=\"_blank\" rel=\"noopener noreferrer\">#Whamageddon</a>",
+        "time": "2026-12-01T08:16:29.213Z",
+        "url": "https://bsky.app/profile/pfreixo.bsky.social/post/3n3lsmf7rc22o",
+        "ref": {
+          "uri": "at://did:plc:uma2attjxsaynvgo6yvr5kmz/app.bsky.feed.post/3n3lsmf7rc22o",
+          "cid": "bafyreidvdrbsgv4a4kshb5ah3o6i6tqqmkl4ke6uhlvgbqe52gdm7j5snm"
+        },
+        "media": [
+          {
+            "type": "image",
+            "url": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:uma2attjxsaynvgo6yvr5kmz/bafkreiehcjzv2c24uxi7xsax75mt3kiipe735rcrgw2zrkry5hvw2ozebq",
+            "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:uma2attjxsaynvgo6yvr5kmz/bafkreiehcjzv2c24uxi7xsax75mt3kiipe735rcrgw2zrkry5hvw2ozebq",
+            "alt": ""
+          }
+        ]
+      },
+      "replies": 5,
+      "boosts": 0,
+      "likes": 6,
+      "liked": false,
+      "boosted": false,
+      "is_own": false,
+      "url": "https://bsky.app/profile/maguilima.bsky.social/post/3n3lz44hlmc2u",
+      "ref": {
+        "uri": "at://did:plc:nt2g7lotr2tmc32jw5ea4m3n/app.bsky.feed.post/3n3lz44hlmc2u",
+        "cid": "bafyreifcrqz4d4zsgany4xamfj5zobfj2rzuhlhsujdt2zljldl3vw3bce",
+        "root": {
+          "uri": "at://did:plc:nt2g7lotr2tmc32jw5ea4m3n/app.bsky.feed.post/3n3lz44hlmc2u",
+          "cid": "bafyreifcrqz4d4zsgany4xamfj5zobfj2rzuhlhsujdt2zljldl3vw3bce"
+        }
+      },
+      "is_reply": false,
+      "saved_at": 1796128545196,
+      "collection_id": null
+    }
+  ],
   "saved_collections": [],
   "drafts": [],
   "muted_words": [],
@@ -28,12 +85,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://bsky.app/profile/madalenassim.bsky.social/post/3n3m7f6okbs2o",
-      "time": "2026-12-01T12:05:07.754Z",
-      "updated_at": 1796126719998,
+      "key": "https://bsky.app/profile/revistaforum.com.br/post/3n3oroymu6y2i",
+      "time": "2026-12-02T12:38:02.955Z",
+      "updated_at": 1796215098534,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1796126720002
+  "updated_at": 1796215098536
 }
