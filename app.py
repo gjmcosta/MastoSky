@@ -20,6 +20,7 @@ _INDEX_HTML_CACHE = {"mtime_ns": None, "token": None, "bytes": None, "gz": None}
 _STATIC_ASSET_CACHE = {}
 _INDEX_CACHE_LOCK = threading.Lock()
 _API_EXECUTOR = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mastosky-api")
+_PARENT_FETCH_EXECUTOR = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mastosky-parent")
 SCHEDULED_POSTS_PATH = DATA_DIR / "scheduled_posts.json"
 _SCHEDULED_LOCK = threading.Lock()
 
@@ -168,11 +169,7 @@ def save_user_data(updates, path=None):
                     merged_prefs[pk] = pv
             current["preferences"] = merged_prefs
         current["updated_at"] = int(time.time() * 1000)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = Path(f"{path}.tmp")
-        write_config(current, tmp_path)
-        os.replace(tmp_path, path)
-        secure_config_perms(path)
+        write_config(current, path)
         return current
 
 
@@ -187,11 +184,7 @@ def _read_scheduled_unlocked(path):
 
 
 def _write_scheduled_unlocked(items, path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = Path(f"{path}.tmp")
-    write_config(items, tmp_path)
-    os.replace(tmp_path, path)
-    secure_config_perms(path)
+    write_config(items, path)
 
 
 def load_scheduled_posts(path=None):
@@ -853,12 +846,18 @@ def http(method, url, data=None, token=None, headers=None, timeout=30):
         req, body = _make_req()
         try:
             with urllib.request.urlopen(req, body, timeout=timeout, context=SSL_CTX) as r:
-                raw = r.read()
+                max_bytes = 30 * 1024 * 1024
+                raw = r.read(max_bytes + 1)
+                if len(raw) > max_bytes:
+                    raise ApiError(f"Resposta do servidor ({host}) excede o limite máximo permitido.")
                 if not raw:
                     return {}
                 enc = (r.headers.get("Content-Encoding") or "").lower() if hasattr(r, "headers") and hasattr(r.headers, "get") else ""
                 if "gzip" in enc:
-                    raw = zlib.decompress(raw, 16 + zlib.MAX_WBITS)
+                    decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                    raw = decomp.decompress(raw, max_bytes + 1)
+                    if len(raw) > max_bytes or decomp.unconsumed_tail:
+                        raise ApiError(f"Resposta comprimida do servidor ({host}) excede o limite máximo permitido.")
                 try:
                     return json.loads(raw)
                 except (json.JSONDecodeError, ValueError) as err:
@@ -1184,6 +1183,7 @@ def _is_non_public_ip(ip_obj):
         ip_obj.is_private
         or ip_obj.is_loopback
         or ip_obj.is_link_local
+        or ip_obj.is_unspecified
         or ip_obj.is_multicast
         or ip_obj.is_reserved
         or ip_obj in _TAILSCALE_NET
@@ -1304,7 +1304,10 @@ def fetch_link_preview(url_str):
         if ctype and not ("html" in ctype or ctype == "application/octet-stream"):
             domain = p.netloc.lower()
             out = {"ok": True, "url": u, "domain": domain, "title": domain, "description": "", "image": None}
-            _LINK_PREVIEW_CACHE[u] = {"ts": now, "data": out}
+            with _REMOTE_CACHE_LOCK:
+                if len(_LINK_PREVIEW_CACHE) > 200:
+                    _LINK_PREVIEW_CACHE.pop(next(iter(_LINK_PREVIEW_CACHE)), None)
+                _LINK_PREVIEW_CACHE[u] = {"ts": now, "data": out}
             return out
         raw = resp.read(256 * 1024)
         charset = resp.headers.get_content_charset() or "utf-8"
@@ -1443,9 +1446,10 @@ def fetch_article_reader(url_str):
     """Obtém e extrai o texto limpo de um artigo web externo para o Reader View."""
     u, p = _validate_remote_http_url(url_str)
     now = time.time()
-    cached = _READER_CACHE.get(u)
-    if cached and (now - cached["ts"] < 1800):
-        return cached["data"]
+    with _REMOTE_CACHE_LOCK:
+        cached = _READER_CACHE.get(u)
+        if cached and (now - cached["ts"] < 1800):
+            return cached["data"]
 
     headers = {
         "User-Agent": "Mozilla/5.0 (compatible; MastoSky/1.0; +https://github.com/gjmcosta/MastoSky)",
@@ -1526,9 +1530,10 @@ def fetch_article_reader(url_str):
         "word_count": word_count,
         "blocks": deduped,
     }
-    if len(_READER_CACHE) > 100:
-        _READER_CACHE.clear()
-    _READER_CACHE[u] = {"ts": now, "data": out}
+    with _REMOTE_CACHE_LOCK:
+        if len(_READER_CACHE) >= 100:
+            _READER_CACHE.pop(next(iter(_READER_CACHE)), None)
+        _READER_CACHE[u] = {"ts": now, "data": out}
     return out
 
 
@@ -1598,7 +1603,7 @@ def proxy_fetch_image(url_str):
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-        "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "Accept": "image/avif,image/webp,image/apng,image/png,image/jpeg,image/gif,*/*;q=0.5",
         "Referer": f"{p.scheme}://{p.netloc}/"
     }
     req = urllib.request.Request(u, headers=headers)
@@ -1608,7 +1613,6 @@ def proxy_fetch_image(url_str):
         raise ValueError(f"Não foi possível obter imagem remota: {e}")
 
     with resp:
-        ctype = resp.headers.get_content_type()
         data = resp.read(10 * 1024 * 1024 + 1)
         if len(data) > 10 * 1024 * 1024:
             raise ValueError("Imagem excede o limite máximo de 10MB.")
@@ -1623,10 +1627,10 @@ def proxy_fetch_image(url_str):
             ctype = "image/webp"
         elif len(data) >= 16 and b"ftypavif" in data[:16]:
             ctype = "image/avif"
-        elif "svg" in (ctype or "").lower() or not ctype or not (ctype.startswith("image/") or ctype == "application/octet-stream"):
+        else:
             raise ValueError("O conteúdo remoto não é uma imagem válida.")
 
-        return data, ctype if (ctype and ctype.startswith("image/")) else "image/jpeg"
+        return data, ctype
 
 
 GIF_SERVICE_BASE = "https://gifs.bsky.app/klipy/v2"
@@ -3260,7 +3264,7 @@ class Masto:
         parents = {x["id"]: x for x in (st.get("reblog") or st for st in sts)}
         need = list({x["in_reply_to_id"] for x in parents.values() if x.get("in_reply_to_id")} - set(parents))
         if need:
-            for sid, par in zip(need, _API_EXECUTOR.map(self.parent, need)):
+            for sid, par in zip(need, _PARENT_FETCH_EXECUTOR.map(self.parent, need)):
                 if par:
                     parents[sid] = par
         next_cursor = str(sts[-1]["id"]) if sts else None
@@ -4207,9 +4211,9 @@ def generate_alt_text(image_data, lang=None, cfg=None):
         used_model = configured_model
 
         for current_model in list(models_to_try):
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent?key={key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent"
             try:
-                res = http("POST", url, data=payload, timeout=60)
+                res = http("POST", url, data=payload, headers={"x-goog-api-key": key}, timeout=60)
                 used_model = current_model
                 break
             except ApiError as e:
@@ -4439,9 +4443,9 @@ def _call_ai_text(sys_prompt, user_text, cfg=None, temperature=0.2, clean_fn=Non
         used_model = configured_model
 
         for current_model in list(models_to_try):
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent?key={key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent"
             try:
-                res = http("POST", url, data=payload, timeout=30)
+                res = http("POST", url, data=payload, headers={"x-goog-api-key": key}, timeout=30)
                 used_model = current_model
                 break
             except ApiError as e:
@@ -5073,10 +5077,14 @@ class H(BaseHTTPRequestHandler):
                 parsed_origin = urllib.parse.urlparse(origin)
                 if parsed_origin.scheme not in ("http", "https"):
                     return False
-                if parsed_origin.port and parsed_origin.port != PORT:
+                origin_host = (parsed_origin.hostname or "").lower().rstrip(".")
+                if not is_private_or_local_host(origin_host):
                     return False
-                if not is_private_or_local_host(parsed_origin.hostname):
-                    return False
+                eff_port = parsed_origin.port or (443 if parsed_origin.scheme == "https" else 80)
+                if eff_port != PORT:
+                    req_host_only = (host_only or "").lower().rstrip(".")
+                    if parsed_origin.netloc.lower() != host.lower() and origin_host != req_host_only:
+                        return False
             except Exception:
                 return False
 
@@ -5128,6 +5136,42 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origin)
         self.end_headers()
 
+    def _serve_cached_static(self, asset_path, cache_key, ctype, cache_control="no-cache"):
+        mtime_ns = asset_path.stat().st_mtime_ns
+        etag = f'"{mtime_ns:x}"'
+        if (self.headers.get("If-None-Match") or "").strip() == etag:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", cache_control)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Security-Policy", CSP)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        with _INDEX_CACHE_LOCK:
+            cached = _STATIC_ASSET_CACHE.get(cache_key)
+            if cached and cached["mtime_ns"] == mtime_ns and cached["bytes"] is not None:
+                raw_b = cached["bytes"]
+                gz_b = cached["gz"]
+            else:
+                raw_b = asset_path.read_bytes()
+                compressible = (
+                    ctype.startswith("text/")
+                    or ctype in ("application/json", "application/javascript", "image/svg+xml", "application/manifest+json")
+                )
+                if compressible and len(raw_b) >= 1024:
+                    comp = zlib.compressobj(level=6, wbits=16 + zlib.MAX_WBITS)
+                    gz_b = comp.compress(raw_b) + comp.flush()
+                else:
+                    gz_b = None
+                _STATIC_ASSET_CACHE[cache_key] = {"mtime_ns": mtime_ns, "bytes": raw_b, "gz": gz_b}
+        return self.send(
+            200, raw_b, ctype, precompressed_gz=gz_b,
+            extra_headers={"ETag": etag, "Cache-Control": cache_control}
+        )
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
@@ -5165,37 +5209,11 @@ class H(BaseHTTPRequestHandler):
             asset_path = DIR / path.lstrip("/")
             if asset_path.is_file():
                 ctype = "text/css" if path.endswith(".css") else "application/javascript"
-                mtime_ns = asset_path.stat().st_mtime_ns
-                etag = f'"{mtime_ns:x}"'
-                if (self.headers.get("If-None-Match") or "").strip() == etag:
-                    self.send_response(304)
-                    self.send_header("ETag", etag)
-                    self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
-                    self.send_header("X-Content-Type-Options", "nosniff")
-                    self.send_header("Referrer-Policy", "no-referrer")
-                    self.send_header("X-Frame-Options", "DENY")
-                    self.send_header("Content-Security-Policy", CSP)
-                    self.send_header("Content-Length", "0")
-                    self.end_headers()
-                    return
-                with _INDEX_CACHE_LOCK:
-                    cached = _STATIC_ASSET_CACHE.get(path)
-                    if cached and cached["mtime_ns"] == mtime_ns and cached["bytes"] is not None:
-                        raw_b = cached["bytes"]
-                        gz_b = cached["gz"]
-                    else:
-                        raw_b = asset_path.read_bytes()
-                        comp = zlib.compressobj(level=6, wbits=16 + zlib.MAX_WBITS)
-                        gz_b = comp.compress(raw_b) + comp.flush()
-                        _STATIC_ASSET_CACHE[path] = {"mtime_ns": mtime_ns, "bytes": raw_b, "gz": gz_b}
-                return self.send(
-                    200, raw_b, ctype, precompressed_gz=gz_b,
-                    extra_headers={"ETag": etag, "Cache-Control": "no-cache, no-store, must-revalidate"}
-                )
+                return self._serve_cached_static(asset_path, path, ctype, cache_control="no-cache")
         if path in ("/manifest.json", "/manifest.webmanifest"):
             mpath = DIR / "manifest.json"
             if mpath.is_file():
-                return self.send(200, mpath.read_bytes(), "application/manifest+json")
+                return self._serve_cached_static(mpath, "/manifest.json", "application/manifest+json", cache_control="no-cache")
         if path == "/sw.js":
             sw_code = (
                 f'const CACHE_NAME = "mastosky-v{VERSION}";\n'
@@ -5274,11 +5292,14 @@ class H(BaseHTTPRequestHandler):
             items.sort(key=lambda it: (0 if it.get("status") in ("pending", "missed", "partial", "failed") else 1, int(it.get("scheduled_at") or 0)))
             return self.send(200, {"ok": True, "items": items, "now": int(time.time())})
         if path == "/vendor/hls.min.js":
-            return self.send(200, (DIR / "vendor" / "hls.min.js").read_bytes(), "application/javascript")
+            hls_path = DIR / "vendor" / "hls.min.js"
+            if hls_path.is_file():
+                return self._serve_cached_static(hls_path, "/vendor/hls.min.js", "application/javascript", cache_control="public, max-age=604800")
         if path.startswith("/brand/"):
             rel = path[7:]
-            target = (DIR / "brand" / rel).resolve()
-            if target.is_file() and str(target).startswith(str((DIR / "brand").resolve())):
+            brand_root = (DIR / "brand").resolve()
+            target = (brand_root / rel).resolve()
+            if target.is_file() and target.is_relative_to(brand_root):
                 if path.endswith(".svg"):
                     mime = "image/svg+xml"
                 elif path.endswith(".png"):
@@ -5287,15 +5308,15 @@ class H(BaseHTTPRequestHandler):
                     mime = "text/css"
                 else:
                     mime = "application/octet-stream"
-                return self.send(200, target.read_bytes(), mime)
+                return self._serve_cached_static(target, path, mime, cache_control="public, max-age=86400")
         if path in ("/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
             ati = DIR / "brand" / "apple-touch-icon.png"
             if ati.is_file():
-                return self.send(200, ati.read_bytes(), "image/png")
+                return self._serve_cached_static(ati, "/apple-touch-icon.png", "image/png", cache_control="public, max-age=86400")
         if path in ("/favicon.ico", "/favicon.svg"):
             fav = DIR / "brand" / "favicon.svg"
             if fav.is_file():
-                return self.send(200, fav.read_bytes(), "image/svg+xml")
+                return self._serve_cached_static(fav, "/favicon.svg", "image/svg+xml", cache_control="public, max-age=86400")
         if path == "/api/proxy_image":
             qs = urllib.parse.parse_qs(parsed.query)
             target_url = qs.get("url", [None])[0]
@@ -5365,13 +5386,16 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send(400, {"ok": False, "error": str(e)})
         if path == "/api/local_image":
+            if LAN_MODE:
+                return self.send(403, {"error": "Acesso a ficheiros locais desativado em modo LAN."})
             qs = urllib.parse.parse_qs(parsed.query)
             target_path = qs.get("path", [None])[0]
             if not target_path:
                 return self.send(400, {"error": "Parâmetro path em falta."})
             p = Path(target_path).expanduser().resolve()
             home = Path.home().resolve()
-            if not (p.is_file() and (str(p).startswith(str(home)) or str(p).startswith(str(DIR.resolve())))):
+            dir_root = DIR.resolve()
+            if not (p.is_file() and (p.is_relative_to(home) or p.is_relative_to(dir_root))):
                 return self.send(403, {"error": "Acesso a ficheiro não permitido."})
             valid_exts = {
                 ".png": "image/png",
@@ -5388,7 +5412,13 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, {"error": "Extensão de imagem inválida."})
             if p.stat().st_size > 15 * 1024 * 1024:
                 return self.send(400, {"error": "Ficheiro demasiado grande (máx 15MB)."})
-            return self.send(200, p.read_bytes(), valid_exts[ext])
+            extra = None
+            if ext == ".svg":
+                extra = {
+                    "Content-Disposition": "attachment",
+                    "Content-Security-Policy": "sandbox",
+                }
+            return self.send(200, p.read_bytes(), valid_exts[ext], extra_headers=extra)
         if path == "/api/auth/mastodon/callback":
             qs = urllib.parse.parse_qs(parsed.query)
             err_oauth = (qs.get("error_description", [""])[0] or qs.get("error", [""])[0] or "").strip()
@@ -5890,8 +5920,9 @@ class H(BaseHTTPRequestHandler):
                 if h and p:
                     new_cfg["bluesky"] = {"handle": h, "app_password": p}
                     if b.get("service"):
-                        svc = safe_url(b["service"])
-                        if not svc:
+                        try:
+                            svc, _ = _validate_remote_http_url(b["service"])
+                        except ValueError:
                             return self.send(400, {"error": "URL de serviço Bluesky inválido."})
                         new_cfg["bluesky"]["service"] = svc
                 elif not h and not p and "bluesky" in new_cfg:
@@ -5910,12 +5941,28 @@ class H(BaseHTTPRequestHandler):
                 ai = d.get("ai")
                 if isinstance(ai, dict):
                     prev_ai = new_cfg.get("ai", {}) if isinstance(new_cfg.get("ai"), dict) else {}
-                    g_key = str(ai.get("gemini_key") or "").strip() or str(prev_ai.get("gemini_key") or "").strip()
-                    o_key = str(ai.get("openai_key") or "").strip() or str(prev_ai.get("openai_key") or "").strip()
                     ollama_url = safe_url(ai.get("ollama_url") or "http://localhost:11434")
                     openai_url = safe_url(ai.get("openai_url") or "https://api.openai.com/v1")
                     if not ollama_url or not openai_url:
                         return self.send(400, {"error": "URL do fornecedor de IA inválido."})
+                    for ai_url in (ollama_url, openai_url):
+                        ai_host = (urllib.parse.urlparse(ai_url).hostname or "").lower().rstrip(".")
+                        try:
+                            ai_ip = ipaddress.ip_address(ai_host)
+                            if ai_ip.is_link_local or ai_ip.is_unspecified or ai_ip.is_multicast:
+                                return self.send(400, {"error": "URL do fornecedor de IA inválido."})
+                        except ValueError:
+                            pass
+                    prev_openai_url = (safe_url(prev_ai.get("openai_url") or "https://api.openai.com/v1") or "").rstrip("/").lower()
+                    curr_openai_url = openai_url.rstrip("/").lower()
+                    g_key = str(ai.get("gemini_key") or "").strip() or str(prev_ai.get("gemini_key") or "").strip()
+                    o_key_in = str(ai.get("openai_key") or "").strip()
+                    if o_key_in:
+                        o_key = o_key_in
+                    elif curr_openai_url == prev_openai_url:
+                        o_key = str(prev_ai.get("openai_key") or "").strip()
+                    else:
+                        o_key = ""
                     new_cfg["ai"] = {
                         "provider": str(ai.get("provider") or "none").strip(),
                         "lang": str(ai.get("lang") or "pt-pt").strip(),
@@ -6001,7 +6048,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {"ok": True, "data": saved})
             except ValueError as e:
                 return self.send(400, {"ok": False, "error": str(e)})
-        if self.path == "/api/scheduled":
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/api/scheduled":
             raw_ts = d.get("scheduled_at")
             payload = d.get("payload")
             if not isinstance(raw_ts, (int, float)):
@@ -6027,7 +6075,7 @@ class H(BaseHTTPRequestHandler):
             items.append(new_item)
             save_scheduled_posts(items)
             return self.send(200, {"ok": True, "item": new_item})
-        if self.path == "/api/scheduled/update":
+        if path == "/api/scheduled/update":
             item_id = d.get("id")
             raw_ts = d.get("scheduled_at")
             if not item_id or not isinstance(raw_ts, (int, float)):
@@ -6050,7 +6098,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send(404, {"ok": False, "error": "Agendamento não encontrado."})
             save_scheduled_posts(items)
             return self.send(200, {"ok": True, "item": updated})
-        if self.path == "/api/scheduled/delete":
+        if path == "/api/scheduled/delete":
             action = d.get("action")
             item_id = d.get("id")
             items = load_scheduled_posts()
@@ -6065,7 +6113,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, {"ok": False, "error": "ID em falta."})
             save_scheduled_posts(items)
             return self.send(200, {"ok": True, "items": items})
-        if self.path == "/api/scheduled/run_now":
+        if path == "/api/scheduled/run_now":
             item_id = d.get("id")
             if not item_id:
                 return self.send(400, {"ok": False, "error": "ID em falta."})

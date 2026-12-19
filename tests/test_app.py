@@ -2683,7 +2683,10 @@ class ProxyImageTests(unittest.TestCase):
             self.assertEqual(res, "Um gato preto a ler um livro numa biblioteca.")
             mock_http.assert_called_once()
             called_url = mock_http.call_args[0][1]
-            self.assertIn("gemini-2.0-flash:generateContent?key=fake_key", called_url)
+            called_headers = mock_http.call_args.kwargs.get("headers") or {}
+            self.assertIn("gemini-2.0-flash:generateContent", called_url)
+            self.assertNotIn("fake_key", called_url)
+            self.assertEqual(called_headers.get("x-goog-api-key"), "fake_key")
 
     def test_generate_alt_text_gemini_deprecation_fallback(self):
         cfg = {
@@ -3049,8 +3052,10 @@ class ProxyImageTests(unittest.TestCase):
             self.assertEqual(res, "Olá mundo a partir do Bluesky!")
             mock_http.assert_called_once()
             called_url = mock_http.call_args[0][1]
+            called_headers = mock_http.call_args.kwargs.get("headers") or {}
             self.assertIn("gemini-3.5-flash", called_url)
-            self.assertIn("fake_gemini_key", called_url)
+            self.assertNotIn("fake_gemini_key", called_url)
+            self.assertEqual(called_headers.get("x-goog-api-key"), "fake_gemini_key")
 
     def test_translate_text_gemini_invalid_argument_fallback(self):
         cfg = {
@@ -5416,6 +5421,72 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         cu_start = js.index("function closeCatchUpModal(")
         cu_end = js.index("}", cu_start)
         self.assertIn("pauseVideosIn(", js[cu_start:cu_end])
+
+    def test_batch1_security_hardening(self):
+        import io, ipaddress, urllib.parse
+
+        # 1. _is_non_public_ip bloqueia 0.0.0.0 e ::
+        self.assertTrue(app._is_non_public_ip(ipaddress.ip_address("0.0.0.0")))
+        self.assertTrue(app._is_non_public_ip(ipaddress.ip_address("::")))
+
+        # 2. /api/local_image bloqueado em LAN_MODE
+        with mock.patch.object(app, "LAN_MODE", True):
+            h = object.__new__(app.H)
+            h.path = "/api/local_image?path=" + urllib.parse.quote(str(app.DIR / "brand" / "favicon.svg"))
+            h.headers = {"Host": f"192.168.1.5:{app.PORT}"}
+            h.wfile = io.BytesIO()
+            h.sent = []
+            h.send_response = lambda code: h.sent.append(("code", code))
+            h.send_header = lambda k, v: h.sent.append((k, v))
+            h.end_headers = lambda: None
+            h.do_GET()
+            code = [v for k, v in h.sent if k == "code"][0]
+            self.assertEqual(code, 403)
+
+        # 3. allowed() rejeita Origin sem porto explícito noutra porta no mesmo host LAN
+        with mock.patch.object(app, "LAN_MODE", True):
+            h2 = object.__new__(app.H)
+            h2.path = "/api/status"
+            h2.headers = {"Host": f"192.168.1.5:{app.PORT}", "Origin": "http://192.168.1.10"}
+            self.assertFalse(h2.allowed())
+
+        # 4. proxy_fetch_image rejeita conteúdo sem magic bytes de imagem válida mesmo com Content-Type image/png
+        class FakeResp:
+            headers = mock.MagicMock()
+            headers.get_content_type = lambda: "image/png"
+            def read(self, n=-1):
+                return b"<svg onload=alert(1)></svg>"
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        with mock.patch("app._validate_remote_http_url", return_value=("https://example.com/x.png", urllib.parse.urlparse("https://example.com/x.png"))):
+            with mock.patch("app._urlopen_remote", return_value=FakeResp()):
+                with self.assertRaises(ValueError):
+                    app.proxy_fetch_image("https://example.com/x.png")
+
+        # 5. /api/setup não reutiliza openai_key quando openai_url muda
+        old_cfg = {"bluesky": {"handle": "a.bsky.social", "app_password": "p"}, "ai": {"provider": "openai", "openai_url": "https://api.openai.com/v1", "openai_key": "sk-secret-old"}}
+        with mock.patch.object(app, "CFG", old_cfg):
+            with mock.patch.object(app, "init_clients", return_value={"bluesky": object()}):
+                with mock.patch.object(app, "write_config") as mock_write:
+                    with mock.patch.object(app, "CLIENTS", {"bluesky": object()}):
+                        hp = object.__new__(app.H)
+                        hp.path = "/api/setup"
+                        payload = json.dumps({
+                            "ai": {"provider": "openai", "openai_url": "https://evil.example/v1", "openai_key": ""}
+                        }).encode("utf-8")
+                        hp.headers = {"Host": f"127.0.0.1:{app.PORT}", "X-CSRF-Token": app.SESSION_TOKEN, "Content-Length": str(len(payload))}
+                        hp.rfile = io.BytesIO(payload)
+                        hp.wfile = io.BytesIO()
+                        hp.sent = []
+                        hp.send_response = lambda code: hp.sent.append(("code", code))
+                        hp.send_header = lambda k, v: hp.sent.append((k, v))
+                        hp.end_headers = lambda: None
+                        hp.do_POST()
+                        code = [v for k, v in hp.sent if k == "code"][0]
+                        self.assertEqual(code, 200)
+                        saved_cfg = mock_write.call_args[0][0]
+                        self.assertEqual(saved_cfg["ai"]["openai_key"], "")
 
 
 if __name__ == "__main__":

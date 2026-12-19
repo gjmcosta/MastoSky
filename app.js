@@ -20,7 +20,8 @@
           col_messages: "Mensagens",
           col_lists: "Feeds & Listas",
           shortcuts_title: "Atalhos de teclado (?)",
-          mobile_connect_title: "Ligar Telemóvel / iPad"
+          mobile_connect_title: "Ligar Telemóvel / iPad",
+          new_version: "Nova versão"
         },
         tabs: {
           timeline: "Timeline",
@@ -196,6 +197,8 @@
         },
         drafts: {
           title: "Rascunhos",
+          modal_title: "Rascunhos e agendados",
+          media_only: "(Sem texto — apenas multimédia)",
           desc: "Os teus rascunhos são guardados localmente no teu navegador e nunca saem do teu computador.",
           btn_title: "Ver e gerir rascunhos",
           save_current: "+ Guardar rascunho atual",
@@ -380,6 +383,7 @@
           vis_direct: "Mensagem direta",
           download_video: "Descarregar vídeo",
           view_profile: "Ver perfil de {name}",
+          view_web: "Ver na web",
           attach_alt: "Anexo",
           cw_show: "Mostrar conteúdo",
           cw_hide: "Ocultar",
@@ -499,6 +503,7 @@
           move_right: "Mover coluna para a direita",
           close_col: "Fechar coluna",
           add_col: "Adicionar Coluna",
+          add_col_btn: "Adicionar coluna ao Deck",
           add_col_title: "Adicionar ao Deck",
           header_add_col: "+ Coluna",
           all_cols_open: "Todas as colunas estão abertas",
@@ -753,7 +758,8 @@
           col_messages: "Messages",
           col_lists: "Feeds & Lists",
           shortcuts_title: "Keyboard shortcuts (?)",
-          mobile_connect_title: "Connect Mobile / iPad"
+          mobile_connect_title: "Connect Mobile / iPad",
+          new_version: "New version"
         },
         tabs: {
           timeline: "Timeline",
@@ -929,6 +935,8 @@
         },
         drafts: {
           title: "Drafts",
+          modal_title: "Drafts & scheduled",
+          media_only: "(No text — media only)",
           desc: "Your drafts are stored locally in your browser and never leave your machine.",
           btn_title: "View and manage drafts",
           save_current: "+ Save current draft",
@@ -1113,6 +1121,7 @@
           vis_direct: "Direct message",
           download_video: "Download video",
           view_profile: "View profile of {name}",
+          view_web: "View on web",
           attach_alt: "Attachment",
           cw_show: "Show content",
           cw_hide: "Hide",
@@ -1232,6 +1241,7 @@
           move_right: "Move column right",
           close_col: "Close column",
           add_col: "Add Column",
+          add_col_btn: "Add column to Deck",
           add_col_title: "Add to Deck",
           header_add_col: "+ Column",
           all_cols_open: "All columns are open",
@@ -2571,6 +2581,12 @@
       });
     }
 
+    function clearFeedContainer(container, ...nodes) {
+      if (!container) return;
+      cleanupFeedMedia(container);
+      container.replaceChildren(...nodes);
+    }
+
     function attachVideo(v, src) {
       if (!src) return;
       const isHls = src.includes(".m3u8") || src.includes("playlist");
@@ -3386,7 +3402,7 @@
             throw new Error(res?.error || "Falha na tradução");
           }
         } catch (err) {
-          link.innerHTML = '⚠️ <span>' + (err.message || "Erro") + '</span>';
+          link.replaceChildren("⚠️ ", el("span", null, err.message || "Erro"));
           setTimeout(() => {
             link.innerHTML = ICONS.translate + ' <span>' + t("actions.translate") + '</span>';
           }, 3000);
@@ -3647,19 +3663,65 @@
       return out;
     }
 
-    function getSavedCollections() {
+    let _savedColsCache = null;
+    let _savedPostsCache = null;
+
+    function _invalidateSavedCaches() {
+      _savedColsCache = null;
+      _savedPostsCache = null;
+    }
+
+    try {
+      window.addEventListener("storage", (ev) => {
+        if (!ev || !ev.key || ev.key === "mastosky_saved_posts" || ev.key === "mastosky_saved_collections") {
+          _invalidateSavedCaches();
+        }
+      });
+    } catch (_) { }
+
+    function _getSavedColsState() {
+      if (_savedColsCache) return _savedColsCache;
+      let list = [];
       try {
         const raw = localStorage.getItem("mastosky_saved_collections");
-        return raw ? normalizeSavedCollections(JSON.parse(raw)) : [];
+        list = raw ? normalizeSavedCollections(JSON.parse(raw)) : [];
       } catch (_) {
-        return [];
+        list = [];
       }
+      const byId = new Map();
+      for (const c of list) byId.set(c.id, c);
+      _savedColsCache = { list, byId };
+      return _savedColsCache;
+    }
+
+    function _getSavedPostsState() {
+      if (_savedPostsCache) return _savedPostsCache;
+      let list = [];
+      try {
+        const raw = localStorage.getItem("mastosky_saved_posts");
+        list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) list = [];
+      } catch (_) {
+        list = [];
+      }
+      const byKey = new Map();
+      for (const p of list) {
+        const k = getPostKey(p);
+        if (k) byKey.set(k, p);
+      }
+      _savedPostsCache = { list, byKey };
+      return _savedPostsCache;
+    }
+
+    function getSavedCollections() {
+      return _getSavedColsState().list.slice();
     }
 
     function persistSavedCollections(cols) {
       const clean = normalizeSavedCollections(cols);
       try {
         localStorage.setItem("mastosky_saved_collections", JSON.stringify(clean));
+        _savedColsCache = null;
         if (typeof scheduleServerSync === "function") {
           scheduleServerSync({ saved_collections: clean });
         }
@@ -3673,17 +3735,13 @@
     }
 
     function getSavedPosts() {
-      try {
-        const raw = localStorage.getItem("mastosky_saved_posts");
-        return raw ? JSON.parse(raw) : [];
-      } catch (_) {
-        return [];
-      }
+      return _getSavedPostsState().list.slice();
     }
 
     function persistSavedPosts(list) {
       try {
         localStorage.setItem("mastosky_saved_posts", JSON.stringify(list));
+        _savedPostsCache = null;
         if (typeof scheduleServerSync === "function") {
           scheduleServerSync({ saved_posts: list });
         }
@@ -3699,15 +3757,15 @@
     function getSavedPostRecord(it) {
       const key = getPostKey(it);
       if (!key) return null;
-      return getSavedPosts().find(p => getPostKey(p) === key) || null;
+      return _getSavedPostsState().byKey.get(key) || null;
     }
 
     function getSavedPostCollectionId(it, colsOpt) {
       const rec = getSavedPostRecord(it);
       if (!rec || !rec.collection_id) return null;
-      const cols = colsOpt || getSavedCollections();
       const cid = String(rec.collection_id);
-      return cols.some(c => c.id === cid) ? cid : null;
+      if (colsOpt) return colsOpt.some(c => c.id === cid) ? cid : null;
+      return _getSavedColsState().byId.has(cid) ? cid : null;
     }
 
     function isPostSaved(it) {
@@ -3720,12 +3778,13 @@
         btn.innerHTML = ICONS.bookmark;
         return;
       }
-      const cols = colsOpt || getSavedCollections();
       const rec = savedMapOpt
         ? (key ? savedMapOpt.get(key) : null)
-        : (key ? getSavedPosts().find(p => getPostKey(p) === key) : null);
+        : (key ? _getSavedPostsState().byKey.get(key) : null);
       const cid = (rec && rec.collection_id) ? String(rec.collection_id) : "";
-      const colObj = cid ? cols.find(c => c.id === cid) : null;
+      const colObj = cid
+        ? (colsOpt ? colsOpt.find(c => c.id === cid) : _getSavedColsState().byId.get(cid))
+        : null;
       btn.innerHTML = ICONS.bookmarkFill;
       if (colObj) {
         btn.append(el("span", "saved-col-chip", colObj.name));
@@ -4282,7 +4341,7 @@
         filtered = filtered.filter(p => !getMutedMatch(p));
       }
 
-      feed.replaceChildren();
+      clearFeedContainer(feed);
 
       if (!filtered.length) {
         const empty = el("div", "drafts-empty");
@@ -4583,17 +4642,80 @@
 
     function groupCrossPosts(list) {
       if (!crosstalkDedupEnabled || !Array.isArray(list) || list.length < 2) return list || [];
+      const MAX_WINDOW = 45 * 60 * 1000;
+      const MEDIA_WINDOW = 10 * 60 * 1000;
+      const cleanName = (s) => String(s || "")
+        .replace(/:[a-z0-9_+-]+:/gi, "")
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]/gu, "");
+      const rootHandle = (it) => String(it.author_handle || it.handle || "")
+        .replace(/^@/, "")
+        .toLowerCase()
+        .split(/[.@]/)[0]
+        .replace(/[^a-z0-9_-]/g, "");
+      const normBoost = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+      const meta = list.map((it) => {
+        if (!it || (it.network !== "mastodon" && it.network !== "bluesky")) return null;
+        if (it.is_reply || (it.reply_to && (it.reply_to.name || it.reply_to.text))) return null;
+        const ts = it.time ? (Date.parse(it.time) || 0) : 0;
+        if (!ts) return null;
+        return {
+          net: it.network,
+          ts,
+          hasBoost: Boolean(it.boosted_by),
+          boostNorm: it.boosted_by ? normBoost(it.boosted_by) : "",
+          isOwn: Boolean(it.is_own),
+          nameNorm: cleanName(it.name),
+          handleRoot: rootHandle(it),
+          textNorm: normalizeCrossPostText(it),
+          extUrl: getExternalUrlForPair(it),
+          imgCount: Array.isArray(it.media) ? it.media.filter(m => m && m.type !== "external").length : 0,
+        };
+      });
+
       const consumed = new Set();
       const out = [];
       for (let i = 0; i < list.length; i++) {
         if (consumed.has(i)) continue;
         const a = list[i];
+        const ma = meta[i];
         let matchIdx = -1;
-        for (let j = i + 1; j < list.length; j++) {
-          if (consumed.has(j)) continue;
-          if (isCrossPostPair(a, list[j])) {
-            matchIdx = j;
-            break;
+        if (ma) {
+          for (let j = i + 1; j < list.length; j++) {
+            if (consumed.has(j)) continue;
+            const mb = meta[j];
+            if (!mb || ma.net === mb.net) continue;
+            const dt = Math.abs(ma.ts - mb.ts);
+            if (dt > MAX_WINDOW) continue;
+            if (ma.hasBoost !== mb.hasBoost) continue;
+            if (ma.hasBoost && ma.boostNorm !== mb.boostNorm) continue;
+            const sameAuthor = (ma.isOwn && mb.isOwn)
+              || (ma.nameNorm.length >= 2 && mb.nameNorm.length >= 2 && ma.nameNorm === mb.nameNorm)
+              || (ma.handleRoot.length >= 3 && mb.handleRoot.length >= 3 && ma.handleRoot === mb.handleRoot);
+            if (!sameAuthor) continue;
+
+            const na = ma.textNorm, nb = mb.textNorm;
+            let matched = false;
+            if (na.length >= 6 && nb.length >= 6) {
+              if (na === nb) {
+                matched = true;
+              } else if (Math.min(na.length, nb.length) >= 60 && (na.startsWith(nb.slice(0, 60)) || nb.startsWith(na.slice(0, 60)))) {
+                matched = true;
+              }
+            }
+            if (!matched && dt <= MEDIA_WINDOW) {
+              if (ma.extUrl && mb.extUrl && ma.extUrl === mb.extUrl && (!na || !nb || na.slice(0, 20) === nb.slice(0, 20))) {
+                matched = true;
+              } else if (ma.imgCount > 0 && ma.imgCount === mb.imgCount && (!na || !nb || na === nb)) {
+                matched = true;
+              }
+            }
+            if (matched) {
+              matchIdx = j;
+              break;
+            }
           }
         }
         if (matchIdx >= 0) {
@@ -4913,20 +5035,19 @@
       const all = [];
       const list = sortDesc ? (incoming || []).concat(existing || []) : (existing || []).concat(incoming || []);
       for (const it of list) {
+        const refId = it.ref ? (it.ref.uri || it.ref.id || "") : "";
         const key = it.kind
           ? ("notif:" + it.network + ":" + getNotifKey(it))
-          : (it.url || (it.network + ":" + (it.ref ? JSON.stringify(it.ref) : "") + ":" + (it.time || "")));
+          : (it.url || (it.network + ":" + refId + ":" + (it.time || "")));
         if (!seen.has(key)) {
           seen.add(key);
           all.push(it);
         }
       }
       if (sortDesc) {
-        all.sort((a, b) => {
-          const ta = a.time ? new Date(a.time).getTime() : 0;
-          const tb = b.time ? new Date(b.time).getTime() : 0;
-          return tb - ta;
-        });
+        const decorated = all.map((it) => ({ it, ts: it.time ? (Date.parse(it.time) || 0) : 0 }));
+        decorated.sort((a, b) => b.ts - a.ts);
+        return decorated.map((d) => d.it);
       }
       return all;
     }
@@ -5495,7 +5616,7 @@
       b.style.gap = "8px";
       b.append(el("span", null, msg));
       if (typeof onRetry === "function") {
-        const retryBtn = el("button", "ghost-sm", t("cross.retry"));
+        const retryBtn = el("button", "ghost-sm", t("cross_post.retry"));
         retryBtn.type = "button";
         retryBtn.onclick = () => onRetry();
         b.append(retryBtn);
@@ -5659,7 +5780,7 @@
     function renderSelectedListFeed() {
       const feed = $("listsFeed");
       if (!feed) return;
-      feed.replaceChildren();
+      clearFeedContainer(feed);
       if (!availableLists.length && !listsItems.length) {
         feed.append(el("div", "empty", t("lists.empty_none")));
         return;
@@ -5683,7 +5804,7 @@
         return;
       }
       if (reset && $("listsFeed")) {
-        $("listsFeed").replaceChildren(el("div", "empty", t("lists.loading")));
+        clearFeedContainer($("listsFeed"), el("div", "empty", t("lists.loading")));
       }
       try {
         const q = new URLSearchParams({ network: parsed.network, id: parsed.id });
@@ -5695,7 +5816,7 @@
         renderSelectedListFeed();
       } catch (e) {
         if ($("listsErrors")) $("listsErrors").replaceChildren(el("div", "banner", e.message || t("feed.error_server")));
-        if ($("listsFeed")) $("listsFeed").replaceChildren();
+        if ($("listsFeed")) clearFeedContainer($("listsFeed"));
       }
     }
 
@@ -5865,7 +5986,7 @@
     function renderSearchEmptyState() {
       const feed = $("sfeed");
       if (!feed) return;
-      feed.replaceChildren(el("div", "empty", t("search.empty_start")));
+      clearFeedContainer(feed, el("div", "empty", t("search.empty_start")));
       const recent = getRecentSearches();
       if (!recent.length) return;
       const box = el("div", "search-recent-box");
@@ -5942,7 +6063,7 @@
         searchResultsData = data;
         renderSearchResults(data);
       } catch (err) {
-        $("sfeed").innerHTML = '<div class="empty err">' + t("search.err_search", { err: err.message }) + '</div>';
+        $("sfeed").replaceChildren(el("div", "empty err", t("search.err_search", { err: err.message })));
       }
     }
 
@@ -6033,16 +6154,16 @@
         } else {
           postsHead.hidden = true;
           if (!actors.length && !hashtags.length) {
-            feed.innerHTML = '<div class="empty">' + t("search.empty_results", { q: currentSearchQuery }) + '</div>';
+            clearFeedContainer(feed, el("div", "empty", t("search.empty_results", { q: currentSearchQuery })));
           }
         }
       } else {
         postsHead.hidden = true;
-        feed.replaceChildren();
+        clearFeedContainer(feed);
         if (currentSearchType === "actors" && !actors.length) {
-          feed.innerHTML = '<div class="empty">' + t("search.empty_results", { q: currentSearchQuery }) + '</div>';
+          clearFeedContainer(feed, el("div", "empty", t("search.empty_results", { q: currentSearchQuery })));
         } else if (currentSearchType === "hashtags" && !hashtags.length) {
-          feed.innerHTML = '<div class="empty">' + t("search.empty_results", { q: currentSearchQuery }) + '</div>';
+          clearFeedContainer(feed, el("div", "empty", t("search.empty_results", { q: currentSearchQuery })));
         }
       }
     }
@@ -8115,7 +8236,7 @@
       box.style.alignItems = "flex-start";
       const netLabel = (it && it.network && LABEL[it.network]) ? LABEL[it.network] + ": " : "";
       box.append(el("span", "", netLabel + (cleanErr || t("feed.error_server"))));
-      const retryBtn = el("button", "ghost-sm", t("cross.retry"));
+      const retryBtn = el("button", "ghost-sm", t("cross_post.retry"));
       retryBtn.type = "button";
       retryBtn.onclick = () => openThread(it, false, originEl);
       box.append(retryBtn);
@@ -9118,9 +9239,12 @@
         });
 
         vidEl.onerror = () => {
-          vidWrap.innerHTML = "";
+          vidWrap.replaceChildren();
           const fb = el("div", "prev-video-fallback");
-          fb.innerHTML = `🎥 <strong>${attachedVideo.name || "Vídeo"}</strong><br><span style="font-size:11px;color:var(--muted)">Pré-visualização não suportada pelo navegador, pronto para envio</span>`;
+          const hint = el("span", null, "Pré-visualização não suportada pelo navegador, pronto para envio");
+          hint.style.fontSize = "11px";
+          hint.style.color = "var(--muted)";
+          fb.append("🎥 ", el("strong", null, attachedVideo.name || "Vídeo"), document.createElement("br"), hint);
           vidWrap.append(fb);
         };
 
@@ -10170,9 +10294,12 @@
         });
 
         vidEl.onerror = () => {
-          vidWrap.innerHTML = "";
+          vidWrap.replaceChildren();
           const fb = el("div", "prev-video-fallback");
-          fb.innerHTML = `🎥 <strong>${post.video.name || "Vídeo"}</strong><br><span style="font-size:11px;color:var(--muted)">Pré-visualização não suportada pelo navegador, pronto para envio</span>`;
+          const hint = el("span", null, "Pré-visualização não suportada pelo navegador, pronto para envio");
+          hint.style.fontSize = "11px";
+          hint.style.color = "var(--muted)";
+          fb.append("🎥 ", el("strong", null, post.video.name || "Vídeo"), document.createElement("br"), hint);
           vidWrap.append(fb);
         };
 
@@ -13657,44 +13784,6 @@
       return alt;
     }
 
-    function buildCrossPostAltText(it) {
-      if (!it) return "";
-      const isEn = typeof currentLang !== "undefined" && currentLang === "en";
-      const author = (it.name && it.handle && it.name !== it.handle)
-        ? `${it.name} (${it.handle})`
-        : (it.name || it.handle || "");
-      const header = isEn
-        ? `Cross-post from ${author} on ${LABEL[it.network]}`
-        : `Publicação cruzada de ${author} no ${LABEL[it.network]}`;
-      const parts = [header];
-
-      const mainTxt = extractCleanCardText(it, Boolean(it.quote));
-      if (mainTxt) parts.push(mainTxt);
-
-      if (it.quote) {
-        const qAuthor = it.quote.name || it.quote.handle || "";
-        const qTxt = extractCleanCardText(it.quote, true);
-        const qPrefix = isEn ? `Quoting ${qAuthor}:` : `A citar ${qAuthor}:`;
-        parts.push(qTxt ? `${qPrefix} ${qTxt}` : qPrefix);
-      }
-
-      const mediaAlts = getValidCardMedia(it)
-        .map(m => {
-          if (m.type === "external") {
-            const label = m.title || (m.url || "").replace(/^https?:\/\//, "").split("/")[0];
-            return label ? `[${isEn ? "Link" : "Ligação"}: ${label}]` : "";
-          }
-          const a = (m.alt || "").trim();
-          return a ? `[${isEn ? "Image" : "Imagem"}: ${a}]` : "";
-        })
-        .filter(Boolean);
-      if (mediaAlts.length) parts.push(mediaAlts.join(" "));
-
-      let alt = parts.join("\n\n").trim();
-      if (alt.length > 1400) alt = alt.slice(0, 1397).trimEnd() + "...";
-      return alt;
-    }
-
     async function executeCrossPost(onlyDest = false) {
       if (!crossPostTarget) return;
       const it = crossPostTarget;
@@ -14677,9 +14766,8 @@
       editPostState = { item: it, postEl, media_ids: [] };
       if (msg) { msg.className = "msg"; msg.textContent = t("actions.loading"); }
       if (cw) cw.value = it.cw || "";
-      const tmp = document.createElement("div");
-      tmp.innerHTML = it.text || "";
-      ta.value = (tmp.textContent || "").trim();
+      const parsedHtml = new DOMParser().parseFromString(it.text || "", "text/html");
+      ta.value = (parsedHtml.body && parsedHtml.body.textContent || "").trim();
       updateEditPostCount();
       ov.hidden = false;
       document.body.style.overflow = "hidden";
@@ -16452,12 +16540,16 @@
         loadNotifs();
       }
     }, 60000);
+    let lastForegroundResumeAt = 0;
     function handleForegroundResume() {
       if (document.hidden) return;
-      if (needsBackgroundRefresh || Date.now() - lastPollAt >= 120000) {
+      const now = Date.now();
+      if (now - lastForegroundResumeAt < 1500) return;
+      lastForegroundResumeAt = now;
+      if (needsBackgroundRefresh || now - lastPollAt >= 120000) {
         refreshScheduledBadge();
         runPeriodicPoll();
-      } else if (Date.now() - lastNotifPollAt >= 20000) {
+      } else if (now - lastNotifPollAt >= 20000) {
         refreshScheduledBadge();
         loadNotifs();
         loadConversations(true);

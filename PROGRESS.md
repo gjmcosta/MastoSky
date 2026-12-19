@@ -1,9 +1,9 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
-> **Data de atualização:** 1 de Dezembro de 2026  
+> **Data de atualização:** 19 de Dezembro de 2026  
 > **Versão:** v1.6.0  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
-> **Testes Automatizados:** 229 testes no total (`python3 -m unittest discover -s tests -v` — 226 offline aprovados + 3 que requerem DNS/loopback ativo)
+> **Testes Automatizados:** 232 testes no total (`python3 -m unittest discover -s tests -v` — 229 offline aprovados + 3 que requerem DNS/loopback ativo)
 
 ---
 
@@ -353,12 +353,20 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - **Desktop Multicoluna (Deck View):** Fluxo contínuo de ponta a ponta com divisores horizontais subtis (`body.view-deck .deck-col-body .post:not(.focus)` e `#convoList .convo-card`), colunas de feed elásticas (`flex: 1 0 370px; max-width: 460px`), coluna `#colCompose` ajustada (`348px`) com barra de ferramentas arrumada em 2 filas (`.compose-publish-row`), atalhos de *Rascunhos* e *Agendados* no cabeçalho da coluna (`#deckComposeDraftsBtn`, `#deckComposeScheduledBtn`) e secção `#deckComposeActivity` a agregar rascunhos + agendamentos, botões `↑` dinâmicos apenas quando há scroll (`initDeckScrollTopVisibility`), filtro de rede integrado no cabeçalho das Notificações (`#deckNotifNetPills`), cabeçalho global agrupado com `.header-nav-sep` e ícones uniformes de `18px`, estado zero limpo nos Guardados (`savedBox.hidden`), uniformização das barras `.acts` em 5 ícones, rótulo `"Publicações em destaque"` e omissão de `↗` em citações que abrem internamente.
   - **Hierarquia de Leitura & Notificações Passivas:** Contexto de resposta `.replyto` mais discreto (`12px`, 1 linha no Deck), chip `+ Coleção` tracejado subtil (`.saved-col-chip.is-empty`) e notificações passivas (`.notif-passive`: gostos, partilhas e novos seguidores) compactadas com `.notif-passive-preview` e miniatura `38×38px` (`.notif-passive-thumb`), sem cartões gigantes nem `.notif-unread-dot` redundante.
   - **Mobile iOS/Android (`< 768px`):** Nova Tab Bar fixa de ponta a ponta com 5 abas simétricas e etiquetas (`Timeline`, `Pesquisa`, `Notificações`, `Mensagens`, `Perfil`), seletor `Pesquisa | Em Alta` (`.mobile-discover-switch`), botão flutuante de compor (FAB `52×52px`, oculto na aba Mensagens), cabeçalho minimalista (*Guardados* `#mobileHeaderSavedBtn` + *Definições*) com auto-hide no scroll (`initMobileHeaderAutoHide`) e escudo superior `.mobile-safe-top-shield` para proteger a barra de estado / Dynamic Island, modal mobile `"Novo post"` em 2 filas com *Rascunhos* e *Agendados* no topo (`#mobileComposeDraftsBtn`, `#mobileComposeScheduledBtn`), modal de Perfil com altura fixa completa (`100dvh` útil) e posts contínuos, filtros de Notificações fundidos num único bloco contínuo, modal `"O que perdi?"` sem emojis (`#i-sparkles`) e com posts achatados, concordância singular/plural em `boost_cluster_more_one` e criação de `AGENTS.md` na raiz com o fluxo de trabalho e regras do projeto.
+- **Revisão de Segurança, Otimização & Refinamento (19 Dez 2026):**
+  - **Segurança (`app.py`, `app.js`, `tests/test_app.py`):** Correção de prefix bypass com `Path.is_relative_to()` em `/brand/` e `/api/local_image` (desativado em `LAN_MODE`, `.svg` servido como `attachment` + `CSP: sandbox`); validação do porto efetivo do `Origin` em `allowed()` (`LAN_MODE`); validação de `bluesky.service` com `_validate_remote_http_url()`, bloqueio de IPs `link-local`/`unspecified`/`multicast` em URLs de IA e fim da reutilização de `openai_key` quando `openai_url` muda em `/api/setup`; adição de `is_unspecified` em `_is_non_public_ip()`; limite de `30 MB` na leitura e descompressão `gzip` em `http()`; validação estrita por magic bytes em `proxy_fetch_image()` (sem `image/svg+xml` no `Accept`); chaves Gemini movidas para o header `x-goog-api-key`; locks em `_LINK_PREVIEW_CACHE` (caminho não-HTML) e `_READER_CACHE` (com evicção FIFO); eliminação de 6 injeções diretas em `innerHTML` sem escape em `app.js` e uso de `DOMParser` no modal de edição; novo teste `test_batch1_security_hardening`.
+  - **Otimização & Performance (`app.py`, `app.js`):** Pool `_PARENT_FETCH_EXECUTOR` separado para `Mastodon._fetch_statuses()` (elimina risco de deadlock reentrante em `_API_EXECUTOR`); remoção da escrita atómica dupla em `save_user_data()` e `_write_scheduled_unlocked()`; `Cache-Control: no-cache` em `/app.css` e `/app.js` para ativar revalidação `ETag`/`304`; helper `_serve_cached_static()` com pré-compressão `gzip` e `ETag` para `/vendor/hls.min.js`, `/brand/*`, `/manifest.json`, `/apple-touch-icon*.png` e `/favicon.*`; cache em memória com `Map` (`O(1)`) para Guardados e Coleções em `app.js`; helper `clearFeedContainer()` com `cleanupFeedMedia()` para evitar fugas de `Hls.js`; pré-cálculo de metadados em `groupCrossPosts()`; *Schwartzian transform* em `dedupSort()` sem `JSON.stringify(it.ref)`; debounce de `1500ms` em `handleForegroundResume()`.
+  - **Refinamento, i18n & Acessibilidade (`app.js`, `app.css`, `index.html`, `app.py`):** Remoção da cópia duplicada de `buildCrossPostAltText()`; adição das chaves `I18N` em falta (`header.new_version`, `drafts.modal_title`, `drafts.media_only`, `post.view_web`, `deck.add_col_btn`), ligação de `#headerUpdatePill` e `#scheduleCancelBtn`, e correção de `t("cross.retry")` → `t("cross_post.retry")`; definição de `--net-bluesky`/`--net-mastodon` e tokens de contraste `--warn-text`/`--success-text` para modo Claro em `app.css`; uniformização de `@media (max-width: 768px)` → `767px`; `aria-label` nos botões de ícone principais e teclado (`role="button"`, `tabindex="0"`, `Enter`/`Space`) em `#deckNotifsBadge`; uso de `urlparse(self.path).path` nas rotas `/api/scheduled*` de `_do_post`.
 
 ---
 
 ## 📋 4. Próximos Passos e Roadmap Pendente
 
-1. **Acesso Remoto Seguro & Empacotamento / Mobile Nativo (Opcional):**
+1. **Modularização de `app.js` (Recomendado):**
+   - Dividir `app.js` (~652 KB) em módulos menores (`js/*.js` sem bundler) para facilitar manutenção e evitar truncação de preview de diff no editor (~512 KB).
+2. **Endurecimento & Performance Complementares (Opcional):**
+   - PIN/password opcional em `--lan`/Docker, integridade SHA-256 em `run_self_update()`, `MASTOSKY_PUBLIC_URL` para OAuth atrás de proxy HTTPS, streaming em `/api/download_video`, `hls.min.js` sob demanda, paralelismo em `execute_post_payload()` / `Bluesky.search()`, e limpeza de `aria-label`/ícones `✕` residuais.
+3. **Acesso Remoto Seguro & Empacotamento / Mobile Nativo (Opcional):**
    - Documentação complementar Tailscale / Cloudflare Tunnel e avaliação futura de wrapper nativo iOS/iPadOS/Android.
 
 ---

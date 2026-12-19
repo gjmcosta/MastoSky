@@ -657,7 +657,7 @@
           <use href="#i-keyboard" />
         </svg></button>
       <button type="button" class="side-nav-btn side-nav-lang" id="sideLangBtn" title="Mudar idioma"
-        data-i18n-title="header.lang_switch_title"><svg class="ico">
+        aria-label="Mudar idioma" data-i18n-title="header.lang_switch_title"><svg class="ico">
           <use href="#i-language" />
         </svg></button>
       <button type="button" class="side-nav-btn side-nav-top" id="sideScrollTopBtn" title="Ir para o topo"
@@ -675,7 +675,7 @@
           <img class="brand-logo-dark" src="/brand/logo-lockup-dark-animated.svg" alt="MastoSky" height="32">
         </div>
         <div class="header-actions">
-          <button type="button" class="update-pill" id="headerUpdatePill" hidden><span class="star-badge" aria-hidden="true"></span><span>Nova versão</span></button>
+          <button type="button" class="update-pill" id="headerUpdatePill" hidden><span class="star-badge" aria-hidden="true"></span><span data-i18n="header.new_version">Nova versão</span></button>
           <button type="button" class="header-deck-add-btn" id="headerAddColBtn" onclick="scrollToAddCol(event)"
             data-i18n="deck.header_add_col" title="Adicionar coluna ao Deck"
             data-i18n-title="deck.add_col_btn">+ Coluna</button>
@@ -1015,7 +1015,7 @@
               data-i18n="scheduled.tomorrow_9">Amanhã 09:00</button>
           </div>
           <div class="schedule-picker-actions">
-            <button type="button" class="ghost-sm" id="scheduleCancelBtn" data-i18n="actions.cancel">Cancelar</button>
+            <button type="button" class="ghost-sm" id="scheduleCancelBtn" data-i18n="common.cancel">Cancelar</button>
             <button type="button" class="send-sm" id="scheduleConfirmBtn" data-i18n="scheduled.confirm_btn">Confirmar
               agendamento</button>
           </div>
@@ -1165,7 +1165,7 @@
         <div class="deck-col-head">
           <div class="deck-col-head-left">
             <button type="button" class="deck-act-btn" id="deckThreadBackBtn" onclick="deckThreadBack()" title="Voltar"
-              data-i18n-title="actions.back" style="display:none">
+              aria-label="Voltar" data-i18n-title="actions.back" style="display:none">
               <svg class="ico">
                 <use href="#i-arrow-left" />
               </svg>
@@ -1410,7 +1410,7 @@
                 <use href="#i-drag-grip" />
               </svg></span>
             <span class="deck-col-title"><span class="deck-col-title-text" data-i18n="header.col_notifs">Notificações</span> <span class="badge"
-                id="deckNotifsBadge" hidden onclick="markAllNotifsAsRead()" title="Marcar todas como lidas"
+                id="deckNotifsBadge" hidden role="button" tabindex="0" onclick="markAllNotifsAsRead()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();markAllNotifsAsRead();}" title="Marcar todas como lidas"
                 data-i18n-title="notifs.mark_all_read" style="cursor:pointer"><span class="star-badge"></span><span
                   id="deckBadgeCount"></span></span></span>
           </div>
@@ -1591,7 +1591,7 @@
                 <div class="msg-thread-head">
                   <div class="msg-thread-head-left">
                     <button type="button" class="msg-thread-back-btn" onclick="closeConvoThread()" title="Voltar"
-                      data-i18n-title="actions.back">
+                      aria-label="Voltar" data-i18n-title="actions.back">
                       <svg class="ico" style="width:16px;height:16px">
                         <use href="#i-arrow-left" />
                       </svg>
@@ -1612,7 +1612,7 @@
                   <input type="text" class="msg-composer-input" id="convoMessageInput"
                     placeholder="Escreve uma mensagem..." data-i18n-ph="messages.type_message_ph" autocomplete="off">
                   <button type="submit" class="msg-send-btn" id="convoSendBtn" title="Enviar"
-                    data-i18n-title="messages.send_btn">
+                    aria-label="Enviar" data-i18n-title="messages.send_btn">
                     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
                       <use href="#i-send" />
                     </svg>
@@ -1727,10 +1727,10 @@
                     <button type="button" class="tl-pill active" data-hub-net="all" onclick="setProfileHubFilter('all')" style="padding:3px 8px;font-size:11px">
                       <span data-i18n="panel.filter_all">Ambas</span>
                     </button>
-                    <button type="button" class="tl-pill" data-hub-net="bluesky" onclick="setProfileHubFilter('bluesky')" style="padding:3px 8px;font-size:11px">
+                    <button type="button" class="tl-pill" data-hub-net="bluesky" onclick="setProfileHubFilter('bluesky')" title="Bluesky" aria-label="Bluesky" style="padding:3px 8px;font-size:11px">
                       <svg class="ico net-ico-bsky" style="width:12px;height:12px"><use href="#i-brand-bsky" /></svg>
                     </button>
-                    <button type="button" class="tl-pill" data-hub-net="mastodon" onclick="setProfileHubFilter('mastodon')" style="padding:3px 8px;font-size:11px">
+                    <button type="button" class="tl-pill" data-hub-net="mastodon" onclick="setProfileHubFilter('mastodon')" title="Mastodon" aria-label="Mastodon" style="padding:3px 8px;font-size:11px">
                       <svg class="ico net-ico-masto" style="width:12px;height:12px"><use href="#i-brand-masto" /></svg>
                     </button>
                   </div>
