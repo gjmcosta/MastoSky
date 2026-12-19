@@ -5210,6 +5210,12 @@ class H(BaseHTTPRequestHandler):
             if asset_path.is_file():
                 ctype = "text/css" if path.endswith(".css") else "application/javascript"
                 return self._serve_cached_static(asset_path, path, ctype, cache_control="no-cache")
+        if path.startswith("/js/") and path.endswith(".js"):
+            rel = path[4:]
+            js_root = (DIR / "js").resolve()
+            target = (js_root / rel).resolve()
+            if target.is_file() and target.is_relative_to(js_root):
+                return self._serve_cached_static(target, path, "application/javascript", cache_control="no-cache")
         if path in ("/manifest.json", "/manifest.webmanifest"):
             mpath = DIR / "manifest.json"
             if mpath.is_file():
@@ -5237,7 +5243,7 @@ class H(BaseHTTPRequestHandler):
                 '    })));\n'
                 '    return;\n'
                 '  }\n'
-                '  if (url.pathname === "/app.css" || url.pathname === "/app.js") {\n'
+                '  if (url.pathname === "/app.css" || url.pathname === "/app.js" || (url.pathname.startsWith("/js/") && url.pathname.endsWith(".js"))) {\n'
                 '    e.respondWith(fetch(e.request).then((res) => {\n'
                 '      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)); }\n'
                 '      return res;\n'

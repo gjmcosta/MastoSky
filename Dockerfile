@@ -5,7 +5,8 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     MASTOSKY_DATA_DIR=/data
 
-COPY app.py index.html app.css app.js manifest.json ./
+COPY app.py index.html app.css manifest.json ./
+COPY js/ ./js/
 COPY brand/ ./brand/
 COPY vendor/ ./vendor/
 

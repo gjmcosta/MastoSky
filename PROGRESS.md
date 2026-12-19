@@ -13,7 +13,7 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 ### Princípios Fundamentais de Engenharia:
 1. **Zero Dependências Externas em Runtime:** Corre exclusivamente com a biblioteca padrão do Python 3 (`http.server`, `urllib`, `sqlite3`, `threading`, etc.). Não requer `pip install`.
 2. **Local-first e Privacidade Total:** As credenciais (`config.json`) ficam guardadas exclusivamente no computador do utilizador e nunca passam por servidores de terceiros.
-3. **Frontend Autónomo e Ágil:** Interface SPA modularizada (`index.html`, `app.css`, `app.js`) em HTML5, CSS3 moderno e Vanilla JavaScript ES6 (sem frameworks pesadas como React ou Vue).
+3. **Frontend Autónomo e Ágil:** Interface SPA modularizada (`index.html`, `app.css`, `js/i18n.js`, `js/core.js`, `js/feeds.js`, `js/composer.js`, `js/features.js`) em HTML5, CSS3 moderno e Vanilla JavaScript ES6 (sem frameworks pesadas como React ou Vue).
 4. **Bilingue por Omissão (PT/EN):** Sistema de internacionalização integrado com suporte completo a Português e Inglês.
 
 ---
@@ -25,7 +25,11 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 | **`app.py`** | Servidor local multithreaded (`ThreadingHTTPServer`), clientes de API para AT Protocol (Bluesky) e REST API (Mastodon), gestão de cache, compressão, endpoints REST (`/api/*`), verificação CSRF e segurança. |
 | **`index.html`** | Estrutura da SPA, sprite de ícones SVG (`#i-*`), colunas do Deck e modais. |
 | **`app.css`** | Folha de estilos completa (variáveis de tema claro/escuro, Deck View, Coluna Única, Mobile Tab Bar/FAB e animações). |
-| **`app.js`** | Lógica da aplicação, estado, i18n (`PT`/`EN`), renderização de feeds/notificações/DMs, atalhos de teclado e sincronização. |
+| **`js/i18n.js`** | Dicionários `I18N` (`PT`/`EN`), `applyI18n()` e gestão de idioma. |
+| **`js/core.js`** | Helpers DOM/API, tema, estado do Deck, guardados/coleções (cache em memória), silenciamentos e vídeo/media. |
+| **`js/feeds.js`** | Renderização de publicações (`postCard`), timeline, Catch-Up, pesquisa, listas, notificações, DMs, perfil e threads. |
+| **`js/composer.js`** | Compositor, recorte de imagem, GIFs, vídeo, alt-text, rascunhos, sincronização, atalhos/teclado e canvas de cross-post. |
+| **`js/features.js`** | Modal de cross-post, agendamentos, definições, *pull-to-refresh* mobile e arranque/polling periódico. |
 | **`tests/test_app.py`** | Suite abrangente de testes unitários que cobrem APIs, resolução de URIs, paginação, extração de media, citações, UI e segurança. |
 | **`tests/js_lint.py`** | Analisador estático de escopo JavaScript executado na suíte de testes para prevenir `ReferenceError`. |
 | **`AGENTS.md`** | Regras de projeto e guia de colaboração automática para assistentes de IA (fluxo UX/UI, i18n, arquitetura e testes). |
@@ -357,16 +361,17 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - **Segurança (`app.py`, `app.js`, `tests/test_app.py`):** Correção de prefix bypass com `Path.is_relative_to()` em `/brand/` e `/api/local_image` (desativado em `LAN_MODE`, `.svg` servido como `attachment` + `CSP: sandbox`); validação do porto efetivo do `Origin` em `allowed()` (`LAN_MODE`); validação de `bluesky.service` com `_validate_remote_http_url()`, bloqueio de IPs `link-local`/`unspecified`/`multicast` em URLs de IA e fim da reutilização de `openai_key` quando `openai_url` muda em `/api/setup`; adição de `is_unspecified` em `_is_non_public_ip()`; limite de `30 MB` na leitura e descompressão `gzip` em `http()`; validação estrita por magic bytes em `proxy_fetch_image()` (sem `image/svg+xml` no `Accept`); chaves Gemini movidas para o header `x-goog-api-key`; locks em `_LINK_PREVIEW_CACHE` (caminho não-HTML) e `_READER_CACHE` (com evicção FIFO); eliminação de 6 injeções diretas em `innerHTML` sem escape em `app.js` e uso de `DOMParser` no modal de edição; novo teste `test_batch1_security_hardening`.
   - **Otimização & Performance (`app.py`, `app.js`):** Pool `_PARENT_FETCH_EXECUTOR` separado para `Mastodon._fetch_statuses()` (elimina risco de deadlock reentrante em `_API_EXECUTOR`); remoção da escrita atómica dupla em `save_user_data()` e `_write_scheduled_unlocked()`; `Cache-Control: no-cache` em `/app.css` e `/app.js` para ativar revalidação `ETag`/`304`; helper `_serve_cached_static()` com pré-compressão `gzip` e `ETag` para `/vendor/hls.min.js`, `/brand/*`, `/manifest.json`, `/apple-touch-icon*.png` e `/favicon.*`; cache em memória com `Map` (`O(1)`) para Guardados e Coleções em `app.js`; helper `clearFeedContainer()` com `cleanupFeedMedia()` para evitar fugas de `Hls.js`; pré-cálculo de metadados em `groupCrossPosts()`; *Schwartzian transform* em `dedupSort()` sem `JSON.stringify(it.ref)`; debounce de `1500ms` em `handleForegroundResume()`.
   - **Refinamento, i18n & Acessibilidade (`app.js`, `app.css`, `index.html`, `app.py`):** Remoção da cópia duplicada de `buildCrossPostAltText()`; adição das chaves `I18N` em falta (`header.new_version`, `drafts.modal_title`, `drafts.media_only`, `post.view_web`, `deck.add_col_btn`), ligação de `#headerUpdatePill` e `#scheduleCancelBtn`, e correção de `t("cross.retry")` → `t("cross_post.retry")`; definição de `--net-bluesky`/`--net-mastodon` e tokens de contraste `--warn-text`/`--success-text` para modo Claro em `app.css`; uniformização de `@media (max-width: 768px)` → `767px`; `aria-label` nos botões de ícone principais e teclado (`role="button"`, `tabindex="0"`, `Enter`/`Space`) em `#deckNotifsBadge`; uso de `urlparse(self.path).path` nas rotas `/api/scheduled*` de `_do_post`.
+- **Modularização do Frontend JavaScript (`js/*.js` — 19 Dez 2026):**
+  - Substituição do monólito `app.js` (~652 KB / 16 562 linhas) por 5 scripts clássicos independentes de bundler, todos abaixo de 175 KB (`js/i18n.js` 81 KB, `js/core.js` 114 KB, `js/feeds.js` 160 KB, `js/composer.js` 171 KB, `js/features.js` 110 KB), garantindo total compatibilidade de escopo global e eliminando a truncação ~512 KB no preview de diff.
+  - Atualização de `app.py` (rota `/js/*.js` com `Path.is_relative_to()` + `_serve_cached_static()` + `/sw.js`), `index.html` (5 `<script>` em ordem), `Dockerfile` (`COPY js/ ./js/`), `.github/workflows/release.yml` (PyInstaller `--add-data "js:js"` / `js;js` e cópia portable) e `tests/test_app.py` (helper `_read_js()` e validação `node --check` em cada módulo individual).
 
 ---
 
 ## 📋 4. Próximos Passos e Roadmap Pendente
 
-1. **Modularização de `app.js` (Recomendado):**
-   - Dividir `app.js` (~652 KB) em módulos menores (`js/*.js` sem bundler) para facilitar manutenção e evitar truncação de preview de diff no editor (~512 KB).
-2. **Endurecimento & Performance Complementares (Opcional):**
+1. **Endurecimento & Performance Complementares (Opcional):**
    - PIN/password opcional em `--lan`/Docker, integridade SHA-256 em `run_self_update()`, `MASTOSKY_PUBLIC_URL` para OAuth atrás de proxy HTTPS, streaming em `/api/download_video`, `hls.min.js` sob demanda, paralelismo em `execute_post_payload()` / `Bluesky.search()`, e limpeza de `aria-label`/ícones `✕` residuais.
-3. **Acesso Remoto Seguro & Empacotamento / Mobile Nativo (Opcional):**
+2. **Acesso Remoto Seguro & Empacotamento / Mobile Nativo (Opcional):**
    - Documentação complementar Tailscale / Cloudflare Tunnel e avaliação futura de wrapper nativo iOS/iPadOS/Android.
 
 ---

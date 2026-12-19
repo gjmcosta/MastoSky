@@ -1,7 +1,7 @@
 # MastoSky — Guia de Trabalho para Agentes (`AGENTS.md`)
 
 ## 1. Contexto Rápido
-- **Projeto:** Cliente web *local-first* unificado para Bluesky e Mastodon (`app.py` em Python 3 stdlib + `index.html`, `app.css`, `app.js` em Vanilla JS/CSS).
+- **Projeto:** Cliente web *local-first* unificado para Bluesky e Mastodon (`app.py` em Python 3 stdlib + `index.html`, `app.css` e módulos `js/*.js` em Vanilla JS/CSS).
 - **Memória do projeto:** Consulta [`PROGRESS.md`](PROGRESS.md) quando precisares do histórico completo de funcionalidades, decisões e arquitetura.
 
 ## 2. Como Trabalhamos (Fluxo Colaborativo)
@@ -21,7 +21,7 @@
   2. **Desktop Coluna Única** (`body:not(.view-deck)`, `>= 768px`)
   3. **iPad** (`768px–1180px`)
   4. **Mobile** (`< 768px`: Tab Bar fixa de 5 destinos + FAB de compor + escudo de `safe-area-inset-top`)
-- **Internacionalização (`I18N` em `app.js`):** Mantém paridade entre `pt` e `en`. Em botões com `<svg>`, coloca `data-i18n` num `<span>` filho (nunca no `<button>`) para `applyI18n()` não apagar o ícone.
+- **Internacionalização (`I18N` em `js/i18n.js`):** Mantém paridade entre `pt` e `en`. Em botões com `<svg>`, coloca `data-i18n` num `<span>` filho (nunca no `<button>`) para `applyI18n()` não apagar o ícone.
 - **Privacidade local:** Nunca incluir dados de `config.json` ou `user_data.json` em documentação ou código.
 
 ## 4. Testes e Verificação Obrigatória

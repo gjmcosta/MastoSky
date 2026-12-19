@@ -13,12 +13,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import app  # noqa: E402
 
 
+JS_MODULES = ("i18n.js", "core.js", "feeds.js", "composer.js", "features.js")
+
+
+def _read_js(root=None):
+    base = Path(root) if root is not None else Path(__file__).resolve().parent.parent
+    js_dir = base / "js"
+    if js_dir.is_dir():
+        return "".join((js_dir / name).read_text(encoding="utf-8") for name in JS_MODULES if (js_dir / name).is_file())
+    if (base / "app.js").is_file():
+        return (base / "app.js").read_text(encoding="utf-8")
+    return ""
+
+
 def _read_frontend():
     root = Path(__file__).resolve().parent.parent
     parts = [
         (root / "index.html").read_text(encoding="utf-8"),
         (root / "app.css").read_text(encoding="utf-8") if (root / "app.css").is_file() else "",
-        (root / "app.js").read_text(encoding="utf-8") if (root / "app.js").is_file() else "",
+        _read_js(root),
     ]
     return "\n".join(parts)
 
@@ -2305,18 +2318,30 @@ class ProxyImageTests(unittest.TestCase):
 
     def test_index_javascript_syntax_valid(self):
         import shutil, subprocess, re
-        if Path("app.js").is_file():
-            app_js_src = Path("app.js").read_text(encoding="utf-8")
-            self.assertNotIn("[truncated for diff preview]", app_js_src)
-            self.assertIn("setTab(initTab, true);", app_js_src)
-            self.assertIn("checkAppUpdate(false);", app_js_src)
+        root = Path(__file__).resolve().parent.parent
+        js_dir = root / "js"
+        module_sources = []
+        if js_dir.is_dir():
+            for name in JS_MODULES:
+                p = js_dir / name
+                self.assertTrue(p.is_file(), f"Módulo JS em falta: {p}")
+                src = p.read_text(encoding="utf-8")
+                self.assertNotIn("[truncated for diff preview]", src)
+                module_sources.append((name, src))
+        app_js_src = _read_js(root)
+        self.assertNotIn("[truncated for diff preview]", app_js_src)
+        self.assertIn("setTab(initTab, true);", app_js_src)
+        self.assertIn("checkAppUpdate(false);", app_js_src)
         node_bin = shutil.which("node")
         if not node_bin:
             return
         with open("index.html", "r", encoding="utf-8") as f:
             html = f.read()
         scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
-        if Path("app.js").is_file():
+        for name, src in module_sources:
+            res = subprocess.run([node_bin, "--check", str(js_dir / name)], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, f"Erro de sintaxe em js/{name}: {res.stderr}")
+        if app_js_src:
             scripts.append(app_js_src)
         self.assertTrue(scripts, "Blocos <script> não encontrados no index.html")
         # Passar cada bloco via stdin para validar inclusive o script principal completo
@@ -2333,9 +2358,12 @@ class ProxyImageTests(unittest.TestCase):
         self.assertIn("onNotifProfile", detected)
         self.assertIn("isReplyTarget", detected)
 
+        import re
         html = _read_frontend()
-        if Path("app.js").is_file() and '<script src="/app.js"></script>' in html:
-            html = html.replace('<script src="/app.js"></script>', f"<script>\n{Path('app.js').read_text(encoding='utf-8')}\n</script>")
+        all_js = _read_js()
+        if all_js:
+            html = re.sub(r'\s*<script src="/js/[^"]+\.js"></script>', "", html)
+            html = html.replace("</body>", f"<script>\n{all_js}\n</script>\n</body>")
         undeclared = check_html_undeclared_js(html)
         self.assertEqual(
             undeclared,
@@ -4676,7 +4704,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
             self.assertIn(marker, html)
 
     def test_view_mode_toggle_and_settings_listeners_present(self):
-        js = Path("app.js").read_text(encoding="utf-8")
+        js = _read_js()
         for marker in [
             '$("viewToggleBtn").onclick = () => applyViewMode(viewMode === "deck" ? "single" : "deck")',
             '$("cfgViewModeSelect").onchange = (e) => applyViewMode(e.target.value)',
@@ -4920,7 +4948,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
             res_m = m.thread({"url": "https://mastodon.social/@user/998877", "id": "998877"})
         self.assertEqual(res_m["focus"]["ref"]["id"], "554433")
 
-        js = Path("app.js").read_text(encoding="utf-8")
+        js = _read_js()
         for marker in [
             "const mBskyPost =",
             "const mMastoPost =",
@@ -5208,7 +5236,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         root = Path(__file__).resolve().parent.parent
         html_only = (root / "index.html").read_text(encoding="utf-8")
         css = (root / "app.css").read_text(encoding="utf-8")
-        js = (root / "app.js").read_text(encoding="utf-8")
+        js = _read_js(root)
 
         # 1. Agrupamento do cabeçalho com separador vertical
         self.assertIn('class="header-nav-sep"', html_only)
@@ -5244,7 +5272,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         root = Path(__file__).resolve().parent.parent
         html_only = (root / "index.html").read_text(encoding="utf-8")
         css = (root / "app.css").read_text(encoding="utf-8")
-        js = (root / "app.js").read_text(encoding="utf-8")
+        js = _read_js(root)
 
         # 1. Atalho de Guardados no header mobile, switcher Pesquisa/Em Alta, etiquetas na tab bar, pills de rede no cabeçalho do Deck e Catch-Up sem emoji
         self.assertIn('id="mobileHeaderSavedBtn"', html_only)
@@ -5280,7 +5308,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         root = Path(__file__).resolve().parent.parent
         html_only = (root / "index.html").read_text(encoding="utf-8")
         css = (root / "app.css").read_text(encoding="utf-8")
-        js = (root / "app.js").read_text(encoding="utf-8")
+        js = _read_js(root)
 
         # 1. Cabeçalho de Notificações limpo e títulos truncados sem cortar crachás
         self.assertNotIn("markAllNotifsReadHeadBtn", html_only)
@@ -5313,7 +5341,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         root = Path(__file__).resolve().parent.parent
         html_only = (root / "index.html").read_text(encoding="utf-8")
         css = (root / "app.css").read_text(encoding="utf-8")
-        js = (root / "app.js").read_text(encoding="utf-8")
+        js = _read_js(root)
 
         self.assertIn('class="mobile-safe-top-shield"', html_only)
         self.assertIn('id="mobileComposeDraftsBtn"', html_only)
@@ -5337,7 +5365,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         root = Path(__file__).resolve().parent.parent
         html_only = (root / "index.html").read_text(encoding="utf-8")
         css = (root / "app.css").read_text(encoding="utf-8")
-        js = (root / "app.js").read_text(encoding="utf-8")
+        js = _read_js(root)
 
         # 1. #draftIndicator dentro de .compose-audience
         aud_start = html_only.index('<div class="compose-audience">')
@@ -5408,7 +5436,7 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         # 3. CSS & JS markers para estabilidade de vídeo e prevenção de ghost click
         root = Path(__file__).resolve().parent.parent
         css = (root / "app.css").read_text(encoding="utf-8")
-        js = (root / "app.js").read_text(encoding="utf-8")
+        js = _read_js(root)
 
         vid_css_start = css.index("    .post-video {")
         vid_css_end = css.index("}", vid_css_start)
