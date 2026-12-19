@@ -909,19 +909,40 @@
       container.replaceChildren(...nodes);
     }
 
+    let _hlsLoadPromise = null;
+    function ensureHlsLoaded() {
+      if (window.Hls) return Promise.resolve(window.Hls);
+      if (_hlsLoadPromise) return _hlsLoadPromise;
+      _hlsLoadPromise = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "/vendor/hls.min.js";
+        s.async = true;
+        s.onload = () => resolve(window.Hls || null);
+        s.onerror = () => { _hlsLoadPromise = null; resolve(null); };
+        document.head.appendChild(s);
+      });
+      return _hlsLoadPromise;
+    }
+
     function attachVideo(v, src) {
       if (!src) return;
       const isHls = src.includes(".m3u8") || src.includes("playlist");
       if (isHls) {
         if (v.canPlayType('application/vnd.apple.mpegurl')) {
           v.src = src;
-        } else if (window.Hls && Hls.isSupported()) {
-          const initHls = () => {
+        } else {
+          const initHls = async () => {
             if (v._hls || !v.isConnected) return;
-            const hls = new Hls({ enableWorker: true });
-            hls.loadSource(src);
-            hls.attachMedia(v);
-            v._hls = hls;
+            const HlsLib = await ensureHlsLoaded();
+            if (!v.isConnected || v._hls) return;
+            if (HlsLib && HlsLib.isSupported()) {
+              const hls = new HlsLib({ enableWorker: true });
+              hls.loadSource(src);
+              hls.attachMedia(v);
+              v._hls = hls;
+            } else {
+              v.src = src;
+            }
           };
           if ("IntersectionObserver" in window) {
             const obs = new IntersectionObserver((entries) => {
@@ -936,8 +957,6 @@
           } else {
             initHls();
           }
-        } else {
-          v.src = src;
         }
       } else {
         v.src = src;

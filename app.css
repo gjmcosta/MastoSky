@@ -5302,6 +5302,18 @@
       transform: scale(1.05)
     }
 
+    .setup-close-btn .ico,
+    .lightbox-close .ico {
+      width: 16px;
+      height: 16px;
+    }
+
+    .search-clear-btn .ico,
+    .net-status-close .ico {
+      width: 14px;
+      height: 14px;
+    }
+
     .settings-shell {
       display: flex;
       flex: 1;

@@ -364,6 +364,9 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 - **Modularização do Frontend JavaScript (`js/*.js` — 19 Dez 2026):**
   - Substituição do monólito `app.js` (~652 KB / 16 562 linhas) por 5 scripts clássicos independentes de bundler, todos abaixo de 175 KB (`js/i18n.js` 81 KB, `js/core.js` 114 KB, `js/feeds.js` 160 KB, `js/composer.js` 171 KB, `js/features.js` 110 KB), garantindo total compatibilidade de escopo global e eliminando a truncação ~512 KB no preview de diff.
   - Atualização de `app.py` (rota `/js/*.js` com `Path.is_relative_to()` + `_serve_cached_static()` + `/sw.js`), `index.html` (5 `<script>` em ordem), `Dockerfile` (`COPY js/ ./js/`), `.github/workflows/release.yml` (PyInstaller `--add-data "js:js"` / `js;js` e cópia portable) e `tests/test_app.py` (helper `_read_js()` e validação `node --check` em cada módulo individual).
+- **Complementos de Segurança, Performance & Acessibilidade (19 Dez 2026):**
+  - `app.py`: limite de `50 MB` e verificação `is_relative_to()` em `run_self_update()`; suporte a `MASTOSKY_PUBLIC_URL` no OAuth Mastodon; paralelismo em `Bluesky.search(type="all")` via `_API_EXECUTOR`; remoção de `/vendor/hls.min.js` do `PRECACHE` do `/sw.js`.
+  - `js/core.js`, `js/features.js`, `index.html`, `app.css`: carregamento sob demanda de `hls.min.js` (`ensureHlsLoaded()`), limpeza de `window.caches` ao desligar conta (`disconnectAccount()`), `aria-label` em 52 botões de ícone (`.deck-act-btn` e fecho/limpeza), substituição de 25 `✕` textuais por `#i-close` e dimensionamento proporcional dos ícones.
 
 ---
 

@@ -23,7 +23,6 @@
       } catch (e) { }
     })();
   </script>
-  <script src="/vendor/hls.min.js" defer></script>
   <link rel="stylesheet" href="/app.css">
 </head>
 
@@ -804,7 +803,7 @@
               <span id="mobileScheduledBadge" class="deck-head-mini-badge" hidden>0</span>
             </button>
             <button type="button" class="setup-close-btn" id="closeMobileComposeBtn" title="Fechar (Esc)"
-              aria-label="Fechar">✕</button>
+              aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
           </div>
         </div>
         <div class="replying" id="replying" hidden>
@@ -839,7 +838,7 @@
               </div>
             </div>
             <button type="button" class="rm-sm reply-cancel-x" id="cancelReply" title="Cancelar resposta"
-              data-i18n-title="composer.cancel_reply" aria-label="Cancelar resposta">✕</button>
+              data-i18n-title="composer.cancel_reply" aria-label="Cancelar resposta"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
           </div>
         </div>
         <div class="cw-row" id="cwRow" hidden>
@@ -850,7 +849,7 @@
           <input type="text" id="cwInput" placeholder="Aviso de conteúdo / Tema do spoiler (ex: Final da temporada)..."
             data-i18n-ph="composer.spoiler_ph" maxlength="100">
           <button type="button" class="rm-sm" id="cwCancel" title="Remover aviso"
-            data-i18n-title="composer.spoiler_rm">✕</button>
+            data-i18n-title="composer.spoiler_rm" aria-label="Remover aviso"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <div class="quote-box" id="quoteBox" hidden>
           <div class="quote-box-head">
@@ -859,7 +858,7 @@
                 <use href="#i-cross" />
               </svg> <span data-i18n="composer.quote_label">A citar publicação</span></span>
             <button type="button" class="rm-sm" id="cancelQuote" title="Remover citação"
-              data-i18n-title="composer.quote_rm">✕</button>
+              data-i18n-title="composer.quote_rm" aria-label="Remover citação"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
           </div>
           <div class="quote-box-card" id="quoteCard"></div>
         </div>
@@ -872,7 +871,7 @@
                 <use href="#i-poll" />
               </svg> <span data-i18n="composer.poll_options_title">Opções da sondagem</span></span>
             <button type="button" class="rm-sm" id="pollCancel" title="Remover sondagem"
-              data-i18n-title="composer.poll_rm">✕</button>
+              data-i18n-title="composer.poll_rm" aria-label="Remover sondagem"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
           </div>
           <div class="poll-list" id="pollList"></div>
           <div class="poll-foot">
@@ -986,7 +985,7 @@
                 <span class="draft-indicator-dot"></span>
                 <span class="draft-indicator-text" data-i18n="drafts.draft_saved">Guardado</span>
                 <button type="button" class="draft-discard-link" id="discardComposerBtn" title="Descartar rascunho"
-                  data-i18n-title="drafts.discard">✕</button>
+                  data-i18n-title="drafts.discard" aria-label="Descartar rascunho"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
               </span>
             </div>
             <div class="bar-right">
@@ -1041,11 +1040,11 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('compose', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('compose', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-compose-head-btn" id="deckComposeDraftsBtn"
@@ -1059,7 +1058,7 @@
               <span id="deckScheduledBadge" class="deck-head-mini-badge" hidden>0</span>
             </button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('compose')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1081,24 +1080,24 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('timeline', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('timeline', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="load()" title="Atualizar"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn"
               onclick="$('colTimelineBody').scrollTo({top:0,behavior:'smooth'})" title="Topo"
-              data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('timeline')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1152,7 +1151,7 @@
                 <span id="resumeReadingLabel" data-i18n="feed.resume_reading">Retomar onde ficaste</span>
               </button>
               <button type="button" class="resume-reading-close" id="resumeReadingDismiss" title="Fechar"
-                aria-label="Fechar">✕</button>
+                aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
             </div>
             <div id="errors"></div>
             <div id="feed"></div>
@@ -1179,11 +1178,11 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colThreadBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              title="Topo" data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckThread()" title="Fechar coluna"
-              data-i18n-title="deck.close_col"><svg class="ico">
+              data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1204,23 +1203,23 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('explore', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('explore', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="loadExplore()" title="Atualizar"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colExploreBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              title="Topo" data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('explore')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1257,23 +1256,23 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('search', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('search', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="doSearch()" title="Atualizar pesquisa"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar pesquisa"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colSearchBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              title="Topo" data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('search')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1289,7 +1288,7 @@
                 <input type="text" id="searchInput" placeholder="Pesquisar posts, @users ou #tags..."
                   data-i18n-ph="search.placeholder" autocomplete="off" autocorrect="off" autocapitalize="off"
                   spellcheck="false">
-                <button type="button" class="search-clear-btn" id="searchClearBtn" title="Limpar" hidden>✕</button>
+                <button type="button" class="search-clear-btn" id="searchClearBtn" title="Limpar" hidden aria-label="Limpar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
                 <button type="button" class="search-btn" id="searchBtn" title="Pesquisar" data-i18n-title="search.btn"
                   aria-label="Pesquisar" data-i18n-aria="search.btn">
                   <svg class="ico">
@@ -1355,23 +1354,23 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('saved', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('saved', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="renderSavedFeed()" title="Atualizar"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colSavedBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              title="Topo" data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('saved')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1416,11 +1415,11 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('notifs', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('notifs', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <div class="tl-filter-pills deck-notif-net-pills" id="deckNotifNetPills">
@@ -1436,15 +1435,15 @@
               </button>
             </div>
             <button type="button" class="deck-act-btn" onclick="loadNotifs()" title="Atualizar"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colNotifsBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              title="Topo" data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('notifs')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1537,28 +1536,28 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('messages', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('messages', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="openNewConvoModal()" title="Nova Mensagem"
-              data-i18n-title="messages.new_btn"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="messages.new_btn" aria-label="Nova Mensagem"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-plus" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="loadConversations()" title="Atualizar"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn"
               onclick="$('colMessagesBody').scrollTo({top:0,behavior:'smooth'})" title="Topo"
-              data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('messages')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1635,23 +1634,23 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('lists', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('lists', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="loadSelectedListFeed(true)" title="Atualizar"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colListsBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              title="Topo" data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('lists')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1679,23 +1678,23 @@
           </div>
           <div class="deck-col-actions">
             <button type="button" class="deck-act-btn deck-move-left" onclick="moveDeckColumn('profile', -1)"
-              title="Mover para a esquerda" data-i18n-title="deck.move_left"><svg class="ico">
+              title="Mover para a esquerda" data-i18n-title="deck.move_left" aria-label="Mover para a esquerda"><svg class="ico">
                 <use href="#i-arrow-left" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-move-right" onclick="moveDeckColumn('profile', 1)"
-              title="Mover para a direita" data-i18n-title="deck.move_right"><svg class="ico">
+              title="Mover para a direita" data-i18n-title="deck.move_right" aria-label="Mover para a direita"><svg class="ico">
                 <use href="#i-arrow-right" />
               </svg></button>
             <button type="button" class="deck-act-btn" onclick="refreshProfileView()" title="Atualizar"
-              data-i18n-title="header.refresh"><svg class="ico" style="width:14px;height:14px">
+              data-i18n-title="header.refresh" aria-label="Atualizar"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-refresh" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-top-btn" onclick="$('colProfileBody').scrollTo({top:0,behavior:'smooth'})"
-              title="Topo" data-i18n-title="nav.scroll_top"><svg class="ico" style="width:14px;height:14px">
+              title="Topo" data-i18n-title="nav.scroll_top" aria-label="Topo"><svg class="ico" style="width:14px;height:14px">
                 <use href="#i-arrow-up" />
               </svg></button>
             <button type="button" class="deck-act-btn deck-close-btn" onclick="closeDeckColumn('profile')"
-              title="Fechar coluna" data-i18n-title="deck.close_col"><svg class="ico">
+              title="Fechar coluna" data-i18n-title="deck.close_col" aria-label="Fechar coluna"><svg class="ico">
                 <use href="#i-close" />
               </svg></button>
           </div>
@@ -1775,7 +1774,7 @@
           style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
           <h2 id="newConvoModalTitle" style="font-size:16px;margin:0" data-i18n="messages.start_chat">Iniciar conversa</h2>
           <button type="button" class="setup-close-btn" id="closeNewConvoBtn" onclick="closeNewConvoModal()"
-            title="Fechar (Esc)" data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            title="Fechar (Esc)" data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <form onsubmit="event.preventDefault(); submitStartConvo();">
           <div style="margin-bottom:12px">
@@ -1830,7 +1829,7 @@
               <button type="button" class="setup-lang-pill" data-setup-lang="en" onclick="setLang('en')">🇬🇧
                 EN</button>
             </div>
-            <button type="button" class="setup-close-btn" id="closeSetup" title="Fechar" aria-label="Fechar">✕</button>
+            <button type="button" class="setup-close-btn" id="closeSetup" title="Fechar" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
           </div>
         </div>
 
@@ -2176,7 +2175,7 @@
                         <span class="sound-play-ico">▶</span> <span data-i18n="notifs.test_boost">Partilha</span>
                       </button>
                       <button type="button" class="notif-sound-btn" onclick="testSpatialSound('quote')"
-                        title="Ouvir som de citação">
+                        title="Ouvir som de citação" aria-label="Ouvir som de citação">
                         <span class="sound-play-ico">▶</span> <span data-i18n="notifs.test_quote">Citação</span>
                       </button>
                       <button type="button" class="notif-sound-btn" onclick="testSpatialSound('follow')"
@@ -2360,7 +2359,7 @@
         <div class="setup-header">
           <h2 id="crossPostTitle" data-i18n="cross_post.modal_title">Publicação Cruzada</h2>
           <button type="button" class="setup-close-btn" id="closeCrossPost" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p class="setup-desc" id="crossPostDesc">Cria um repost/citação na rede de origem e partilha um cartão visual
           enriquecido na outra rede.</p>
@@ -2412,7 +2411,7 @@
             <span data-i18n="drafts.title">Rascunhos</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeDrafts" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p class="setup-desc" data-i18n="drafts.desc">Os teus rascunhos são guardados localmente no teu navegador e
           nunca saem do teu computador.</p>
@@ -2450,7 +2449,7 @@
             <span data-i18n="scheduled.title">Publicações Agendadas</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeScheduled" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p class="setup-desc" data-i18n="scheduled.desc">Guardadas no servidor do MastoSky e publicadas automaticamente
           na hora marcada.</p>
@@ -2483,7 +2482,7 @@
             <span data-i18n="catchup.title">O que perdi?</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeCatchUp" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p class="setup-desc" data-i18n="catchup.desc">Os destaques com mais interação da tua Timeline recente, num só
           olhar.</p>
@@ -2517,7 +2516,7 @@
             <span id="readerSiteLabel" data-i18n="reader.title">Leitura Limpa</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeReader" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <div class="reader-toolbar">
           <div id="readerMeta" class="reader-meta"></div>
@@ -2546,7 +2545,7 @@
             <span data-i18n="composer.crop_title">Recorte Rápido</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeCropModal" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <div class="crop-presets" id="cropPresets">
           <button type="button" class="tl-pill active" data-crop-ratio="free"
@@ -2577,7 +2576,7 @@
           <h2 id="userProfileModalTitle"
             style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Perfil</h2>
           <button type="button" class="setup-close-btn" id="closeUserProfileModal" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <div id="userProfileModalBody" class="user-profile-modal-body">
           <div id="userProfileModalCard"></div>
@@ -2603,7 +2602,7 @@
             <span data-i18n="composer.partial_title">Publicação Parcial</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closePartialPost" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p class="setup-desc" data-i18n="composer.partial_desc">
           A publicação foi concluída numa rede, mas falhou noutra. Podes tentar novamente apenas nas redes em falta sem
@@ -2636,7 +2635,7 @@
             <span data-i18n="shortcuts.title">Atalhos de Teclado</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeShortcuts" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p class="setup-desc" data-i18n="shortcuts.desc">Navega e interage no MastoSky rapidamente sem tirar as mãos do
           teclado.</p>
@@ -2734,7 +2733,7 @@
             <span data-i18n="mobile.title">Ligar Telemóvel / iPad</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeMobileModal" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p class="setup-desc" data-i18n="mobile.desc">Acede ao MastoSky a partir de qualquer iPhone, Android ou iPad na
           tua rede local (Wi-Fi) e instala-o no ecrã inicial como uma aplicação nativa.</p>
@@ -2832,7 +2831,7 @@
       <div class="lightbox-backdrop" onclick="closeImageLightbox()"></div>
       <div class="lightbox-container">
         <button type="button" class="lightbox-close" id="lightboxCloseBtn" onclick="closeImageLightbox()"
-          title="Fechar (Esc)" data-i18n-title="lightbox.close" aria-label="Fechar">✕</button>
+          title="Fechar (Esc)" data-i18n-title="lightbox.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrevBtn" onclick="prevLightboxImage()"
           title="Anterior (←)" data-i18n-title="lightbox.prev" aria-label="Anterior" hidden>‹</button>
         <button type="button" class="lightbox-nav lightbox-next" id="lightboxNextBtn" onclick="nextLightboxImage()"
@@ -2855,7 +2854,7 @@
         <div class="setup-header">
           <h2 id="confirmModalTitle" class="confirm-modal-title">Confirmação</h2>
           <button type="button" class="setup-close-btn" id="closeConfirmModalBtn" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <p id="confirmModalMessage" class="confirm-modal-msg"></p>
         <div class="confirm-modal-actions">
@@ -2874,7 +2873,7 @@
             <span data-i18n="composer.gif_modal_title">Pesquisar GIFs</span>
           </h2>
           <button type="button" class="setup-close-btn" id="closeGifPicker" title="Fechar (Esc)"
-            data-i18n-title="mobile.close" aria-label="Fechar">✕</button>
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <div class="gif-search-row">
           <div class="gif-search-input-wrap">
@@ -2898,7 +2897,7 @@
   <div id="netStatusPill" class="net-status-pill" hidden role="status" aria-live="polite">
     <span id="netStatusIcon" class="net-status-icon"></span>
     <span id="netStatusText" class="net-status-text"></span>
-    <button type="button" id="netStatusCloseBtn" class="net-status-close" title="Fechar" aria-label="Fechar">✕</button>
+    <button type="button" id="netStatusCloseBtn" class="net-status-close" title="Fechar" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
   </div>
 
   <div id="editPostOverlay" class="setup-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="editPostTitle">
@@ -2908,7 +2907,7 @@
           <svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-edit" /></svg>
           <span data-i18n="actions.edit_modal_title">Editar publicação</span>
         </h2>
-        <button type="button" class="setup-close-btn" id="closeEditPostBtn" onclick="closeEditPostModal()" aria-label="Fechar">✕</button>
+        <button type="button" class="setup-close-btn" id="closeEditPostBtn" onclick="closeEditPostModal()" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
         <input type="text" id="editPostCwInput" placeholder="Aviso de conteúdo (opcional)"

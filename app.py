@@ -722,9 +722,13 @@ def run_self_update():
         import io, tarfile
         url = "https://github.com/gjmcosta/MastoSky/archive/refs/heads/main.tar.gz"
         req = urllib.request.Request(url, headers={"User-Agent": f"MastoSky/{VERSION}"})
+        max_tar_bytes = 50 * 1024 * 1024
         with urllib.request.urlopen(req, timeout=30, context=SSL_CTX) as resp:
-            data = resp.read()
-        persist_dir = (DATA_DIR / "app_update") if DATA_DIR.resolve() != DIR.resolve() else None
+            data = resp.read(max_tar_bytes + 1)
+        if len(data) > max_tar_bytes:
+            raise RuntimeError("Pacote de atualização excede o limite máximo de 50 MB.")
+        dir_root = DIR.resolve()
+        persist_dir = (DATA_DIR / "app_update").resolve() if DATA_DIR.resolve() != dir_root else None
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
             for member in tar.getmembers():
                 parts = Path(member.name).parts
@@ -735,17 +739,20 @@ def run_self_update():
                     # Nunca sobrescrever configurações e dados locais do utilizador
                     if rel_path.name in ("config.json", "user_data.json", "scheduled_posts.json"):
                         continue
-                    targets = [DIR / rel_path]
+                    bases = [(dir_root, (dir_root / rel_path).resolve())]
                     if persist_dir is not None:
-                        targets.append(persist_dir / rel_path)
+                        bases.append((persist_dir, (persist_dir / rel_path).resolve()))
+                    safe_targets = [dest for base, dest in bases if dest.is_relative_to(base)]
+                    if len(safe_targets) != len(bases):
+                        continue
                     if member.isdir():
-                        for dest in targets:
+                        for dest in safe_targets:
                             dest.mkdir(parents=True, exist_ok=True)
                     elif member.isfile():
                         f = tar.extractfile(member)
                         if f:
                             content = f.read()
-                            for dest in targets:
+                            for dest in safe_targets:
                                 dest.parent.mkdir(parents=True, exist_ok=True)
                                 dest.write_bytes(content)
         return "MastoSky atualizado com sucesso!"
@@ -2421,32 +2428,51 @@ class Bsky:
         actors = []
         hashtags = []
 
-        if search_type in ("all", "posts", "hashtags"):
-            try:
-                params = {"q": clean_q, "limit": min(limit, 40)}
-                if clean_q.startswith("#"):
-                    params["tag"] = [clean_q.lstrip("#")]
-                res = self.call("GET", "app.bsky.feed.searchPosts", params=params)
-                posts = [self.item(p) for p in res.get("posts", [])]
-            except Exception:
-                pass
+        def _fetch_posts():
+            params = {"q": clean_q, "limit": min(limit, 40)}
+            if clean_q.startswith("#"):
+                params["tag"] = [clean_q.lstrip("#")]
+            res = self.call("GET", "app.bsky.feed.searchPosts", params=params)
+            return [self.item(p) for p in res.get("posts", [])]
 
-        if search_type in ("all", "actors"):
+        def _fetch_actors():
+            actor_q = clean_q.lstrip("@")
+            res = self.call("GET", "app.bsky.actor.searchActors", params={"q": actor_q, "limit": min(limit, 30)})
+            return [{
+                "network": "bluesky",
+                "did": a.get("did"),
+                "handle": "@" + (a.get("handle") or ""),
+                "raw_handle": a.get("handle") or "",
+                "name": a.get("displayName") or a.get("handle") or "",
+                "avatar": safe_url(a.get("avatar")),
+                "description": a.get("description") or "",
+                "url": f"https://bsky.app/profile/{a.get('handle')}"
+            } for a in res.get("actors", [])]
+
+        want_posts = search_type in ("all", "posts", "hashtags")
+        want_actors = search_type in ("all", "actors")
+        if want_posts and want_actors:
+            f_posts = _API_EXECUTOR.submit(_fetch_posts)
+            f_actors = _API_EXECUTOR.submit(_fetch_actors)
             try:
-                actor_q = clean_q.lstrip("@")
-                res = self.call("GET", "app.bsky.actor.searchActors", params={"q": actor_q, "limit": min(limit, 30)})
-                actors = [{
-                    "network": "bluesky",
-                    "did": a.get("did"),
-                    "handle": "@" + (a.get("handle") or ""),
-                    "raw_handle": a.get("handle") or "",
-                    "name": a.get("displayName") or a.get("handle") or "",
-                    "avatar": safe_url(a.get("avatar")),
-                    "description": a.get("description") or "",
-                    "url": f"https://bsky.app/profile/{a.get('handle')}"
-                } for a in res.get("actors", [])]
+                posts = f_posts.result()
             except Exception:
-                pass
+                posts = []
+            try:
+                actors = f_actors.result()
+            except Exception:
+                actors = []
+        else:
+            if want_posts:
+                try:
+                    posts = _fetch_posts()
+                except Exception:
+                    pass
+            if want_actors:
+                try:
+                    actors = _fetch_actors()
+                except Exception:
+                    pass
 
         if clean_q.startswith("#") and search_type in ("all", "hashtags"):
             tag_name = clean_q.lstrip("#")
@@ -5223,7 +5249,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/sw.js":
             sw_code = (
                 f'const CACHE_NAME = "mastosky-v{VERSION}";\n'
-                'const PRECACHE = ["/manifest.json", "/vendor/hls.min.js", "/brand/favicon.svg"];\n'
+                'const PRECACHE = ["/manifest.json", "/brand/favicon.svg"];\n'
                 'const NETWORK_FIRST_APIS = ["/api/timeline", "/api/notifications", "/api/explore", "/api/lists", "/api/list_feed", "/api/status"];\n'
                 'self.addEventListener("install", (e) => {\n'
                 '  self.skipWaiting();\n'
@@ -5895,6 +5921,12 @@ class H(BaseHTTPRequestHandler):
                             redirect_base = f"{po.scheme}://{po.netloc}"
                 except Exception:
                     redirect_base = ""
+            if not redirect_base:
+                public_url = (os.environ.get("MASTOSKY_PUBLIC_URL") or "").strip().rstrip("/")
+                if public_url:
+                    po_pub = urllib.parse.urlparse(public_url)
+                    if po_pub.scheme in ("http", "https") and po_pub.netloc:
+                        redirect_base = f"{po_pub.scheme}://{po_pub.netloc}"
             if not redirect_base:
                 req_host = (self.headers.get("Host") or f"127.0.0.1:{PORT}").strip()
                 redirect_base = f"http://{req_host}"

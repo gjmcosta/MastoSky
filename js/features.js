@@ -1503,6 +1503,9 @@
           }
           return;
         }
+        if ("caches" in window && window.caches) {
+          window.caches.keys().then(keys => Promise.all(keys.map(k => window.caches.delete(k)))).catch(() => {});
+        }
         if (network === "bluesky") {
           if ($("cfgBskyHandle")) $("cfgBskyHandle").value = "";
           if ($("cfgBskyPass")) $("cfgBskyPass").value = "";
