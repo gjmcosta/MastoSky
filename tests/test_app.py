@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import app  # noqa: E402
 
 
-JS_MODULES = ("i18n.js", "core.js", "feeds.js", "composer.js", "features.js")
+JS_MODULES = ("i18n.js", "api-adapter.js", "direct-api.js", "core.js", "feeds.js", "composer.js", "features.js")
 
 
 def _read_js(root=None):

@@ -446,11 +446,8 @@
               } else {
                 const mUrl = htmlText.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
                 if (mUrl) {
-                  const res = await fetch("/api/proxy_image?url=" + encodeURIComponent(mUrl[1]));
-                  if (res.ok) {
-                    const b = await res.blob();
-                    if (b && b.size > 0) blobs.push(b);
-                  }
+                  const b = await MastoSkyApiAdapter.fetchImageBlob(mUrl[1]);
+                  if (b) blobs.push(b);
                 }
               }
             } catch (_) { }
@@ -477,11 +474,8 @@
         // 2. URL remota de imagem (ex: https://.../pic.jpg ou png ou webp ou gif)
         if (/^https?:\/\/[^\s]+\.(png|jpe?g|webp|gif|avif)(\?[^\s]*)?$/i.test(tStr)) {
           try {
-            const res = await fetch("/api/proxy_image?url=" + encodeURIComponent(tStr));
-            if (res.ok) {
-              const b = await res.blob();
-              if (b && b.size > 0) { out.push(b); continue; }
-            }
+            const b = await MastoSkyApiAdapter.fetchImageBlob(tStr);
+            if (b) { out.push(b); continue; }
           } catch (_) { }
         }
 
@@ -492,11 +486,8 @@
         }
         if (/^(\/|[a-zA-Z]:[\\\/]).*\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i.test(cleanPath)) {
           try {
-            const res = await fetch("/api/local_image?path=" + encodeURIComponent(cleanPath));
-            if (res.ok) {
-              const b = await res.blob();
-              if (b && b.size > 0) { out.push(b); continue; }
-            }
+            const b = await MastoSkyApiAdapter.fetchLocalImageBlob(cleanPath);
+            if (b) { out.push(b); continue; }
           } catch (_) { }
         }
       }
@@ -536,14 +527,11 @@
             e.stopPropagation();
             $("msg").className = "msg";
             $("msg").textContent = t("composer.img_processing");
-            const res = await fetch("/api/proxy_image?url=" + encodeURIComponent(mUrl[1]));
-            if (res.ok) {
-              const b = await res.blob();
-              if (b && b.size > 0) {
-                await handleImageFiles([b]);
-                $("msg").textContent = "";
-                return;
-              }
+            const b = await MastoSkyApiAdapter.fetchImageBlob(mUrl[1]);
+            if (b) {
+              await handleImageFiles([b]);
+              $("msg").textContent = "";
+              return;
             }
           }
         }
@@ -727,13 +715,10 @@
         let blob = null;
         for (const remoteUrl of candidates) {
           try {
-            const res = await fetch("/api/proxy_image?url=" + encodeURIComponent(remoteUrl));
-            if (res.ok) {
-              const b = await res.blob();
-              if (b && b.size > 0) {
-                blob = b;
-                break;
-              }
+            const b = await MastoSkyApiAdapter.fetchImageBlob(remoteUrl);
+            if (b) {
+              blob = b;
+              break;
             }
           } catch (_) { }
         }
@@ -1634,7 +1619,7 @@
 
       if (composerLinkCard.image) {
         const img = el("img", "composer-link-thumb");
-        img.src = "/api/proxy_image?url=" + encodeURIComponent(composerLinkCard.image);
+        img.src = MastoSkyApiAdapter.proxyImageUrl(composerLinkCard.image);
         img.alt = "";
         img.loading = "lazy";
         img.onerror = () => { img.style.display = "none"; };
@@ -2171,10 +2156,14 @@
       _pendingServerSync = {};
       try {
         if (keepalive) {
+          if (MastoSkyApiAdapter.isDirectMode()) {
+            MastoSkyApiAdapter.request("/api/user_data", payload).catch(() => { });
+            return;
+          }
           const headers = { "Content-Type": "application/json" };
           const token = getCsrfToken();
           if (token) headers["X-CSRF-Token"] = token;
-          fetch("/api/user_data", {
+          MastoSkyApiAdapter.fetch("/api/user_data", {
             method: "POST",
             headers,
             body: JSON.stringify(payload),
@@ -3810,7 +3799,7 @@
           direct.src = url;
         };
         if (url.startsWith("http://") || url.startsWith("https://")) {
-          img.src = "/api/proxy_image?url=" + encodeURIComponent(url);
+          img.src = MastoSkyApiAdapter.proxyImageUrl(url);
         } else {
           img.src = url;
         }

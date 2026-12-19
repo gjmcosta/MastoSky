@@ -477,7 +477,7 @@
       if (!serverReconnectTimer) {
         serverReconnectTimer = setInterval(async () => {
           try {
-            const r = await fetch("/api/csrf");
+            const r = await MastoSkyApiAdapter.fetch("/api/csrf");
             if (r.ok) {
               clearInterval(serverReconnectTimer);
               serverReconnectTimer = null;
@@ -495,9 +495,9 @@
         serverReconnectTimer = null;
       }
       showNetStatus("online-restored", t("status.server_reconnected"), 3500);
-      fetch("/api/csrf").then(r => r.json()).then(j => {
-        if (j.token) {
-          CSRF_TOKEN = j.token;
+      MastoSkyApiAdapter.fetchCsrfToken().then(token => {
+        if (token) {
+          CSRF_TOKEN = token;
           const meta = document.querySelector('meta[name="csrf-token"]');
           if (meta) meta.setAttribute("content", CSRF_TOKEN);
         }
@@ -515,46 +515,19 @@
     });
 
     async function api(path, body) {
-      let token = getCsrfToken();
-      const headers = { "Content-Type": "application/json" };
-      if (token) headers["X-CSRF-Token"] = token;
-      let r;
-      try {
-        r = await fetch(path, body ? { method: "POST", headers, body: JSON.stringify(body) } : {});
-      } catch (err) {
-        handleServerDisconnect();
-        return { error: t("status.server_disconnected") };
-      }
-
-      if (isServerOffline) {
-        handleServerReconnect();
-      }
-
-      let data = await r.json().catch(() => ({}));
-
-      if (r.status === 429 || (data && data.error && (data.error.includes("limite de pedidos") || data.error.toLowerCase().includes("rate limit")))) {
-        showNetStatus("ratelimit", data.error || t("status.rate_limit"), 7000);
-      }
-
-      // Se o serviço foi reiniciado com a página aberta, o token mudou.
-      // Recarrega o token fresco do servidor e tenta novamente 1 vez.
-      if (r.status === 403 && data && data.error && data.error.includes("Token de sessão")) {
-        try {
-          const rf = await fetch("/api/csrf");
-          if (rf.ok) {
-            const j = await rf.json();
-            if (j.token) {
-              CSRF_TOKEN = j.token;
-              const meta = document.querySelector('meta[name="csrf-token"]');
-              if (meta) meta.setAttribute("content", CSRF_TOKEN);
-              headers["X-CSRF-Token"] = CSRF_TOKEN;
-              r = await fetch(path, body ? { method: "POST", headers, body: JSON.stringify(body) } : {});
-              data = await r.json().catch(() => ({}));
-            }
-          }
-        } catch (_) { }
-      }
-      return data;
+      return MastoSkyApiAdapter.request(path, body, {
+        getCsrfToken,
+        setCsrfToken: nextToken => {
+          CSRF_TOKEN = nextToken;
+          const meta = document.querySelector('meta[name="csrf-token"]');
+          if (meta) meta.setAttribute("content", CSRF_TOKEN);
+        },
+        isOffline: () => isServerOffline,
+        onDisconnect: handleServerDisconnect,
+        onReconnect: handleServerReconnect,
+        onRateLimit: msg => showNetStatus("ratelimit", msg || t("status.rate_limit"), 7000),
+        disconnectedMessage: () => t("status.server_disconnected")
+      });
     }
 
     function ago(iso) {

@@ -1,0 +1,17 @@
+{
+  "appId": "app.mastosky.mobile",
+  "appName": "MastoSky",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true
+    },
+    "Keyboard": {
+      "resize": "body"
+    }
+  }
+}
