@@ -1,6 +1,6 @@
 {
   "name": "mastosky-mobile",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Empacotamento Capacitor (iOS e Android) para o cliente MastoSky.",
   "scripts": {

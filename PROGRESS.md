@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
-> **Data de atualização:** 19 de Dezembro de 2026  
-> **Versão:** v1.7.0  
+> **Data de atualização:** 22 de Dezembro de 2026  
+> **Versão:** v1.8.0  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 232 testes no total (`python3 -m unittest discover -s tests -v` — 229 offline aprovados + 3 que requerem DNS/loopback ativo)
 

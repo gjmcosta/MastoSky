@@ -4110,13 +4110,13 @@
     }
 
     function measureQuotedCard(ctx, quote, w, qImgs = null) {
-      const pad = 20;
+      const pad = 22;
       const innerW = w - pad * 2;
       const qTxt = extractCleanCardText(quote, true);
-      ctx.font = "20px " + FONT_SANS;
+      ctx.font = "24px " + FONT_SANS;
       const qLines = qTxt ? getCanvasWrappedLines(ctx, qTxt, innerW, 12) : [];
-      const textH = qLines.length > 0 ? (qLines.length * 28 + 6) : 0;
-      const headH = 34;
+      const textH = qLines.length > 0 ? (qLines.length * 34 + 6) : 0;
+      const headH = 38;
       const qMediaList = getValidCardMedia(quote);
       let qMediaH = 0;
       if (qMediaList.length) {
@@ -4126,11 +4126,11 @@
           qMediaH = 240;
         }
       }
-      const quoteH = pad * 2 + headH + 8 + textH + (qMediaH > 0 ? 12 + qMediaH : 0);
+      const quoteH = pad * 2 + headH + 10 + textH + (qMediaH > 0 ? 12 + qMediaH : 0);
       return { pad, innerW, headH, qLines, textH, qMediaList, qMediaH, quoteH };
     }
 
-    async function drawQuotedCard(ctx, quote, x, y, w, r = 16, preloadedQuoteImgs = null) {
+    async function drawQuotedCard(ctx, quote, x, y, w, r = 16, preloadedQuoteImgs = null, isLight = false) {
       if (!quote) return 0;
       const qMediaRaw = getValidCardMedia(quote);
       const qImgs = preloadedQuoteImgs || (qMediaRaw.length ? await preloadCardMediaImgs(qMediaRaw) : []);
@@ -4140,14 +4140,14 @@
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(x, y, w, quoteH, r);
-      ctx.fillStyle = "rgba(10, 16, 36, 0.72)";
+      ctx.fillStyle = isLight ? "#F3F5FC" : "rgba(10, 16, 36, 0.72)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(77, 178, 255, 0.28)";
+      ctx.strokeStyle = isLight ? "rgba(17, 24, 39, 0.12)" : "rgba(77, 178, 255, 0.28)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       // Avatar circular do autor citado
-      const qAvR = 15;
+      const qAvR = 17;
       const qAvX = x + pad;
       const qAvY = y + pad;
       const qAvImg = await loadImgSafe(quote.avatar);
@@ -4162,58 +4162,59 @@
         } catch (_) {
           ctx.beginPath();
           ctx.arc(qAvX + qAvR, qAvY + qAvR, qAvR, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(77, 178, 255, 0.4)";
+          ctx.fillStyle = isLight ? "rgba(10, 120, 214, 0.22)" : "rgba(77, 178, 255, 0.4)";
           ctx.fill();
         }
       } else {
         ctx.beginPath();
         ctx.arc(qAvX + qAvR, qAvY + qAvR, qAvR, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(77, 178, 255, 0.4)";
+        ctx.fillStyle = isLight ? "rgba(10, 120, 214, 0.22)" : "rgba(77, 178, 255, 0.4)";
         ctx.fill();
       }
 
       // Nome e handle do autor citado (truncados antes da seta ↗)
-      const qTextLeft = qAvX + qAvR * 2 + 10;
-      const qArrowSpace = 32;
+      const qTextLeft = qAvX + qAvR * 2 + 12;
+      const qArrowSpace = 30;
       const qHeaderMaxW = Math.max(80, (x + w - pad - qArrowSpace) - qTextLeft);
       const qRawName = quote.name || quote.handle || "Autor";
-      ctx.fillStyle = "#EEF0FF";
-      ctx.font = "bold 20px " + FONT_SANS;
-      const qNameMaxW = quote.handle ? Math.min(qHeaderMaxW, Math.max(120, qHeaderMaxW * 0.58)) : qHeaderMaxW;
+      ctx.fillStyle = isLight ? "#111827" : "#EEF0FF";
+      ctx.font = "bold 24px " + FONT_SANS;
+      const qNameMaxW = quote.handle ? Math.min(qHeaderMaxW, Math.max(120, qHeaderMaxW * 0.56)) : qHeaderMaxW;
       const qDispName = truncateCanvasText(ctx, qRawName, qNameMaxW);
-      ctx.fillText(qDispName, qTextLeft, qAvY + 21);
+      ctx.fillText(qDispName, qTextLeft, qAvY + 24);
 
       const nameW = ctx.measureText(qDispName).width;
       if (quote.handle) {
-        const handleLeft = qTextLeft + nameW + 8;
+        const handleLeft = qTextLeft + nameW + 10;
         const handleMaxW = (x + w - pad - qArrowSpace) - handleLeft;
         if (handleMaxW > 30) {
-          ctx.fillStyle = "#8E96C8";
-          ctx.font = "16px " + FONT_SANS;
-          const handleStr = quote.handle + (quote.time ? " · " + ago(quote.time) : "");
-          ctx.fillText(truncateCanvasText(ctx, handleStr, handleMaxW), handleLeft, qAvY + 21);
+          ctx.fillStyle = isLight ? "#4B5563" : "#8E96C8";
+          ctx.font = "18px " + FONT_SANS;
+          const qDate = quote.time ? fullDateStr(quote.time) : "";
+          const handleStr = quote.handle + (qDate ? " · " + qDate : "");
+          ctx.fillText(truncateCanvasText(ctx, handleStr, handleMaxW), handleLeft, qAvY + 24);
         }
       }
 
       // Indicador de link / citação
-      ctx.fillStyle = "#4DB2FF";
-      ctx.font = "bold 18px " + FONT_SANS;
+      ctx.fillStyle = isLight ? "#0768BD" : "#4DB2FF";
+      ctx.font = "bold 20px " + FONT_SANS;
       ctx.textAlign = "right";
-      ctx.fillText("↗", x + w - pad, qAvY + 21);
+      ctx.fillText("↗", x + w - pad, qAvY + 24);
       ctx.textAlign = "start";
 
       // Texto da publicação citada
-      ctx.fillStyle = "#DDE2FF";
-      ctx.font = "20px " + FONT_SANS;
-      let lineY = qAvY + qAvR * 2 + 18;
+      ctx.fillStyle = isLight ? "#1F2937" : "#DDE2FF";
+      ctx.font = "24px " + FONT_SANS;
+      let lineY = qAvY + qAvR * 2 + 28;
       for (const line of qLines) {
         if (line) ctx.fillText(line, x + pad, lineY);
-        lineY += 28;
+        lineY += 34;
       }
 
       // Media ou cartão de ligação dentro da citação
       if (qMediaList.length && qMediaH > 0) {
-        const qMediaY = y + pad + headH + 8 + textH + 4;
+        const qMediaY = y + pad + headH + 10 + textH + 4;
         await drawMediaGrid(ctx, qMediaList, x + pad, qMediaY, innerW, qMediaH, qImgs);
       }
 
@@ -4229,15 +4230,16 @@
       // 1. Processa e mede o texto da publicação principal
       const postTxt = extractCleanCardText(it, Boolean(it.quote));
 
-      const cardX = 65;
-      const cardW = W - cardX * 2; // 950px
+      const cardX = 44;
+      const cardW = W - cardX * 2; // 992px
       const pad = 40;
-      const availW = cardW - pad * 2; // 870px
+      const availW = cardW - pad * 2; // 912px
 
-      ctx.font = "28px " + FONT_SANS;
+      const postFontSize = 38;
+      const textLineH = 54;
+      ctx.font = postFontSize + "px " + FONT_SANS;
       const postLines = postTxt ? getCanvasWrappedLines(ctx, postTxt, availW, 14) : [];
-      const textLineH = 40;
-      const textH = postLines.length > 0 ? (postLines.length * textLineH + 12) : 0;
+      const textH = postLines.length > 0 ? (postLines.length * textLineH) : 0;
 
       // 2. Processa e mede o post citado (incluindo cartão de ligação / media interna)
       let quoteH = 0;
@@ -4285,26 +4287,27 @@
         }
       }
 
-      // 4. Altura dinâmica do cartão ajustada ao conteúdo real
+      // 4. Altura dinâmica do cartão ajustada ao conteúdo real (sem espaço vazio nem métricas congeladas)
       const cardPadTop = 36;
-      const headerH = 74; // Avatar (70px) + margens
-      const dividerH = 22;
-      const metricsH = 32;
-      const cardPadBottom = 26;
+      const headerH = 74; // Avatar (72px) + margem
+      const dividerH = 26;
+      const cardPadBottom = 38;
 
       let innerH = textH;
-      if (quoteH > 0) innerH += (innerH > 0 ? 18 : 0) + quoteH;
-      if (mediaH > 0) innerH += (innerH > 0 ? 18 : 0) + mediaH;
-      if (innerH === 0) innerH = 75;
+      if (quoteH > 0) innerH += (innerH > 0 ? 22 : 0) + quoteH;
+      if (mediaH > 0) innerH += (innerH > 0 ? 22 : 0) + mediaH;
+      if (innerH === 0) innerH = 60;
 
-      const cardH = cardPadTop + headerH + dividerH + innerH + 16 + metricsH + cardPadBottom;
-      const cardY = 50;
-      const footerH = 46;
-      // Limites proporcionais: min 540px até max 1750px (suporta cartazes verticais e citações com link card)
-      const H = Math.max(540, Math.min(1750, cardY + cardH + 18 + footerH + 20));
+      const cardH = cardPadTop + headerH + dividerH + innerH + cardPadBottom;
+      const cardY = 40;
+      const footerH = 44;
+      // Limites proporcionais: abraça posts curtos (~380px) até cartazes verticais e citações (1850px)
+      const H = Math.max(380, Math.min(1850, cardY + cardH + 16 + footerH + 18));
 
       canvas.width = W;
       canvas.height = H;
+
+      const isLight = theme === "light";
 
       // 5. Fundo com gradiente temático
       let grad;
@@ -4322,6 +4325,25 @@
         grad.addColorStop(0, "#191228");
         grad.addColorStop(0.6, "#3D2B0F");
         grad.addColorStop(1, "#0B1020");
+      } else if (theme === "emerald") {
+        grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#071A19");
+        grad.addColorStop(0.55, "#0E4F46");
+        grad.addColorStop(1, "#08121E");
+      } else if (theme === "sunset") {
+        grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#24112E");
+        grad.addColorStop(0.55, "#7C2D4E");
+        grad.addColorStop(1, "#181028");
+      } else if (theme === "crimson") {
+        grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#1B0D16");
+        grad.addColorStop(0.55, "#5E1D2E");
+        grad.addColorStop(1, "#0F0B19");
+      } else if (isLight) {
+        grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#EEF2FF");
+        grad.addColorStop(1, "#DFE7FF");
       } else {
         // cosmic (padrão MastoSky)
         grad = ctx.createRadialGradient(W * 0.75, H * 0.25, 60, W * 0.5, H * 0.5, W * 0.9);
@@ -4332,86 +4354,88 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // 6. Céu estrelado no fundo (mais estrelas e brilhos cósmicos subtis)
-      const starCoords = [
-        [85, 30, 2.2, "rgba(77,178,255,0.75)"],
-        [195, 20, 2.8, "rgba(255,214,107,0.85)"],
-        [340, 42, 1.4, "rgba(255,255,255,0.65)"],
-        [520, 18, 2.0, "rgba(195,175,255,0.7)"],
-        [690, 36, 1.6, "rgba(77,178,255,0.8)"],
-        [850, 22, 3.2, "rgba(255,214,107,0.9)"],
-        [980, 40, 1.8, "rgba(255,255,255,0.7)"],
-        [1040, 24, 2.2, "rgba(77,178,255,0.65)"],
-        [26, 110, 1.8, "rgba(255,214,107,0.7)"],
-        [45, 230, 1.5, "rgba(77,178,255,0.6)"],
-        [18, 350, 2.6, "rgba(255,255,255,0.75)"],
-        [38, 480, 1.4, "rgba(195,175,255,0.6)"],
-        [22, 620, 2.2, "rgba(77,178,255,0.7)"],
-        [40, 760, 1.8, "rgba(255,214,107,0.65)"],
-        [20, 910, 2.5, "rgba(255,255,255,0.8)"],
-        [35, 1060, 1.6, "rgba(77,178,255,0.7)"],
-        [24, 1200, 2.0, "rgba(255,214,107,0.6)"],
-        [1055, 120, 2.2, "rgba(77,178,255,0.75)"],
-        [1035, 250, 1.6, "rgba(255,214,107,0.65)"],
-        [1058, 380, 3.0, "rgba(255,255,255,0.85)"],
-        [1038, 510, 1.5, "rgba(195,175,255,0.6)"],
-        [1054, 650, 2.4, "rgba(77,178,255,0.7)"],
-        [1032, 790, 1.7, "rgba(255,214,107,0.6)"],
-        [1050, 930, 2.5, "rgba(255,255,255,0.8)"],
-        [1035, 1070, 1.8, "rgba(77,178,255,0.7)"],
-        [1052, 1210, 2.2, "rgba(255,214,107,0.65)"],
-        [28, H - 28, 2.4, "rgba(77,178,255,0.75)"],
-        [1046, H - 26, 2.2, "rgba(255,214,107,0.75)"]
-      ];
-      for (const [sx, sy, sr, sc] of starCoords) {
-        if (sy > H - 5) continue;
-        if (sy >= H - 56 && sx >= cardX - 10 && sx <= cardX + cardW + 10) continue;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fillStyle = sc;
-        ctx.fill();
-
-        // Brilho delicado em cruz (+) nas estrelas principais
-        if (sr >= 2.6) {
-          ctx.save();
-          ctx.strokeStyle = sc;
-          ctx.lineWidth = 1;
+      // 6. Céu estrelado no fundo (apenas em temas escuros)
+      if (!isLight) {
+        const starCoords = [
+          [85, 24, 2.2, "rgba(77,178,255,0.75)"],
+          [195, 18, 2.8, "rgba(255,214,107,0.85)"],
+          [340, 32, 1.4, "rgba(255,255,255,0.65)"],
+          [520, 16, 2.0, "rgba(195,175,255,0.7)"],
+          [690, 28, 1.6, "rgba(77,178,255,0.8)"],
+          [850, 20, 3.2, "rgba(255,214,107,0.9)"],
+          [980, 30, 1.8, "rgba(255,255,255,0.7)"],
+          [1040, 22, 2.2, "rgba(77,178,255,0.65)"],
+          [20, 110, 1.8, "rgba(255,214,107,0.7)"],
+          [28, 230, 1.5, "rgba(77,178,255,0.6)"],
+          [16, 350, 2.6, "rgba(255,255,255,0.75)"],
+          [26, 480, 1.4, "rgba(195,175,255,0.6)"],
+          [18, 620, 2.2, "rgba(77,178,255,0.7)"],
+          [28, 760, 1.8, "rgba(255,214,107,0.65)"],
+          [16, 910, 2.5, "rgba(255,255,255,0.8)"],
+          [26, 1060, 1.6, "rgba(77,178,255,0.7)"],
+          [20, 1200, 2.0, "rgba(255,214,107,0.6)"],
+          [1058, 120, 2.2, "rgba(77,178,255,0.75)"],
+          [1050, 250, 1.6, "rgba(255,214,107,0.65)"],
+          [1062, 380, 3.0, "rgba(255,255,255,0.85)"],
+          [1052, 510, 1.5, "rgba(195,175,255,0.6)"],
+          [1060, 650, 2.4, "rgba(77,178,255,0.7)"],
+          [1048, 790, 1.7, "rgba(255,214,107,0.6)"],
+          [1058, 930, 2.5, "rgba(255,255,255,0.8)"],
+          [1050, 1070, 1.8, "rgba(77,178,255,0.7)"],
+          [1060, 1210, 2.2, "rgba(255,214,107,0.65)"],
+          [22, H - 24, 2.2, "rgba(77,178,255,0.65)"],
+          [1058, H - 24, 2.0, "rgba(255,214,107,0.75)"]
+        ];
+        for (const [sx, sy, sr, sc] of starCoords) {
+          if (sy > H - 5) continue;
+          if (sy >= H - 56 && sx >= cardX - 10 && sx <= cardX + cardW + 10) continue;
           ctx.beginPath();
-          ctx.moveTo(sx - sr * 2.2, sy);
-          ctx.lineTo(sx + sr * 2.2, sy);
-          ctx.moveTo(sx, sy - sr * 2.2);
-          ctx.lineTo(sx, sy + sr * 2.2);
-          ctx.stroke();
-          ctx.restore();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fillStyle = sc;
+          ctx.fill();
+
+          // Brilho delicado em cruz (+) nas estrelas principais
+          if (sr >= 2.6) {
+            ctx.save();
+            ctx.strokeStyle = sc;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(sx - sr * 2.2, sy);
+            ctx.lineTo(sx + sr * 2.2, sy);
+            ctx.moveTo(sx, sy - sr * 2.2);
+            ctx.lineTo(sx, sy + sr * 2.2);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
       }
 
       // 7. Cartão central proporcional
       const radius = 26;
-      const actualCardH = H - cardY - 18 - footerH - 20;
+      const actualCardH = H - cardY - 16 - footerH - 18;
 
       // Sombra suave do cartão
       ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.55)";
-      ctx.shadowBlur = 36;
-      ctx.shadowOffsetY = 16;
+      ctx.shadowColor = isLight ? "rgba(30,41,82,0.14)" : "rgba(0,0,0,0.55)";
+      ctx.shadowBlur = isLight ? 28 : 36;
+      ctx.shadowOffsetY = isLight ? 12 : 16;
       ctx.beginPath();
       ctx.roundRect(cardX, cardY, cardW, actualCardH, radius);
-      ctx.fillStyle = "#121936";
+      ctx.fillStyle = isLight ? "#FFFFFF" : "#121936";
       ctx.fill();
       ctx.restore();
 
       // Borda subtil do cartão
       ctx.beginPath();
       ctx.roundRect(cardX, cardY, cardW, actualCardH, radius);
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.strokeStyle = isLight ? "rgba(17,24,39,0.08)" : "rgba(255,255,255,0.14)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // 8. Cabeçalho do post dentro do cartão (Avatar, Nome, Handle, Badge)
-      const avX = cardX + 42;
-      const avY = cardY + 36;
-      const avR = 35;
+      // 8. Cabeçalho do post dentro do cartão (Avatar, Nome, Handle + data absoluta, Badge)
+      const avX = cardX + pad;
+      const avY = cardY + cardPadTop;
+      const avR = 36;
 
       const avImg = await loadImgSafe(it.avatar);
       if (avImg) {
@@ -4428,7 +4452,7 @@
           ctx.fillStyle = it.network === "bluesky" ? "#0A78D6" : "#5B4BDB";
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 28px " + FONT_SANS;
+          ctx.font = "bold 30px " + FONT_SANS;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText((it.name || "U")[0].toUpperCase(), avX + avR, avY + avR);
@@ -4439,7 +4463,7 @@
         ctx.fillStyle = it.network === "bluesky" ? "#0A78D6" : "#5B4BDB";
         ctx.fill();
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 28px " + FONT_SANS;
+        ctx.font = "bold 30px " + FONT_SANS;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText((it.name || "U")[0].toUpperCase(), avX + avR, avY + avR);
@@ -4447,144 +4471,95 @@
       ctx.textAlign = "start";
       ctx.textBaseline = "alphabetic";
 
-      // Nome e handle (truncados antes do distintivo da rede)
-      const badgeNetX = cardX + cardW - 142;
-      const textLeft = avX + avR * 2 + 18;
-      const headerMaxW = Math.max(120, badgeNetX - 18 - textLeft);
-      ctx.fillStyle = "#EEF0FF";
-      ctx.font = "bold 28px " + FONT_SANS;
-      ctx.fillText(truncateCanvasText(ctx, it.name || it.handle, headerMaxW), textLeft, avY + 30);
-
-      ctx.fillStyle = "#9AA0D6";
-      ctx.font = "18px " + FONT_SANS;
-      const subHeaderStr = it.handle + " · " + LABEL[it.network] + (it.time ? " · " + ago(it.time) : "");
-      ctx.fillText(truncateCanvasText(ctx, subHeaderStr, headerMaxW), textLeft, avY + 60);
-
-      // Distintivo da rede de origem
-      const badgeNetY = avY + 12;
-      ctx.fillStyle = it.network === "bluesky" ? "rgba(10,120,214,0.3)" : "rgba(91,75,219,0.3)";
+      // Distintivo da rede de origem (alinhado à direita)
+      const badgeW = 114;
+      const badgeH = 36;
+      const badgeNetX = cardX + cardW - pad - badgeW;
+      const badgeNetY = avY + 18;
+      if (isLight) {
+        ctx.fillStyle = it.network === "bluesky" ? "rgba(10,120,214,0.12)" : "rgba(91,75,219,0.12)";
+      } else {
+        ctx.fillStyle = it.network === "bluesky" ? "rgba(10,120,214,0.3)" : "rgba(99,100,255,0.38)";
+      }
       ctx.beginPath();
-      ctx.roundRect(badgeNetX, badgeNetY, 100, 34, 10);
+      ctx.roundRect(badgeNetX, badgeNetY, badgeW, badgeH, 10);
       ctx.fill();
-      ctx.fillStyle = it.network === "bluesky" ? "#4DB2FF" : "#9AA0FF";
-      ctx.font = "bold 15px " + FONT_SANS;
+      if (isLight) {
+        ctx.fillStyle = it.network === "bluesky" ? "#0768BD" : "#4B3FBF";
+      } else {
+        ctx.fillStyle = it.network === "bluesky" ? "#4DB2FF" : "#C4C8FF";
+      }
+      ctx.font = "bold 16px " + FONT_SANS;
       ctx.textAlign = "center";
-      ctx.fillText(it.network === "bluesky" ? "Bluesky" : "Mastodon", badgeNetX + 50, badgeNetY + 23);
+      ctx.fillText(it.network === "bluesky" ? "Bluesky" : "Mastodon", badgeNetX + badgeW / 2, badgeNetY + 24);
       ctx.textAlign = "start";
 
+      // Nome e handle + data absoluta (sem repetir a rede já visível no badge)
+      const textLeft = avX + avR * 2 + 20;
+      const headerMaxW = Math.max(120, badgeNetX - 20 - textLeft);
+      ctx.fillStyle = isLight ? "#111827" : "#EEF0FF";
+      ctx.font = "bold 32px " + FONT_SANS;
+      ctx.fillText(truncateCanvasText(ctx, it.name || it.handle, headerMaxW), textLeft, avY + 31);
+
+      ctx.fillStyle = isLight ? "#4B5563" : "#9AA0D6";
+      ctx.font = "20px " + FONT_SANS;
+      const absDate = it.time ? fullDateStr(it.time) : "";
+      const subHeaderStr = it.handle + (absDate ? " · " + absDate : "");
+      ctx.fillText(truncateCanvasText(ctx, subHeaderStr, headerMaxW), textLeft, avY + 62);
+
       // 9. Linha divisória
-      const dividerY = avY + avR * 2 + 18;
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      const dividerY = avY + avR * 2 + 20;
+      ctx.strokeStyle = isLight ? "rgba(17,24,39,0.08)" : "rgba(255,255,255,0.08)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(cardX + 40, dividerY);
-      ctx.lineTo(cardX + cardW - 40, dividerY);
+      ctx.moveTo(cardX + pad, dividerY);
+      ctx.lineTo(cardX + cardW - pad, dividerY);
       ctx.stroke();
 
       // 10. Conteúdo (Texto, Quote e/ou Media)
-      let curY = dividerY + 30;
+      let curY = dividerY + 42;
       const contentLeft = cardX + pad;
 
       if (postLines.length > 0) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "28px " + FONT_SANS;
+        ctx.fillStyle = isLight ? "#111827" : "#FFFFFF";
+        ctx.font = postFontSize + "px " + FONT_SANS;
         for (const line of postLines) {
           if (line) ctx.fillText(line, contentLeft, curY);
           curY += textLineH;
         }
-        curY += 8;
+        curY += 10;
       }
 
       // Renderiza o post citado (se existir)
       if (it.quote) {
-        const renderedQuoteH = await drawQuotedCard(ctx, it.quote, contentLeft, curY, availW, 16, qImgs);
-        curY += renderedQuoteH + 18;
+        const renderedQuoteH = await drawQuotedCard(ctx, it.quote, contentLeft, curY, availW, 16, qImgs, isLight);
+        curY += renderedQuoteH + 22;
       }
 
       // Renderiza a grelha de media (se existir)
       if (hasMedia) {
         await drawMediaGrid(ctx, mediaList, contentLeft, curY, availW, mediaH, preloadedImgs);
-        curY += mediaH + 18;
       }
 
-      // 11. Rodapé de métricas no cartão (ícones vetoriais uniformes, sem emojis de sistema)
-      const metricsY = cardY + actualCardH - 30;
-      const metricsColor = "#7D85B2";
-      ctx.save();
-      ctx.strokeStyle = metricsColor;
-      ctx.fillStyle = metricsColor;
-      ctx.lineWidth = 1.75;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.font = "18px " + FONT_SANS;
-      ctx.textBaseline = "middle";
-      const iconCenterY = metricsY - 6;
-      let mx = cardX + pad;
+      // 11. Rodapé com a marca MastoSky à direita (canto inferior esquerdo livre para o badge ALT)
+      const footY = H - 20;
+      const logoImg = await loadImgSafe(isLight ? "/brand/logo-lockup-light.svg" : "/brand/logo-lockup-dark.svg");
+      const logoW = 146;
+      const logoH = 33;
+      const logoX = cardX + cardW - logoW;
 
-      const drawMetric = (drawIconFn, val) => {
-        drawIconFn(mx + 8, iconCenterY);
-        mx += 22;
-        const txt = String(Number(val || 0));
-        ctx.fillText(txt, mx, iconCenterY + 1);
-        mx += ctx.measureText(txt).width + 26;
-      };
+      ctx.fillStyle = isLight ? "#4B5563" : "#8E96C8";
+      ctx.font = "15px " + FONT_SANS;
+      ctx.textAlign = "right";
+      ctx.fillText(t("cross_post.branding_tagline"), logoX - 16, footY - 4);
+      ctx.textAlign = "start";
 
-      // Responder
-      drawMetric((cx, cy) => {
-        ctx.beginPath();
-        ctx.moveTo(cx - 2, cy - 6);
-        ctx.lineTo(cx - 6, cy - 2);
-        ctx.lineTo(cx - 2, cy + 2);
-        ctx.moveTo(cx - 6, cy - 2);
-        ctx.lineTo(cx + 2, cy - 2);
-        ctx.quadraticCurveTo(cx + 7, cy - 2, cx + 7, cy + 5);
-        ctx.stroke();
-      }, it.replies);
-
-      // Partilhar / Repost
-      drawMetric((cx, cy) => {
-        ctx.beginPath();
-        ctx.moveTo(cx - 6, cy - 1);
-        ctx.lineTo(cx - 6, cy - 3);
-        ctx.quadraticCurveTo(cx - 6, cy - 5, cx - 3, cy - 5);
-        ctx.lineTo(cx + 5, cy - 5);
-        ctx.moveTo(cx + 2, cy - 8);
-        ctx.lineTo(cx + 5, cy - 5);
-        ctx.lineTo(cx + 2, cy - 2);
-        ctx.moveTo(cx + 6, cy + 1);
-        ctx.lineTo(cx + 6, cy + 3);
-        ctx.quadraticCurveTo(cx + 6, cy + 5, cx + 3, cy + 5);
-        ctx.lineTo(cx - 5, cy + 5);
-        ctx.moveTo(cx - 2, cy + 2);
-        ctx.lineTo(cx - 5, cy + 5);
-        ctx.lineTo(cx - 2, cy + 8);
-        ctx.stroke();
-      }, it.boosts);
-
-      // Gosto
-      drawMetric((cx, cy) => {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy + 6);
-        ctx.bezierCurveTo(cx - 8, cy + 1, cx - 8, cy - 6, cx - 3.5, cy - 6);
-        ctx.bezierCurveTo(cx - 1, cy - 6, cx, cy - 3.5, cx, cy - 3.5);
-        ctx.bezierCurveTo(cx, cy - 3.5, cx + 1, cy - 6, cx + 3.5, cy - 6);
-        ctx.bezierCurveTo(cx + 8, cy - 6, cx + 8, cy + 1, cx, cy + 6);
-        ctx.stroke();
-      }, it.likes);
-
-      ctx.restore();
-
-      // 12. Rodapé com destaque à marca MastoSky
-      const footY = H - 22;
-      const logoImg = await loadImgSafe("/brand/logo-lockup-dark.svg");
       if (logoImg) {
-        const logoW = 150;
-        const logoH = 34;
-        ctx.drawImage(logoImg, cardX, footY - 26, logoW, logoH);
+        ctx.drawImage(logoImg, logoX, footY - 25, logoW, logoH);
       } else {
-        ctx.fillStyle = "#FFD66B";
+        ctx.fillStyle = isLight ? "#D97706" : "#FFD66B";
         ctx.beginPath();
-        const starX = cardX + 12;
+        const starX = logoX + 12;
         const starY = footY - 8;
         ctx.moveTo(starX, starY - 9);
         ctx.lineTo(starX + 3, starY - 3);
@@ -4597,25 +4572,12 @@
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = "#EEF0FF";
+        ctx.fillStyle = isLight ? "#111827" : "#EEF0FF";
         ctx.font = "bold 22px " + FONT_SANS;
         ctx.fillText("Masto", starX + 18, footY);
         const mw = ctx.measureText("Masto").width;
-        ctx.fillStyle = "#4DB2FF";
+        ctx.fillStyle = isLight ? "#0768BD" : "#4DB2FF";
         ctx.fillText("Sky", starX + 18 + mw, footY);
-      }
-
-      ctx.fillStyle = "#8E96C8";
-      ctx.font = "15px " + FONT_SANS;
-      ctx.fillText(t("cross_post.branding_tagline"), cardX + 165, footY - 5);
-
-      if (it.url) {
-        ctx.fillStyle = "#4DB2FF";
-        ctx.font = "15px " + FONT_SANS;
-        ctx.textAlign = "right";
-        const shortUrl = it.url.replace(/^https?:\/\//, "");
-        ctx.fillText(shortUrl.length > 38 ? shortUrl.slice(0, 36) + "..." : shortUrl, cardX + cardW, footY - 5);
-        ctx.textAlign = "start";
       }
 
       let dataUrl = "";

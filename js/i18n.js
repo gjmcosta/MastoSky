@@ -336,7 +336,15 @@
           retry: "Tentar novamente",
           failed: "Falhou: {err}",
           cant_generate: "Não foi possível gerar a imagem do cartão.",
-          branding_tagline: "· Cliente unificado Bluesky & Mastodon",
+          branding_tagline: "Cliente unificado Bluesky & Mastodon ·",
+          theme_cosmic: "Cósmico",
+          theme_night: "Noite",
+          theme_aurora: "Aurora",
+          theme_gold: "Ouro",
+          theme_emerald: "Esmeralda",
+          theme_sunset: "Pôr do sol",
+          theme_crimson: "Carmesim",
+          theme_light: "Papel (Claro)",
           orig_link_label: "Post original no {net}: {url}"
         },
         feed: {
@@ -1107,7 +1115,15 @@
           retry: "Try again",
           failed: "Failed: {err}",
           cant_generate: "Could not generate card image.",
-          branding_tagline: "· Unified client for Bluesky & Mastodon",
+          branding_tagline: "Unified client for Bluesky & Mastodon ·",
+          theme_cosmic: "Cosmic",
+          theme_night: "Night",
+          theme_aurora: "Aurora",
+          theme_gold: "Gold",
+          theme_emerald: "Emerald",
+          theme_sunset: "Sunset",
+          theme_crimson: "Crimson",
+          theme_light: "Paper (Light)",
           orig_link_label: "Original post on {net}: {url}"
         },
         feed: {

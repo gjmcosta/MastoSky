@@ -4,7 +4,10 @@
         return;
       }
       crossPostTarget = it;
-      crossPostTheme = "cosmic";
+      const swatchEls = Array.from(document.querySelectorAll("#crossSwatches .swatch"));
+      const themeNames = swatchEls.map(s => s.dataset.theme).filter(Boolean);
+      const pool = themeNames.length > 1 ? themeNames.filter(th => th !== crossPostTheme) : themeNames;
+      crossPostTheme = pool.length ? pool[Math.floor(Math.random() * pool.length)] : "cosmic";
       const overlay = $("crossPostOverlay");
       overlay.hidden = false;
       $("crossPostMsg").textContent = "";
@@ -21,7 +24,7 @@
       }
       $("crossPostDesc").textContent = t("cross_post.modal_desc", { origin: LABEL[it.network], dest: LABEL[otherNet] });
 
-      document.querySelectorAll("#crossSwatches .swatch").forEach(s => {
+      swatchEls.forEach(s => {
         s.classList.toggle("active", s.dataset.theme === crossPostTheme);
       });
 
