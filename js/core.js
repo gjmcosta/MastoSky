@@ -1353,7 +1353,8 @@
         "imageLightbox",
         "newConvoModalOverlay",
         "gifPickerOverlay",
-        "editPostOverlay"
+        "editPostOverlay",
+        "weeklySummaryOverlay"
       ];
       return modalIds.some(id => {
         const el = $(id);
@@ -1542,6 +1543,10 @@
         }
         if ($("catchUpOverlay") && !$("catchUpOverlay").hidden) {
           closeCatchUpModal();
+          return;
+        }
+        if ($("weeklySummaryOverlay") && !$("weeklySummaryOverlay").hidden) {
+          closeWeeklySummaryModal();
           return;
         }
         if ($("readerOverlay") && !$("readerOverlay").hidden) {

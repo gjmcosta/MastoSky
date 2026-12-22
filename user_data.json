@@ -1,6 +1,120 @@
 {
   "saved_posts": [
     {
+      "network": "mastodon",
+      "name": "Gustavo.",
+      "handle": "@gjmcosta",
+      "author_id": "109285599135402201",
+      "author_handle": "gjmcosta",
+      "avatar": "https://cdn.masto.host/mastopt/accounts/avatars/109/285/599/135/402/201/original/9c39242fc8e1225f.jpg",
+      "text": "Capa da The New Yorker Magazine desta semana.\n\"Brave New World\", de Edward Sorel",
+      "html": "Capa da The New Yorker Magazine desta semana.<br>&quot;Brave New World&quot;, de Edward Sorel",
+      "time": "2026-12-20T11:42:22.766Z",
+      "boosted_by": null,
+      "media": [
+        {
+          "type": "image",
+          "url": "https://cdn.masto.host/mastopt/media_attachments/files/117/818/454/295/754/531/original/813bb00f6a52e635.jpeg",
+          "thumb": "https://cdn.masto.host/mastopt/media_attachments/files/117/818/454/295/754/531/small/813bb00f6a52e635.jpeg",
+          "alt": "Capa da revista The New Yorker de 14 de dezembro de 2020, ilustrando v\u00e1rias pessoas e um rob\u00f4 sentados num metro, todos concentrados a olhar para os seus telem\u00f3veis ou a ler um livro. O ambiente \u00e9 desenhado com tra\u00e7os expressivos e cores quentes, destacando a intera\u00e7\u00e3o entre humanos e tecnologia no quotidiano."
+        }
+      ],
+      "quote": null,
+      "replies": 0,
+      "boosts": 0,
+      "likes": 0,
+      "liked": false,
+      "boosted": false,
+      "is_own": true,
+      "url": "https://masto.pt/@gjmcosta/117818454361104634",
+      "ref": {
+        "id": "117818454361104634"
+      },
+      "reply_to": null,
+      "is_reply": false,
+      "cw": "",
+      "visibility": "public",
+      "_crosstalk": {
+        "groupKey": "https://masto.pt/@gjmcosta/117818454361104634|https://bsky.app/profile/gjmcosta.bsky.social/post/3n53wxy3igs2l",
+        "mastodon": {
+          "network": "mastodon",
+          "name": "Gustavo.",
+          "handle": "@gjmcosta",
+          "author_id": "109285599135402201",
+          "author_handle": "gjmcosta",
+          "avatar": "https://cdn.masto.host/mastopt/accounts/avatars/109/285/599/135/402/201/original/9c39242fc8e1225f.jpg",
+          "text": "Capa da The New Yorker Magazine desta semana.\n\"Brave New World\", de Edward Sorel",
+          "html": "Capa da The New Yorker Magazine desta semana.<br>&quot;Brave New World&quot;, de Edward Sorel",
+          "time": "2026-12-20T11:42:22.766Z",
+          "boosted_by": null,
+          "media": [
+            {
+              "type": "image",
+              "url": "https://cdn.masto.host/mastopt/media_attachments/files/117/818/454/295/754/531/original/813bb00f6a52e635.jpeg",
+              "thumb": "https://cdn.masto.host/mastopt/media_attachments/files/117/818/454/295/754/531/small/813bb00f6a52e635.jpeg",
+              "alt": "Capa da revista The New Yorker de 14 de dezembro de 2020, ilustrando v\u00e1rias pessoas e um rob\u00f4 sentados num metro, todos concentrados a olhar para os seus telem\u00f3veis ou a ler um livro. O ambiente \u00e9 desenhado com tra\u00e7os expressivos e cores quentes, destacando a intera\u00e7\u00e3o entre humanos e tecnologia no quotidiano."
+            }
+          ],
+          "quote": null,
+          "replies": 0,
+          "boosts": 0,
+          "likes": 0,
+          "liked": false,
+          "boosted": false,
+          "is_own": true,
+          "url": "https://masto.pt/@gjmcosta/117818454361104634",
+          "ref": {
+            "id": "117818454361104634"
+          },
+          "reply_to": null,
+          "is_reply": false,
+          "cw": "",
+          "visibility": "public"
+        },
+        "bluesky": {
+          "network": "bluesky",
+          "name": "Gustavo.",
+          "handle": "@gjmcosta.bsky.social",
+          "author_id": "did:plc:xf3ciqo7uxjyjutbhlujtcjt",
+          "author_handle": "gjmcosta.bsky.social",
+          "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:xf3ciqo7uxjyjutbhlujtcjt/bafkreiflqtqnqgjopczwujvsknvgeepnl4phq3vhw27fuaudptkxoklxai",
+          "text": "Capa da The New Yorker Magazine desta semana.\n\"Brave New World\", de Edward Sorel",
+          "html": "Capa da The New Yorker Magazine desta semana.<br>&quot;Brave New World&quot;, de Edward Sorel",
+          "time": "2026-12-20T11:42:20.954Z",
+          "boosted_by": null,
+          "reply_to": null,
+          "media": [
+            {
+              "type": "image",
+              "url": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:xf3ciqo7uxjyjutbhlujtcjt/bafkreibmejbanfbdwbiwdnqv7kk7jwclkj6yypy2pca3vx6ib6vrr6536m",
+              "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:xf3ciqo7uxjyjutbhlujtcjt/bafkreibmejbanfbdwbiwdnqv7kk7jwclkj6yypy2pca3vx6ib6vrr6536m",
+              "alt": "Capa da revista The New Yorker de 14 de dezembro de 2020, ilustrando v\u00e1rias pessoas e um rob\u00f4 sentados num metro, todos concentrados a olhar para os seus telem\u00f3veis ou a ler um livro. O ambiente \u00e9 desenhado com tra\u00e7os expressivos e cores quentes, destacando a intera\u00e7\u00e3o entre humanos e tecnologia no quotidiano."
+            }
+          ],
+          "quote": null,
+          "replies": 0,
+          "boosts": 0,
+          "likes": 0,
+          "liked": false,
+          "boosted": false,
+          "is_own": true,
+          "url": "https://bsky.app/profile/gjmcosta.bsky.social/post/3n53wxy3igs2l",
+          "ref": {
+            "uri": "at://did:plc:xf3ciqo7uxjyjutbhlujtcjt/app.bsky.feed.post/3n53wxy3igs2l",
+            "cid": "bafyreigkqan3qafwttyyu2yeh2dmf5frzgoebamhrqirzv27ryply6fwdi",
+            "root": {
+              "uri": "at://did:plc:xf3ciqo7uxjyjutbhlujtcjt/app.bsky.feed.post/3n53wxy3igs2l",
+              "cid": "bafyreigkqan3qafwttyyu2yeh2dmf5frzgoebamhrqirzv27ryply6fwdi"
+            }
+          },
+          "is_reply": false
+        },
+        "activeNet": "mastodon"
+      },
+      "saved_at": 1797767027357,
+      "collection_id": null
+    },
+    {
       "network": "bluesky",
       "name": "Magui",
       "handle": "@maguilima.bsky.social",
@@ -70,9 +184,8 @@
       "compose",
       "timeline",
       "notifs",
-      "explore",
-      "profile",
-      "search"
+      "search",
+      "profile"
     ],
     "notif_sound": true,
     "notif_types": {
@@ -86,12 +199,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://bsky.app/profile/bladeofthes.bsky.social/post/3n52juhacfc2n",
-      "time": "2026-12-19T22:55:00.454Z",
-      "updated_at": 1797721167195,
+      "key": "https://masto.pt/@gjmcosta/117829051339409590",
+      "time": "2026-12-22T08:37:19.822Z",
+      "updated_at": 1797928647919,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1797721167451
+  "updated_at": 1797928647923
 }

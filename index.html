@@ -565,6 +565,11 @@
       <line x1="12" y1="9.4" x2="12" y2="12.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
       <circle cx="12" cy="16.1" r="1.25" fill="currentColor" stroke="none" />
     </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <rect x="4" y="13" width="4" height="7" rx="1.2" fill="currentColor" style="fill-opacity:var(--ico-duo,0.18)" stroke="currentColor" stroke-width="1.75" />
+      <rect x="10" y="5" width="4" height="15" rx="1.2" fill="currentColor" style="fill-opacity:var(--ico-duo,0.18)" stroke="currentColor" stroke-width="1.75" />
+      <rect x="16" y="9" width="4" height="11" rx="1.2" fill="currentColor" style="fill-opacity:var(--ico-duo,0.18)" stroke="currentColor" stroke-width="1.75" />
+    </symbol>
   </svg>
   <div class="cosmos-bg" aria-hidden="true">
     <div class="cosmos-glow"></div>
@@ -1713,6 +1718,17 @@
                 </div>
                 <div id="profileAccountsList"></div>
               </div>
+
+              <button type="button" class="weekly-entry-card" id="weeklySummaryEntryBtn" onclick="openWeeklySummaryModal()">
+                <span class="weekly-entry-icon" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><use href="#i-chart" /></svg>
+                </span>
+                <span class="weekly-entry-text">
+                  <span class="weekly-entry-title" data-i18n="weekly.entry_title">A tua última semana</span>
+                  <span class="weekly-entry-sub" data-i18n="weekly.entry_sub">Ver atividade, gráfico e destaques</span>
+                </span>
+                <svg class="ico weekly-entry-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+              </button>
 
               <div class="panel-section" id="profileHubFeedSection">
                 <div class="profile-hub-feed-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap">
@@ -2898,6 +2914,43 @@
     <span id="netStatusIcon" class="net-status-icon"></span>
     <span id="netStatusText" class="net-status-text"></span>
     <button type="button" id="netStatusCloseBtn" class="net-status-close" title="Fechar" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
+  </div>
+
+  <div id="weeklySummaryOverlay" class="setup-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="weeklySummaryTitle">
+    <div class="setup-box weekly-summary-box">
+      <div class="setup-header">
+        <h2 id="weeklySummaryTitle" style="display:inline-flex;align-items:center;gap:8px;margin:0">
+          <svg class="ico" style="width:18px;height:18px;color:var(--accent)" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart" /></svg>
+          <span data-i18n="weekly.title">Resumo da última semana</span>
+        </h2>
+        <div class="weekly-head-actions">
+          <button type="button" class="setup-close-btn" id="refreshWeeklySummaryBtn" onclick="openWeeklySummaryModal(true)" title="Atualizar" data-i18n-title="header.refresh" aria-label="Atualizar">
+            <svg class="ico" style="width:15px;height:15px" aria-hidden="true"><use href="#i-refresh" /></svg>
+          </button>
+          <button type="button" class="setup-close-btn" id="closeWeeklySummaryBtn" onclick="closeWeeklySummaryModal()" title="Fechar (Esc)" data-i18n-title="mobile.close" aria-label="Fechar">
+            <svg class="ico" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="weekly-controls">
+        <div class="tl-filter-pills" id="weeklyNetPills">
+          <button type="button" class="tl-pill active" data-wk-net="all" onclick="setWeeklySummaryNet('all')">
+            <span data-i18n="panel.filter_all">Ambas</span>
+          </button>
+          <button type="button" class="tl-pill" data-wk-net="bluesky" onclick="setWeeklySummaryNet('bluesky')" aria-label="Bluesky">
+            <svg class="ico net-ico-bsky" style="width:13px;height:13px"><use href="#i-brand-bsky" /></svg>
+            <span>Bluesky</span>
+          </button>
+          <button type="button" class="tl-pill" data-wk-net="mastodon" onclick="setWeeklySummaryNet('mastodon')" aria-label="Mastodon">
+            <svg class="ico net-ico-masto" style="width:13px;height:13px"><use href="#i-brand-masto" /></svg>
+            <span>Mastodon</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="weeklySummaryBody" class="weekly-summary-body"></div>
+    </div>
   </div>
 
   <div id="editPostOverlay" class="setup-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="editPostTitle">

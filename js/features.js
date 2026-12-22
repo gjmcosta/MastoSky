@@ -2862,3 +2862,574 @@
     setInterval(() => {
       if (!document.hidden) checkAppUpdate(false);
     }, 1800000);
+
+    // ─── Resumo da última semana (Métricas no Perfil) ───
+    const WEEKLY_CACHE_TTL_MS = 10 * 60 * 1000;
+    const WEEKLY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+    const WEEKLY_MAX_PAGES = 5;
+    let weeklySummaryCache = null;
+    let weeklySummaryNet = "all";
+    let weeklySummaryChartMode = "received";
+    let weeklySummaryLoading = false;
+
+    function wkPlainText(rawHtml) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = String(rawHtml || "");
+      return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+    }
+
+    function wkLocalDayKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function wkBuildDayBuckets() {
+      const days = [];
+      const now = new Date();
+      const locale = currentLang === "en" ? "en-GB" : "pt-PT";
+      const fmtShort = new Intl.DateTimeFormat(locale, { weekday: "short" });
+      const fmtLong = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "short" });
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        days.push({
+          key: wkLocalDayKey(dt),
+          labelShort: fmtShort.format(dt).replace(/\.$/, ""),
+          labelLong: fmtLong.format(dt),
+          likes: 0,
+          boosts: 0,
+          replies: 0,
+          follows: 0,
+          pubPosts: 0,
+          pubReplies: 0
+        });
+      }
+      return days;
+    }
+
+    function wkIsInWindow(ts, cutoffMs) {
+      if (!ts) return false;
+      const ms = Date.parse(ts);
+      return Number.isFinite(ms) && ms >= cutoffMs;
+    }
+
+    async function wkFetchPaginated(endpoint, cutoffMs) {
+      const allItems = [];
+      let cursors = {};
+      let partial = false;
+      let pages = 0;
+
+      while (pages < WEEKLY_MAX_PAGES) {
+        const q = new URLSearchParams();
+        if (cursors.bluesky) q.set("cursor_bluesky", cursors.bluesky);
+        if (cursors.mastodon) q.set("cursor_mastodon", cursors.mastodon);
+        const url = endpoint + (q.toString() ? "?" + q.toString() : "");
+        const res = await api(url);
+        const items = Array.isArray(res?.items) ? res.items : [];
+        if (!items.length) break;
+        allItems.push(...items);
+
+        let oldestMs = Infinity;
+        for (const it of items) {
+          const ms = Date.parse(it?.time || "");
+          if (Number.isFinite(ms) && ms < oldestMs) oldestMs = ms;
+        }
+        const next = res?.next || {};
+        const nextCursors = {};
+        if (next.bluesky && next.bluesky !== cursors.bluesky) nextCursors.bluesky = next.bluesky;
+        if (next.mastodon && next.mastodon !== cursors.mastodon) nextCursors.mastodon = next.mastodon;
+        const hasMore = Boolean(nextCursors.bluesky || nextCursors.mastodon);
+        pages++;
+
+        if (!hasMore || oldestMs < cutoffMs) break;
+        if (pages >= WEEKLY_MAX_PAGES) {
+          partial = true;
+          break;
+        }
+        cursors = nextCursors;
+      }
+
+      return { items: allItems, partial };
+    }
+
+    function wkComputeMetrics(data, netFilter) {
+      const nowMs = Date.now();
+      const cutoffMs = nowMs - WEEKLY_WINDOW_MS;
+      const days = wkBuildDayBuckets();
+      const dayMap = new Map(days.map(d => [d.key, d]));
+
+      const filterFn = (it) => netFilter === "all" || it?.network === netFilter;
+      const seenNotifs = new Set();
+      const seenPosts = new Set();
+
+      let totalLikes = 0;
+      let totalBoosts = 0;
+      let totalRepliesIn = 0;
+      let totalFollows = 0;
+      let totalPosts = 0;
+      let totalRepliesOut = 0;
+
+      const netTotals = { bluesky: 0, mastodon: 0 };
+      const interactorsMap = new Map();
+
+      let topPost = null;
+      let topPostScore = -1;
+      let topReply = null;
+      let topReplyScore = -1;
+
+      for (const n of (data.notifs || [])) {
+        if (!n || !wkIsInWindow(n.time, cutoffMs)) continue;
+        const nKey = `${n.network}:${n.id || ""}:${n.kind || ""}:${n.handle || ""}:${n.time || ""}`;
+        if (seenNotifs.has(nKey)) continue;
+        seenNotifs.add(nKey);
+
+        const isCountsNet = n.network === "bluesky" || n.network === "mastodon";
+        const kind = n.kind || "";
+        const isLike = kind === "like" || kind === "like_repost";
+        const isBoost = kind === "boost" || kind === "boost_repost" || kind === "quote";
+        const isReply = kind === "reply" || kind === "mention";
+        const isFollow = kind === "follow";
+
+        if (isCountsNet && (isLike || isBoost || isReply || isFollow)) {
+          netTotals[n.network]++;
+        }
+        if (!filterFn(n)) continue;
+
+        const bucket = dayMap.get(wkLocalDayKey(new Date(Date.parse(n.time))));
+        if (isLike) {
+          totalLikes++;
+          if (bucket) bucket.likes++;
+        } else if (isBoost) {
+          totalBoosts++;
+          if (bucket) bucket.boosts++;
+        } else if (isReply) {
+          totalRepliesIn++;
+          if (bucket) bucket.replies++;
+        } else if (isFollow) {
+          totalFollows++;
+          if (bucket) bucket.follows++;
+        }
+
+        if ((isLike || isBoost || isReply || isFollow) && n.handle) {
+          const iKey = `${n.network}:${String(n.handle).toLowerCase()}`;
+          const prev = interactorsMap.get(iKey) || {
+            network: n.network,
+            name: n.name || n.handle,
+            handle: n.handle,
+            avatar: n.avatar || "",
+            count: 0
+          };
+          prev.count++;
+          if (!prev.avatar && n.avatar) prev.avatar = n.avatar;
+          interactorsMap.set(iKey, prev);
+        }
+      }
+
+      for (const p of (data.posts || [])) {
+        if (!p || !wkIsInWindow(p.time, cutoffMs)) continue;
+        if (p.boosted_by) continue;
+        const pKey = `${p.network}:${p.url || (p.ref && (p.ref.uri || p.ref.id)) || p.time || ""}`;
+        if (seenPosts.has(pKey)) continue;
+        seenPosts.add(pKey);
+
+        if (p.network === "bluesky" || p.network === "mastodon") {
+          netTotals[p.network]++;
+        }
+        if (!filterFn(p)) continue;
+
+        const isReply = Boolean(p.is_reply || p.reply_to);
+        const bucket = dayMap.get(wkLocalDayKey(new Date(Date.parse(p.time))));
+        if (isReply) {
+          totalRepliesOut++;
+          if (bucket) bucket.pubReplies++;
+        } else {
+          totalPosts++;
+          if (bucket) bucket.pubPosts++;
+        }
+
+        const likes = Number(p.likes || 0);
+        const boosts = Number(p.boosts || 0);
+        const replies = Number(p.replies || 0);
+        const score = likes + boosts + replies;
+
+        if (isReply) {
+          if (score > topReplyScore || (score === topReplyScore && !topReply)) {
+            topReplyScore = score;
+            topReply = p;
+          }
+        } else {
+          if (score > topPostScore || (score === topPostScore && !topPost)) {
+            topPostScore = score;
+            topPost = p;
+          }
+        }
+      }
+
+      let peakDay = null;
+      let peakVal = 0;
+      for (const d of days) {
+        const dayTotal = d.likes + d.boosts + d.replies + d.follows + d.pubPosts + d.pubReplies;
+        if (dayTotal > peakVal) {
+          peakVal = dayTotal;
+          peakDay = d;
+        }
+      }
+
+      const totalReceived = totalLikes + totalBoosts + totalRepliesIn + totalFollows;
+      const totalAuthored = totalPosts + totalRepliesOut;
+      const avgPerPost = totalAuthored > 0 ? ((totalLikes + totalBoosts + totalRepliesIn) / totalAuthored).toFixed(1) : null;
+
+      const topInteractors = Array.from(interactorsMap.values())
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 3);
+
+      return {
+        days,
+        totalPosts,
+        totalRepliesOut,
+        totalLikes,
+        totalBoosts,
+        totalRepliesIn,
+        totalFollows,
+        totalReceived,
+        totalAuthored,
+        netTotals,
+        peakDay,
+        peakVal,
+        avgPerPost,
+        topPost,
+        topReply,
+        topInteractors,
+        partial: Boolean(data.partial)
+      };
+    }
+
+    function wkBuildChartSvg(days, mode) {
+      const series = mode === "published"
+        ? [
+            { key: "pubPosts", color: "#0085ff", label: t("weekly.series_pub_posts") },
+            { key: "pubReplies", color: "#6364ff", label: t("weekly.series_pub_replies") }
+          ]
+        : [
+            { key: "likes", color: "#f43f5e", label: t("weekly.series_likes") },
+            { key: "boosts", color: "#10b981", label: t("weekly.series_boosts") },
+            { key: "replies", color: "#0ea5e9", label: t("weekly.series_replies") },
+            { key: "follows", color: "#a855f7", label: t("weekly.series_follows") }
+          ];
+
+      let maxVal = 0;
+      for (const d of days) {
+        for (const s of series) {
+          if (d[s.key] > maxVal) maxVal = d[s.key];
+        }
+      }
+      const niceMax = maxVal <= 4 ? 4 : Math.ceil(maxVal / 5) * 5;
+
+      const W = 560;
+      const H = 196;
+      const padL = 34;
+      const padR = 12;
+      const padT = 14;
+      const padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const groupW = plotW / 7;
+      const gap = 3;
+      const barW = Math.min(18, Math.max(6, (groupW - 14 - gap * (series.length - 1)) / series.length));
+      const groupInnerW = series.length * barW + (series.length - 1) * gap;
+
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.setAttribute("class", "weekly-chart-svg");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", t("weekly.chart_title"));
+
+      const ticks = [0, 0.5, 1];
+      for (const tk of ticks) {
+        const y = padT + plotH - plotH * tk;
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", String(padL));
+        line.setAttribute("x2", String(W - padR));
+        line.setAttribute("y1", String(y));
+        line.setAttribute("y2", String(y));
+        line.setAttribute("class", tk === 0 ? "wk-axis-base" : "wk-grid-line");
+        svg.appendChild(line);
+
+        const lbl = document.createElementNS(ns, "text");
+        lbl.setAttribute("x", String(padL - 8));
+        lbl.setAttribute("y", String(y + 4));
+        lbl.setAttribute("text-anchor", "end");
+        lbl.setAttribute("class", "wk-axis-text");
+        lbl.textContent = String(Math.round(niceMax * tk));
+        svg.appendChild(lbl);
+      }
+
+      days.forEach((d, idx) => {
+        const gx = padL + idx * groupW;
+        const startX = gx + (groupW - groupInnerW) / 2;
+
+        series.forEach((s, si) => {
+          const val = d[s.key] || 0;
+          const bh = val > 0 ? Math.max(3, (val / niceMax) * plotH) : 0;
+          if (bh > 0) {
+            const rect = document.createElementNS(ns, "rect");
+            rect.setAttribute("x", String(startX + si * (barW + gap)));
+            rect.setAttribute("y", String(padT + plotH - bh));
+            rect.setAttribute("width", String(barW));
+            rect.setAttribute("height", String(bh));
+            rect.setAttribute("rx", "3");
+            rect.setAttribute("fill", s.color);
+            const title = document.createElementNS(ns, "title");
+            title.textContent = `${d.labelLong} — ${s.label}: ${val}`;
+            rect.appendChild(title);
+            svg.appendChild(rect);
+          }
+        });
+
+        const xl = document.createElementNS(ns, "text");
+        xl.setAttribute("x", String(gx + groupW / 2));
+        xl.setAttribute("y", String(H - 10));
+        xl.setAttribute("text-anchor", "middle");
+        xl.setAttribute("class", "wk-axis-text");
+        xl.textContent = d.labelShort;
+        svg.appendChild(xl);
+      });
+
+      const legend = el("div", "weekly-chart-legend");
+      for (const s of series) {
+        const item = el("span", "weekly-legend-item");
+        const dot = el("span", "weekly-legend-dot");
+        dot.style.background = s.color;
+        item.append(dot, el("span", "", s.label));
+        legend.append(item);
+      }
+
+      return { svg, legend };
+    }
+
+    function wkBuildHighlightCard(titleText, post, emptyText) {
+      const wrap = el("div", "weekly-card weekly-highlight");
+      const head = el("div", "weekly-card-title", titleText);
+      wrap.append(head);
+
+      if (!post) {
+        wrap.append(el("div", "weekly-highlight-empty", emptyText));
+        return wrap;
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "weekly-highlight-btn";
+      btn.onclick = () => {
+        closeWeeklySummaryModal();
+        if (typeof openThread === "function") openThread(post);
+      };
+
+      const snippetText = wkPlainText(post.html || post.text || "") || (post.cw ? String(post.cw) : "…");
+      const snippet = el("div", "weekly-highlight-text", snippetText.length > 180 ? snippetText.slice(0, 177) + "…" : snippetText);
+
+      const meta = el("div", "weekly-highlight-meta");
+      const likes = el("span", "wk-stat wk-stat-like");
+      likes.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart" /></svg> ${Number(post.likes || 0)}`;
+      const boosts = el("span", "wk-stat wk-stat-boost");
+      boosts.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-repost" /></svg> ${Number(post.boosts || 0)}`;
+      const replies = el("span", "wk-stat wk-stat-reply");
+      replies.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reply" /></svg> ${Number(post.replies || 0)}`;
+      meta.append(likes, boosts, replies, netBadge(post.network));
+
+      const arrow = document.createElement("span");
+      arrow.className = "weekly-highlight-arrow";
+      arrow.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right" /></svg>`;
+
+      const left = el("div", "weekly-highlight-content");
+      left.append(snippet, meta);
+      btn.append(left, arrow);
+      wrap.append(btn);
+      return wrap;
+    }
+
+    function renderWeeklySummary() {
+      const body = $("weeklySummaryBody");
+      if (!body || !weeklySummaryCache) return;
+      body.replaceChildren();
+
+      const m = wkComputeMetrics(weeklySummaryCache, weeklySummaryNet);
+
+      if (m.partial) {
+        body.append(el("div", "weekly-note", t("weekly.partial_note")));
+      }
+
+      if (m.totalReceived === 0 && m.totalAuthored === 0) {
+        body.append(el("div", "empty", t("weekly.empty")));
+        return;
+      }
+
+      // KPIs
+      const kpiGrid = el("div", "weekly-kpi-grid");
+      const kpis = [
+        { val: m.totalPosts, label: t("weekly.kpi_posts"), cls: "wk-kpi-posts" },
+        { val: m.totalRepliesOut, label: t("weekly.kpi_replies"), cls: "wk-kpi-replies" },
+        { val: m.totalLikes, label: t("weekly.kpi_likes"), cls: "wk-kpi-likes" },
+        { val: m.totalBoosts, label: t("weekly.kpi_boosts"), cls: "wk-kpi-boosts" },
+        { val: m.totalFollows, label: t("weekly.kpi_follows"), cls: "wk-kpi-follows" }
+      ];
+      for (const k of kpis) {
+        const tile = el("div", "weekly-kpi " + k.cls);
+        tile.append(el("div", "weekly-kpi-val", String(k.val)), el("div", "weekly-kpi-label", k.label));
+        kpiGrid.append(tile);
+      }
+      body.append(kpiGrid);
+
+      // Distribuição por rede (quando em "Ambas" e ambas têm dados)
+      const totalNetSum = m.netTotals.bluesky + m.netTotals.mastodon;
+      if (weeklySummaryNet === "all" && totalNetSum > 0 && m.netTotals.bluesky > 0 && m.netTotals.mastodon > 0) {
+        const bskyPct = Math.round((m.netTotals.bluesky / totalNetSum) * 100);
+        const mastoPct = 100 - bskyPct;
+        const splitCard = el("div", "weekly-card weekly-split-card");
+        const splitHead = el("div", "weekly-split-head");
+        splitHead.append(
+          el("span", "weekly-card-title", t("weekly.network_split")),
+          el("span", "weekly-split-pcts", `Bluesky ${bskyPct}% · Mastodon ${mastoPct}%`)
+        );
+        const bar = el("div", "weekly-split-bar");
+        const segB = el("div", "weekly-split-bsky");
+        segB.style.width = `${bskyPct}%`;
+        const segM = el("div", "weekly-split-masto");
+        segM.style.width = `${mastoPct}%`;
+        bar.append(segB, segM);
+        splitCard.append(splitHead, bar);
+        body.append(splitCard);
+      }
+
+      // Gráfico diário
+      const chartCard = el("div", "weekly-card weekly-chart-card");
+      const chartHead = el("div", "weekly-chart-head");
+      chartHead.append(el("div", "weekly-card-title", t("weekly.chart_title")));
+      const modePills = el("div", "tl-filter-pills weekly-mode-pills");
+      for (const mode of ["received", "published"]) {
+        const btn = el("button", "tl-pill" + (weeklySummaryChartMode === mode ? " active" : ""), t(mode === "received" ? "weekly.mode_received" : "weekly.mode_published"));
+        btn.type = "button";
+        btn.onclick = () => {
+          weeklySummaryChartMode = mode;
+          renderWeeklySummary();
+        };
+        modePills.append(btn);
+      }
+      chartHead.append(modePills);
+
+      const { svg, legend } = wkBuildChartSvg(m.days, weeklySummaryChartMode);
+      chartCard.append(chartHead, svg, legend);
+      body.append(chartCard);
+
+      // Insight curto
+      const insights = [];
+      if (m.peakDay && m.peakVal > 0) {
+        insights.push(t("weekly.insight_peak", { day: m.peakDay.labelLong }));
+      }
+      if (m.avgPerPost !== null) {
+        insights.push(t("weekly.insight_avg", { avg: m.avgPerPost }));
+      }
+      if (insights.length) {
+        body.append(el("div", "weekly-insight", insights.join(" · ")));
+      }
+
+      // Destaques (Publicação + Resposta mais populares)
+      const hiGrid = el("div", "weekly-highlights-grid");
+      hiGrid.append(
+        wkBuildHighlightCard(t("weekly.top_post"), m.topPost, t("weekly.no_top_post")),
+        wkBuildHighlightCard(t("weekly.top_reply"), m.topReply, t("weekly.no_top_reply"))
+      );
+      body.append(hiGrid);
+
+      // Quem mais interagiu
+      if (m.topInteractors.length) {
+        const intCard = el("div", "weekly-card");
+        intCard.append(el("div", "weekly-card-title", t("weekly.top_interactors")));
+        const list = el("div", "weekly-interactors-list");
+        for (const u of m.topInteractors) {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "weekly-interactor-row";
+          row.onclick = () => {
+            closeWeeklySummaryModal();
+            if (typeof openUserProfile === "function") {
+              openUserProfile(u.network, String(u.handle || "").replace(/^@/, ""));
+            }
+          };
+          const av = u.avatar ? el("img", "weekly-interactor-av") : el("div", "weekly-interactor-av ph");
+          if (u.avatar) {
+            av.src = su(u.avatar) || "";
+            av.alt = u.name || "";
+            av.loading = "lazy";
+          }
+          const info = el("div", "weekly-interactor-info");
+          const nm = el("div", "weekly-interactor-name");
+          nm.append(el("span", "", u.name || u.handle), netBadge(u.network));
+          info.append(nm, el("div", "weekly-interactor-handle", u.handle));
+          const cnt = el("div", "weekly-interactor-count", t("weekly.interactions_count", { n: u.count }));
+          row.append(av, info, cnt);
+          list.append(row);
+        }
+        intCard.append(list);
+        body.append(intCard);
+      }
+    }
+
+    function setWeeklySummaryNet(net) {
+      weeklySummaryNet = net || "all";
+      document.querySelectorAll("#weeklyNetPills .tl-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.wkNet === weeklySummaryNet);
+      });
+      if (weeklySummaryCache) renderWeeklySummary();
+    }
+
+    function closeWeeklySummaryModal() {
+      const overlay = $("weeklySummaryOverlay");
+      if (overlay) overlay.hidden = true;
+    }
+
+    async function openWeeklySummaryModal(forceRefresh = false) {
+      const overlay = $("weeklySummaryOverlay");
+      const body = $("weeklySummaryBody");
+      if (!overlay || !body) return;
+      overlay.hidden = false;
+
+      if (!forceRefresh && weeklySummaryCache && (Date.now() - weeklySummaryCache.fetchedAt < WEEKLY_CACHE_TTL_MS)) {
+        renderWeeklySummary();
+        return;
+      }
+
+      if (weeklySummaryLoading) return;
+      weeklySummaryLoading = true;
+      const refreshBtn = $("refreshWeeklySummaryBtn");
+      if (refreshBtn) refreshBtn.disabled = true;
+      body.replaceChildren(el("div", "empty", t("weekly.loading")));
+
+      try {
+        const cutoffMs = Date.now() - WEEKLY_WINDOW_MS;
+        const [notifsRes, postsRes] = await Promise.all([
+          wkFetchPaginated("/api/notifications", cutoffMs),
+          wkFetchPaginated("/api/profile/feed", cutoffMs)
+        ]);
+        weeklySummaryCache = {
+          fetchedAt: Date.now(),
+          notifs: notifsRes.items,
+          posts: postsRes.items,
+          partial: Boolean(notifsRes.partial || postsRes.partial)
+        };
+        renderWeeklySummary();
+      } catch (e) {
+        body.replaceChildren(el("div", "banner", t("weekly.error", { err: e.message || String(e) })));
+      } finally {
+        weeklySummaryLoading = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    if ($("weeklySummaryOverlay")) {
+      $("weeklySummaryOverlay").addEventListener("click", (e) => {
+        if (e.target === $("weeklySummaryOverlay")) closeWeeklySummaryModal();
+      });
+    }
