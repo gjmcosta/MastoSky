@@ -2111,13 +2111,135 @@ class ProxyImageTests(unittest.TestCase):
         h_ok.send_response = lambda code: h_ok.sent.append(("code", code))
         h_ok.send_header = lambda k, v: h_ok.sent.append((k, v))
         h_ok.end_headers = lambda: None
-        with mock.patch("app.fetch_video_for_download", return_value=(fake_mp4, "video/mp4", "mp4")):
+        stream_resp = io.BytesIO(fake_mp4)
+        with mock.patch("app.open_video_download_stream", return_value=(stream_resp, "video/mp4", "mp4", len(fake_mp4), 60 * 1024 * 1024)):
             h_ok.do_GET()
         ok_code = [v for k, v in h_ok.sent if k == "code"][0]
         disp = [v for k, v in h_ok.sent if k == "Content-Disposition"][0]
+        clen = [v for k, v in h_ok.sent if k == "Content-Length"][0]
         self.assertEqual(ok_code, 200)
         self.assertIn("attachment", disp)
+        self.assertEqual(clen, str(len(fake_mp4)))
         self.assertEqual(h_ok.wfile.getvalue(), fake_mp4)
+        self.assertTrue(stream_resp.closed)
+
+    def test_self_update_tarball_integrity_and_atomic_extract(self):
+        import hashlib, tarfile, tempfile
+        from pathlib import Path
+
+        def build_tgz(entries):
+            buf = io.BytesIO()
+            with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+                for name, content, is_sym in entries:
+                    info = tarfile.TarInfo(name=name)
+                    if is_sym:
+                        info.type = tarfile.SYMTYPE
+                        info.linkname = "/etc/passwd"
+                        tf.addfile(info)
+                    else:
+                        info.size = len(content)
+                        tf.addfile(info, io.BytesIO(content))
+            return buf.getvalue()
+
+        good_tgz = build_tgz([
+            ("MastoSky-main/app.py", b"# new app\n", False),
+            ("MastoSky-main/index.html", b"<html>new</html>", False),
+            ("MastoSky-main/config.json", b'{"evil":true}', False),
+        ])
+        good_sha = hashlib.sha256(good_tgz).hexdigest()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "config.json").write_text('{"keep":true}', encoding="utf-8")
+            got_sha = app._extract_update_tarball(good_tgz, root, expected_sha256=good_sha)
+            self.assertEqual(got_sha, good_sha)
+            self.assertEqual((root / "app.py").read_bytes(), b"# new app\n")
+            self.assertEqual((root / "config.json").read_text(encoding="utf-8"), '{"keep":true}')
+
+            with self.assertRaises(RuntimeError):
+                app._extract_update_tarball(good_tgz, root, expected_sha256="0" * 64)
+
+            sym_tgz = build_tgz([
+                ("MastoSky-main/app.py", b"# new\n", False),
+                ("MastoSky-main/index.html", b"<html></html>", False),
+                ("MastoSky-main/escape", b"", True),
+            ])
+            with self.assertRaises(RuntimeError):
+                app._extract_update_tarball(sym_tgz, root)
+
+            incomplete_tgz = build_tgz([("MastoSky-main/README.md", b"hi", False)])
+            with self.assertRaises(RuntimeError):
+                app._extract_update_tarball(incomplete_tgz, root)
+
+    def test_optional_access_pin_gate_login_logout_and_rate_limit(self):
+        from unittest import mock
+
+        def make_handler(path, headers=None, body=None, client_ip="192.168.1.50"):
+            h = object.__new__(app.H)
+            h.path = path
+            h.headers = dict({"Host": f"127.0.0.1:{app.PORT}"}, **(headers or {}))
+            raw = json.dumps(body).encode("utf-8") if body is not None else b""
+            if body is not None:
+                h.headers["Content-Length"] = str(len(raw))
+            h.rfile = io.BytesIO(raw)
+            h.wfile = io.BytesIO()
+            h.client_address = (client_ip, 54321)
+            h.sent = []
+            h.send_response = lambda code: h.sent.append(("code", code))
+            h.send_header = lambda k, v: h.sent.append((k, v))
+            h.end_headers = lambda: None
+            return h
+
+        with mock.patch.object(app, "ACCESS_PIN", "4829"):
+            with app._PIN_SESSIONS_LOCK:
+                app._PIN_SESSIONS.clear()
+            with app._PIN_FAIL_LOCK:
+                app._PIN_FAILS.clear()
+
+            # Unauthenticated GET / returns HTML unlock screen
+            h_root = make_handler("/")
+            h_root.do_GET()
+            self.assertEqual([v for k, v in h_root.sent if k == "code"][0], 200)
+            self.assertIn(b"pin_login", h_root.wfile.getvalue())
+
+            # Unauthenticated GET /api/status returns 401
+            h_api = make_handler("/api/status")
+            h_api.do_GET()
+            self.assertEqual([v for k, v in h_api.sent if k == "code"][0], 401)
+
+            # Wrong PIN returns 401 and after 5 attempts returns 429
+            for i in range(5):
+                hw = make_handler("/api/pin_login", body={"pin": "0000"}, client_ip="10.0.0.9")
+                hw.do_POST()
+                self.assertEqual([v for k, v in hw.sent if k == "code"][0], 401)
+            h_rl = make_handler("/api/pin_login", body={"pin": "4829"}, client_ip="10.0.0.9")
+            h_rl.do_POST()
+            self.assertEqual([v for k, v in h_rl.sent if k == "code"][0], 429)
+
+            # Correct PIN from fresh IP issues HttpOnly SameSite=Strict cookie
+            h_ok = make_handler("/api/pin_login", body={"pin": "4829"}, client_ip="10.0.0.10")
+            h_ok.do_POST()
+            self.assertEqual([v for k, v in h_ok.sent if k == "code"][0], 200)
+            cookie_hdr = [v for k, v in h_ok.sent if k == "Set-Cookie"][0]
+            self.assertIn("HttpOnly", cookie_hdr)
+            self.assertIn("SameSite=Strict", cookie_hdr)
+            cookie_pair = cookie_hdr.split(";", 1)[0]
+
+            # Authenticated GET /api/pin_status returns authenticated=True
+            h_ps = make_handler("/api/pin_status", headers={"Cookie": cookie_pair})
+            h_ps.do_GET()
+            self.assertEqual(json.loads(h_ps.wfile.getvalue()), {"required": True, "authenticated": True})
+
+            # Logout revokes session
+            h_out = make_handler(
+                "/api/pin_logout",
+                headers={"Cookie": cookie_pair, "X-CSRF-Token": app.SESSION_TOKEN},
+                body={},
+            )
+            h_out.do_POST()
+            self.assertEqual([v for k, v in h_out.sent if k == "code"][0], 200)
+            h_after = make_handler("/api/status", headers={"Cookie": cookie_pair})
+            h_after.do_GET()
+            self.assertEqual([v for k, v in h_after.sent if k == "code"][0], 401)
 
     def test_index_contains_i18n_elements(self):
         html = _read_frontend()

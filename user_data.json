@@ -199,12 +199,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://masto.pt/@gjmcosta/117829051339409590",
-      "time": "2026-12-22T08:37:19.822Z",
-      "updated_at": 1797928647919,
+      "key": "https://bsky.app/profile/caomuitomau.bsky.social/post/3n5ravtl3pk25",
+      "time": "2026-12-28T23:06:01.922Z",
+      "updated_at": 1798499173962,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1797928647923
+  "updated_at": 1798499176656
 }

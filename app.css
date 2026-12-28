@@ -4885,6 +4885,18 @@
       display: none;
     }
 
+    .notif.fresh .notif-unread-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--glyph-c, var(--accent));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--glyph-c, var(--accent)) 24%, transparent);
+      flex-shrink: 0;
+      margin-left: 4px;
+      animation: unreadPulse 2.4s ease-in-out infinite;
+    }
+
     @keyframes unreadPulse {
 
       0%,
@@ -5052,7 +5064,7 @@
 
     .notif-filter-pills {
       display: flex;
-      gap: 4px;
+      gap: 2px;
       align-items: stretch;
       width: 100%;
       flex: 1;
@@ -5064,17 +5076,16 @@
       min-width: 0;
       position: relative;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      align-content: center;
-      gap: 3px 4px;
-      padding: 6px 3px;
+      gap: 4px;
+      padding: 7px 2px 6px;
       border-radius: 8px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       cursor: pointer;
       transition: color .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease, transform .15s ease;
@@ -5083,12 +5094,10 @@
     }
 
     .notif-filter-pills .filter-pill .filter-label {
-      order: 3;
       display: block;
-      flex-basis: 100%;
       text-align: center;
-      font-size: 10px;
-      letter-spacing: -0.015em;
+      font-size: 9.5px;
+      letter-spacing: -0.02em;
       line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
@@ -5110,28 +5119,29 @@
     }
 
     .notif-filter-pills .filter-pill .ico {
-      order: 1;
       width: 14px;
       height: 14px;
       flex-shrink: 0
     }
 
     .filter-badge {
-      order: 2;
-      position: static;
+      position: absolute;
+      top: 2px;
+      right: 3px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-width: 14px;
       height: 14px;
-      padding: 0 4px;
+      padding: 0 3.5px;
       border-radius: 7px;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       line-height: 14px;
       background: var(--accent);
       color: #fff;
-      margin-left: 0;
+      box-shadow: 0 0 0 1.5px var(--card);
+      pointer-events: none;
     }
 
     .filter-badge[hidden] {
@@ -5978,9 +5988,9 @@
     .profile-actions-right {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-left: auto;
-      flex-shrink: 0
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 4px;
     }
 
     .btn-follow {
@@ -7862,29 +7872,29 @@
     }
 
     body.view-deck .deck-col-body .post.notif.fresh {
-      background: color-mix(in srgb, var(--glyph-c, var(--c)) 13%, var(--card));
+      background: color-mix(in srgb, var(--glyph-c, var(--c)) 16%, var(--card));
       border-left: 4px solid var(--glyph-c, var(--c));
       padding-left: 10px;
-      box-shadow: none;
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glyph-c, var(--c)) 20%, transparent);
     }
 
     body.view-deck .deck-col-body .post.is-thread-active {
       background: color-mix(in srgb, var(--accent) 12%, var(--card));
-      border-left: 4px solid var(--accent) !important;
-      padding-left: 10px;
+      border-left: 3px solid var(--accent) !important;
+      padding-left: 11px;
       box-shadow: none !important;
     }
 
     body.view-deck .deck-col-body .post.is-reply-target {
       background: color-mix(in srgb, var(--accent) 10%, var(--card));
-      border-left: 4px solid var(--accent);
-      padding-left: 10px;
+      border-left: 3px solid var(--accent);
+      padding-left: 11px;
     }
 
     body.view-deck .deck-col-body .post.is-keyboard-focused {
-      outline: 2px solid var(--accent) !important;
-      outline-offset: -2px;
-      background: color-mix(in srgb, var(--accent) 8%, var(--card));
+      outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent) !important;
+      outline-offset: -1px;
+      background: color-mix(in srgb, var(--accent) 7%, var(--card));
       box-shadow: none !important;
     }
 
@@ -8214,9 +8224,9 @@
       cursor: default;
     }
 
-    .post.is-thread-active {
-      box-shadow: 0 0 0 2px var(--accent), 0 4px 16px rgba(0, 0, 0, 0.22) !important;
-      border-left-width: 6px !important;
+    body:not(.view-deck) .post.is-thread-active {
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 75%, transparent), 0 4px 16px rgba(0, 0, 0, 0.18) !important;
+      border-left-width: 4px !important;
     }
 
     /* Single View Mode default overrides */
@@ -9816,6 +9826,14 @@
       color: var(--muted);
       text-align: center;
       padding: 2px 4px;
+    }
+
+    .weekly-chart-gap-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: -6px;
+      opacity: 0.85;
     }
 
     .weekly-highlights-grid {

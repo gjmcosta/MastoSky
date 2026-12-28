@@ -2876,8 +2876,11 @@
     let weeklySummaryLoading = false;
 
     function wkPlainText(rawHtml) {
+      const spaced = String(rawHtml || "")
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/<\/(p|div|li|blockquote|h[1-6])>/gi, " ");
       const tmp = document.createElement("div");
-      tmp.innerHTML = String(rawHtml || "");
+      tmp.innerHTML = spaced;
       return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
     }
 
@@ -2956,7 +2959,7 @@
       return { items: allItems, partial };
     }
 
-    function wkComputeMetrics(data, netFilter) {
+    function wkComputeMetrics(data, netFilter, chartMode) {
       const nowMs = Date.now();
       const cutoffMs = nowMs - WEEKLY_WINDOW_MS;
       const days = wkBuildDayBuckets();
@@ -3069,14 +3072,30 @@
         }
       }
 
+      const activeMode = chartMode === "published" ? "published" : "received";
       let peakDay = null;
       let peakVal = 0;
       for (const d of days) {
-        const dayTotal = d.likes + d.boosts + d.replies + d.follows + d.pubPosts + d.pubReplies;
+        const dayTotal = activeMode === "published"
+          ? (d.pubPosts + d.pubReplies)
+          : (d.likes + d.boosts + d.replies + d.follows);
         if (dayTotal > peakVal) {
           peakVal = dayTotal;
           peakDay = d;
         }
+      }
+
+      let leadingEmptyDays = 0;
+      let firstActiveDay = null;
+      for (const d of days) {
+        const dayTotal = activeMode === "published"
+          ? (d.pubPosts + d.pubReplies)
+          : (d.likes + d.boosts + d.replies + d.follows);
+        if (dayTotal > 0) {
+          firstActiveDay = d;
+          break;
+        }
+        leadingEmptyDays++;
       }
 
       const totalReceived = totalLikes + totalBoosts + totalRepliesIn + totalFollows;
@@ -3100,6 +3119,8 @@
         netTotals,
         peakDay,
         peakVal,
+        leadingEmptyDays,
+        firstActiveDay,
         avgPerPost,
         topPost,
         topReply,
@@ -3258,7 +3279,7 @@
       if (!body || !weeklySummaryCache) return;
       body.replaceChildren();
 
-      const m = wkComputeMetrics(weeklySummaryCache, weeklySummaryNet);
+      const m = wkComputeMetrics(weeklySummaryCache, weeklySummaryNet, weeklySummaryChartMode);
 
       if (m.partial) {
         body.append(el("div", "weekly-note", t("weekly.partial_note")));
@@ -3329,13 +3350,16 @@
       // Insight curto
       const insights = [];
       if (m.peakDay && m.peakVal > 0) {
-        insights.push(t("weekly.insight_peak", { day: m.peakDay.labelLong }));
+        insights.push(t(weeklySummaryChartMode === "published" ? "weekly.insight_peak_published" : "weekly.insight_peak_received", { day: m.peakDay.labelLong }));
       }
       if (m.avgPerPost !== null) {
         insights.push(t("weekly.insight_avg", { avg: m.avgPerPost }));
       }
       if (insights.length) {
         body.append(el("div", "weekly-insight", insights.join(" · ")));
+      }
+      if (m.leadingEmptyDays >= 2 && m.firstActiveDay) {
+        body.append(el("div", "weekly-chart-gap-note", t("weekly.no_data_before", { day: m.firstActiveDay.labelLong })));
       }
 
       // Destaques (Publicação + Resposta mais populares)

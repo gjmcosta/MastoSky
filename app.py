@@ -574,9 +574,177 @@ CFG = load_cfg()
 PORT = CFG.get("port", 8000)
 LISTEN_HOST = "127.0.0.1"
 LAN_MODE = False
+ACCESS_PIN = os.environ.get("MASTOSKY_ACCESS_PIN", "").strip()
+_PIN_COOKIE_NAME = "mastosky_pin_auth"
+_PIN_SESSIONS = set()
+_PIN_SESSIONS_LOCK = threading.Lock()
+_PIN_FAILS = {}
+_PIN_FAIL_LOCK = threading.Lock()
+_PIN_MAX_FAILS = 5
+_PIN_FAIL_WINDOW = 60
 SESSION_TOKEN = secrets.token_hex(32)  # Token criptográfico de sessão para proteção CSRF
 VERSION = "1.8.0"
 UPDATE_CACHE = {"checked_at": 0, "data": None}
+
+
+def is_pin_required():
+    return bool(ACCESS_PIN)
+
+
+def _get_cookie_value(headers, name):
+    raw = (headers.get("Cookie") if headers else None) or ""
+    if not raw:
+        return ""
+    for part in raw.split(";"):
+        if "=" not in part:
+            continue
+        k, v = part.split("=", 1)
+        if k.strip() == name:
+            return v.strip()
+    return ""
+
+
+def is_pin_authenticated(headers):
+    if not is_pin_required():
+        return True
+    tok = _get_cookie_value(headers, _PIN_COOKIE_NAME)
+    if not tok:
+        return False
+    with _PIN_SESSIONS_LOCK:
+        return tok in _PIN_SESSIONS
+
+
+def create_pin_session():
+    tok = secrets.token_urlsafe(32)
+    with _PIN_SESSIONS_LOCK:
+        if len(_PIN_SESSIONS) >= 200:
+            _PIN_SESSIONS.clear()
+        _PIN_SESSIONS.add(tok)
+    return tok
+
+
+def revoke_pin_session(headers):
+    tok = _get_cookie_value(headers, _PIN_COOKIE_NAME)
+    if not tok:
+        return
+    with _PIN_SESSIONS_LOCK:
+        _PIN_SESSIONS.discard(tok)
+
+
+def is_pin_rate_limited(client_ip):
+    now = time.time()
+    with _PIN_FAIL_LOCK:
+        hits = [ts for ts in _PIN_FAILS.get(client_ip, []) if now - ts < _PIN_FAIL_WINDOW]
+        if hits:
+            _PIN_FAILS[client_ip] = hits
+        else:
+            _PIN_FAILS.pop(client_ip, None)
+        return len(hits) >= _PIN_MAX_FAILS
+
+
+def record_pin_failure(client_ip):
+    now = time.time()
+    with _PIN_FAIL_LOCK:
+        hits = [ts for ts in _PIN_FAILS.get(client_ip, []) if now - ts < _PIN_FAIL_WINDOW]
+        hits.append(now)
+        _PIN_FAILS[client_ip] = hits
+
+
+def clear_pin_failures(client_ip):
+    with _PIN_FAIL_LOCK:
+        _PIN_FAILS.pop(client_ip, None)
+
+
+def _render_pin_login_html():
+    return """<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MastoSky — Acesso Protegido</title>
+<style>
+  :root { color-scheme: dark light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 75% 20%, #241b5c 0%, #101633 48%, #080c1a 100%);
+    color: #eef0ff; padding: 20px;
+  }
+  .card {
+    width: 100%; max-width: 380px; background: rgba(18, 25, 54, 0.94);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 18px;
+    padding: 28px 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 20px; font-weight: 700; }
+  .logo span { color: #4db2ff; }
+  p { margin: 0 0 18px; font-size: 14px; color: #a6addb; line-height: 1.45; }
+  input {
+    width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 16px;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(8,12,26,0.65); color: #fff;
+    outline: none; margin-bottom: 12px;
+  }
+  input:focus { border-color: #6558f5; }
+  button {
+    width: 100%; padding: 12px 16px; border: 0; border-radius: 10px;
+    background: #584ae8; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .err { min-height: 18px; margin-top: 10px; font-size: 13px; color: #ff8b94; }
+  @media (prefers-color-scheme: light) {
+    body { background: linear-gradient(135deg, #eef2ff, #dfe7ff); color: #111827; }
+    .card { background: #fff; border-color: rgba(17,24,39,0.1); box-shadow: 0 16px 40px rgba(30,41,82,0.12); }
+    p { color: #4b5563; }
+    input { background: #f8fafc; border-color: rgba(17,24,39,0.16); color: #111827; }
+    .err { color: #b91c1c; }
+  }
+</style>
+</head>
+<body>
+  <form class="card" id="f" autocomplete="off">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <div>Masto<span>Sky</span></div>
+    </div>
+    <p>Esta instância está protegida por PIN. Introduz o PIN de acesso para continuar.</p>
+    <input id="pin" type="password" inputmode="text" placeholder="PIN de acesso" autofocus required>
+    <button id="btn" type="submit">Desbloquear</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+<script>
+const f = document.getElementById("f");
+const pin = document.getElementById("pin");
+const btn = document.getElementById("btn");
+const err = document.getElementById("err");
+f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  err.textContent = "";
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/pin_login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: pin.value })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      location.reload();
+      return;
+    }
+    err.textContent = d.error || "PIN inválido.";
+    pin.select();
+  } catch (_) {
+    err.textContent = "Erro de ligação ao servidor.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>"""
 
 
 def create_ssl_context():
@@ -691,6 +859,82 @@ def check_github_update(force=False):
     return fallback
 
 
+def _extract_update_tarball(data, dir_root, persist_dir=None, expected_sha256=None):
+    """Valida integridade (SHA-256 opcional, marcadores, sem symlinks/path traversal) e extrai atomicamente."""
+    import hashlib, io, tarfile, tempfile
+    max_tar_bytes = 50 * 1024 * 1024
+    max_uncompressed_bytes = 150 * 1024 * 1024
+    if not data or len(data) > max_tar_bytes:
+        raise RuntimeError("Pacote de atualização inválido ou excede o limite máximo de 50 MB.")
+    digest = hashlib.sha256(data).hexdigest()
+    if expected_sha256:
+        if not hmac.compare_digest(digest.lower(), expected_sha256.strip().lower()):
+            raise RuntimeError("Verificação SHA-256 do pacote de atualização falhou.")
+
+    staged_dirs = []
+    staged_files = []
+    total_uncompressed = 0
+    seen_rel = set()
+    dir_root = Path(dir_root).resolve()
+    persist_root = Path(persist_dir).resolve() if persist_dir is not None else None
+
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        for member in tar.getmembers():
+            parts = Path(member.name).parts
+            if len(parts) <= 1:
+                continue
+            rel_path = Path(*parts[1:])
+            if rel_path.is_absolute() or ".." in rel_path.parts:
+                raise RuntimeError("Pacote de atualização contém caminhos inválidos.")
+            if member.issym() or member.islnk() or not (member.isdir() or member.isfile()):
+                raise RuntimeError("Pacote de atualização contém entradas não suportadas.")
+            # Nunca sobrescrever configurações e dados locais do utilizador
+            if rel_path.name in ("config.json", "user_data.json", "scheduled_posts.json"):
+                continue
+            bases = [(dir_root, (dir_root / rel_path).resolve())]
+            if persist_root is not None:
+                bases.append((persist_root, (persist_root / rel_path).resolve()))
+            safe_targets = [dest for base, dest in bases if dest.is_relative_to(base)]
+            if len(safe_targets) != len(bases):
+                raise RuntimeError("Pacote de atualização tenta escrever fora do diretório permitido.")
+            if member.isdir():
+                staged_dirs.append(safe_targets)
+            elif member.isfile():
+                total_uncompressed += max(0, int(member.size or 0))
+                if total_uncompressed > max_uncompressed_bytes:
+                    raise RuntimeError("Conteúdo descomprimido da atualização excede o limite de segurança.")
+                f = tar.extractfile(member)
+                if f is None:
+                    continue
+                content = f.read(max_uncompressed_bytes + 1)
+                if len(content) > max_uncompressed_bytes:
+                    raise RuntimeError("Ficheiro na atualização excede o limite de segurança.")
+                seen_rel.add(rel_path.as_posix())
+                staged_files.append((safe_targets, content))
+
+    if "app.py" not in seen_rel or "index.html" not in seen_rel:
+        raise RuntimeError("Pacote de atualização incompleto: faltam ficheiros essenciais (app.py / index.html).")
+
+    for safe_targets in staged_dirs:
+        for dest in safe_targets:
+            dest.mkdir(parents=True, exist_ok=True)
+    for safe_targets, content in staged_files:
+        for dest in safe_targets:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp_path = tempfile.mkstemp(prefix=".upd_", dir=str(dest.parent))
+            try:
+                with os.fdopen(fd, "wb") as tf:
+                    tf.write(content)
+                os.replace(tmp_path, dest)
+            except Exception:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+                raise
+    return digest
+
+
 def run_self_update():
     """Atualiza o MastoSky. Se estiver num repositório git, faz git pull.
     Caso contrário, descarrega o arquivo tarball da release mais recente."""
@@ -719,7 +963,6 @@ def run_self_update():
                 raise RuntimeError(proc.stderr or proc_reset.stderr or "Falha ao atualizar via Git.")
         return "MastoSky atualizado com sucesso via Git!"
     else:
-        import io, tarfile
         url = "https://github.com/gjmcosta/MastoSky/archive/refs/heads/main.tar.gz"
         req = urllib.request.Request(url, headers={"User-Agent": f"MastoSky/{VERSION}"})
         max_tar_bytes = 50 * 1024 * 1024
@@ -729,33 +972,9 @@ def run_self_update():
             raise RuntimeError("Pacote de atualização excede o limite máximo de 50 MB.")
         dir_root = DIR.resolve()
         persist_dir = (DATA_DIR / "app_update").resolve() if DATA_DIR.resolve() != dir_root else None
-        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-            for member in tar.getmembers():
-                parts = Path(member.name).parts
-                if len(parts) > 1:
-                    rel_path = Path(*parts[1:])
-                    if rel_path.is_absolute() or ".." in rel_path.parts:
-                        continue
-                    # Nunca sobrescrever configurações e dados locais do utilizador
-                    if rel_path.name in ("config.json", "user_data.json", "scheduled_posts.json"):
-                        continue
-                    bases = [(dir_root, (dir_root / rel_path).resolve())]
-                    if persist_dir is not None:
-                        bases.append((persist_dir, (persist_dir / rel_path).resolve()))
-                    safe_targets = [dest for base, dest in bases if dest.is_relative_to(base)]
-                    if len(safe_targets) != len(bases):
-                        continue
-                    if member.isdir():
-                        for dest in safe_targets:
-                            dest.mkdir(parents=True, exist_ok=True)
-                    elif member.isfile():
-                        f = tar.extractfile(member)
-                        if f:
-                            content = f.read()
-                            for dest in safe_targets:
-                                dest.parent.mkdir(parents=True, exist_ok=True)
-                                dest.write_bytes(content)
-        return "MastoSky atualizado com sucesso!"
+        expected_sha = os.environ.get("MASTOSKY_UPDATE_SHA256", "").strip() or None
+        digest = _extract_update_tarball(data, dir_root, persist_dir=persist_dir, expected_sha256=expected_sha)
+        return f"MastoSky atualizado com sucesso! (SHA-256: {digest[:12]})"
 
 
 def schedule_process_restart(delay=0.8):
@@ -1568,8 +1787,8 @@ def resolve_bsky_pds_for_did(did):
     return "https://bsky.social"
 
 
-def fetch_video_for_download(url_str=None, did=None, cid=None):
-    """Obtém com segurança os bytes de um vídeo (Mastodon direto ou Bluesky via getBlob)."""
+def open_video_download_stream(url_str=None, did=None, cid=None):
+    """Abre um stream seguro de um vídeo (Mastodon direto ou Bluesky via getBlob)."""
     if did and cid:
         if not re.match(r"^did:(?:plc|web):[A-Za-z0-9._:-]+$", did):
             raise ValueError("DID inválido.")
@@ -1589,18 +1808,44 @@ def fetch_video_for_download(url_str=None, did=None, cid=None):
     }
     req = urllib.request.Request(u, headers=headers)
     max_bytes = 60 * 1024 * 1024
-    with _urlopen_remote(req, timeout=25) as r:
-        ctype = (r.headers.get_content_type() or "video/mp4").lower()
+    resp = _urlopen_remote(req, timeout=25)
+    try:
+        ctype = (resp.headers.get_content_type() or "video/mp4").lower()
         if ctype.startswith("text/html") or "mpegurl" in ctype:
             raise ValueError("O URL não aponta para um ficheiro de vídeo transferível.")
-        data = r.read(max_bytes + 1)
+        raw_len = resp.headers.get("Content-Length")
+        content_length = None
+        if raw_len is not None:
+            try:
+                parsed_len = int(raw_len)
+                if parsed_len > max_bytes:
+                    raise ValueError("Vídeo demasiado grande para download direto (> 60 MB).")
+                if parsed_len > 0:
+                    content_length = parsed_len
+            except ValueError as ve:
+                if "60 MB" in str(ve):
+                    raise
+        if not ctype.startswith("video/"):
+            ctype = "video/mp4"
+        ext = "webm" if "webm" in ctype else ("mov" if "quicktime" in ctype else "mp4")
+        return resp, ctype, ext, content_length, max_bytes
+    except Exception:
+        try:
+            resp.close()
+        except Exception:
+            pass
+        raise
+
+
+def fetch_video_for_download(url_str=None, did=None, cid=None):
+    """Obtém com segurança os bytes de um vídeo (Mastodon direto ou Bluesky via getBlob)."""
+    resp, ctype, ext, _content_length, max_bytes = open_video_download_stream(url_str=url_str, did=did, cid=cid)
+    with resp:
+        data = resp.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise ValueError("Vídeo demasiado grande para download direto (> 60 MB).")
     if not data:
         raise ValueError("Vídeo vazio.")
-    if not ctype.startswith("video/"):
-        ctype = "video/mp4"
-    ext = "webm" if "webm" in ctype else ("mov" if "quicktime" in ctype else "mp4")
     return data, ctype, ext
 
 
@@ -5203,6 +5448,26 @@ class H(BaseHTTPRequestHandler):
         path = parsed.path
         if not self.allowed():
             return self.send(403, {"error": "forbidden"})
+        if path == "/api/pin_status":
+            return self.send(200, {
+                "required": is_pin_required(),
+                "authenticated": is_pin_authenticated(self.headers),
+            })
+        if is_pin_required() and not is_pin_authenticated(self.headers):
+            exempt_get = path in (
+                "/manifest.json", "/manifest.webmanifest",
+                "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
+                "/favicon.ico", "/favicon.svg",
+            ) or path.startswith("/brand/")
+            if not exempt_get:
+                if path in ("/", "/index.html"):
+                    return self.send(
+                        200,
+                        _render_pin_login_html().encode("utf-8"),
+                        "text/html",
+                        extra_headers={"Cache-Control": "no-store"},
+                    )
+                return self.send(401, {"error": "pin_required"})
         if path in ("/", "/index.html"):
             index_path = DIR / "index.html"
             mtime_ns = index_path.stat().st_mtime_ns
@@ -5365,16 +5630,39 @@ class H(BaseHTTPRequestHandler):
             did = qs.get("did", [None])[0]
             cid = qs.get("cid", [None])[0]
             try:
-                data, ctype, ext = fetch_video_for_download(url_str=target_url, did=did, cid=cid)
-                return self.send(
-                    200, data, ctype,
-                    extra_headers={
-                        "Content-Disposition": f'attachment; filename="mastosky-video.{ext}"',
-                        "Cache-Control": "private, max-age=300",
-                    }
+                resp, ctype, ext, content_length, max_bytes = open_video_download_stream(
+                    url_str=target_url, did=did, cid=cid
                 )
             except Exception as e:
                 return self.send(400, {"error": str(e)})
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Disposition", f'attachment; filename="mastosky-video.{ext}"')
+                self.send_header("Cache-Control", "private, max-age=300")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                if content_length is not None:
+                    self.send_header("Content-Length", str(content_length))
+                else:
+                    self.send_header("Connection", "close")
+                self.end_headers()
+                total = 0
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > max_bytes:
+                        break
+                    self.wfile.write(chunk)
+                return
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            finally:
+                try:
+                    resp.close()
+                except Exception:
+                    pass
         if path == "/api/gifs":
             qs = urllib.parse.parse_qs(parsed.query)
             q = qs.get("q", [""])[0]
@@ -5770,9 +6058,45 @@ class H(BaseHTTPRequestHandler):
         global CFG, CLIENTS, SESSION_TOKEN
         if not self.allowed():
             return self.send(403, {"error": "forbidden"})
+        parsed_post_path = urllib.parse.urlparse(self.path).path
+        if parsed_post_path == "/api/pin_login":
+            if not is_pin_required():
+                return self.send(200, {"ok": True, "required": False})
+            client_ip = (getattr(self, "client_address", None) or ("unknown", 0))[0]
+            if is_pin_rate_limited(client_ip):
+                return self.send(429, {"ok": False, "error": "Demasiadas tentativas. Aguarda 1 minuto."})
+            d, err = self._read_json()
+            if err:
+                return self.send(err[0], {"ok": False, "error": err[1]})
+            submitted = str(d.get("pin") or "")
+            if not submitted or not hmac.compare_digest(submitted, ACCESS_PIN):
+                record_pin_failure(client_ip)
+                return self.send(401, {"ok": False, "error": "PIN inválido."})
+            clear_pin_failures(client_ip)
+            tok = create_pin_session()
+            return self.send(
+                200,
+                {"ok": True},
+                extra_headers={
+                    "Set-Cookie": f"{_PIN_COOKIE_NAME}={tok}; HttpOnly; SameSite=Strict; Path=/",
+                    "Cache-Control": "no-store",
+                },
+            )
+        if is_pin_required() and not is_pin_authenticated(self.headers):
+            return self.send(401, {"error": "pin_required"})
         token = self.headers.get("X-CSRF-Token")
         if not token or not hmac.compare_digest(token, SESSION_TOKEN):
             return self.send(403, {"error": "Token de sessão inválido ou ausente."})
+        if parsed_post_path == "/api/pin_logout":
+            revoke_pin_session(self.headers)
+            return self.send(
+                200,
+                {"ok": True},
+                extra_headers={
+                    "Set-Cookie": f"{_PIN_COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
+                    "Cache-Control": "no-store",
+                },
+            )
         d, err = self._read_json()
         if err:
             return self.send(err[0], {"error": err[1]})
@@ -6163,17 +6487,20 @@ class H(BaseHTTPRequestHandler):
 
 
 def main():
-    global PORT, LAN_MODE, LISTEN_HOST
+    global PORT, LAN_MODE, LISTEN_HOST, ACCESS_PIN
     parser = argparse.ArgumentParser(description="MastoSky: cliente local-first Bluesky + Mastodon.")
     parser.add_argument("--port", type=int, default=None, help="Porto HTTP local (por omissão: config.json ou 8000)")
     parser.add_argument("--lan", action="store_true", help="Permitir acesso de outros dispositivos na mesma rede local (Wi-Fi / LAN)")
     parser.add_argument("--host", type=str, default=None, help="Endereço de rede onde o servidor escuta (ex: 127.0.0.1 ou 0.0.0.0)")
+    parser.add_argument("--pin", type=str, default=None, help="PIN/password opcional para proteger o acesso (ou MASTOSKY_ACCESS_PIN)")
     parser.add_argument("--open", action="store_true", help="Abrir automaticamente o navegador predefinido")
     parser.add_argument("--verbose", action="store_true", help="Ativar registo de pedidos HTTP em stderr")
     args = parser.parse_args()
 
     if args.port:
         PORT = args.port
+    if args.pin is not None and args.pin.strip():
+        ACCESS_PIN = args.pin.strip()
     if args.verbose:
         H.verbose = True
 
@@ -6221,9 +6548,13 @@ def main():
 
         print("💡 No navegador, podes também clicar no ícone 📱 no topo para ver o")
         print("   QR Code em alta definição e as instruções de instalação (PWA).")
+        if is_pin_required():
+            print("🔒 Proteção por PIN ativa.")
         print("═" * 70 + "\n")
     else:
         print(f"MastoSky a correr em {local_url}  (Ctrl+C para parar)")
+        if is_pin_required():
+            print("🔒 Proteção por PIN ativa.")
         print("💡 Dica: Para acederes no telemóvel / iPad via Wi-Fi, usa: python3 app.py --lan\n")
 
     if args.open or _FROZEN:

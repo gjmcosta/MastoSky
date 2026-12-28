@@ -2574,12 +2574,13 @@
       nameRow.append(bName);
 
       const isSelf = isOwn || Boolean(p.is_self);
+      let actionsRight = null;
       if (isSelf) {
         const star = el("span", "star-badge");
         star.title = t("profile.your_account");
         nameRow.append(star);
       } else {
-        const actionsRight = el("div", "profile-actions-right");
+        actionsRight = el("div", "profile-actions-right");
 
         const followBtn = el("button", p.is_following ? "btn-following" : "btn-follow");
         followBtn.type = "button";
@@ -2638,11 +2639,11 @@
           };
           actionsRight.append(muteBtn);
         }
-        nameRow.append(actionsRight);
       }
 
       const handle = el("div", "profile-handle", p.handle);
       info.append(nameRow, handle);
+      if (actionsRight) info.append(actionsRight);
 
       if (p.bio) {
         const bio = el("div", "profile-bio");
