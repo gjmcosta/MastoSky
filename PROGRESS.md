@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
 > **Data de atualização:** 29 de Dezembro de 2026  
-> **Versão:** v1.8.1  
+> **Versão:** v1.8.2  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 234 testes no total (`python3 -m unittest discover -s tests -v` — 231 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -371,6 +371,8 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Desktop & Cores:* paleta escura dessaturada (ardósia noturna), separação de `--accent` e `--masto` em ambos os temas, remoção da duplicação de `html[data-theme="light"]`, crachás `.net` translúcidos, botão `.search-btn` discreto e hierarquia tipográfica refinada em posts e rótulos de secção.
   - *Perfil, Notificações & Resumo Semanal:* botões de ação do modal de perfil em linha própria (sem truncar nomes longos) com ícones SVG `#i-message`/`#i-volume-off`; filtros de Notificações sem corte (`Seguidores`), badges no canto e ponto `.notif-unread-dot` reativado; cálculo de dia de pico alinhado ao separador ativo (`Recebido`/`Publicado`), nota de dias iniciais vazios, legenda com pontos coloridos na distribuição por rede e fix de espaço em `wkPlainText()`.
   - *Mobile & Acessibilidade (P1/P2):* `openThread()` mostra logo o post clicado enquanto carrega as respostas, botão `← Voltar` sticky abaixo da `safe-area-inset-top` sem blur extra, FAB compacto (`48×48px`) com auto-hide no scroll, `.convo-net-badge` nas Mensagens (removendo `.convo-net-dot` duplicado), alvos de toque reforçados sob `pointer: coarse`, suporte global a `prefers-reduced-motion: reduce` e migração de hex *hard-coded* principais para tokens (`--bsky`, `--masto`, `--success-text`).
+- **Refinamento Mobile Anti-Slop (v1.8.2 — 29 Dez 2026):**
+  - `app.css`: modal `Responder` mobile em superfície contínua (sem caixas aninhadas, sem anel roxo forte em `:focus`, sem *glow* neon em `.draft-indicator-dot` e `.send:disabled` claramente inativo); `Notificações` mobile sem dupla moldura (abas com sublinhado `2px` e barra de rede transparente); botão `.ext-read-btn` (`Ler`) em texto editorial limpo sem borda nem propriedades duplicadas; faixa `← Voltar` nativa na `Conversa` mobile; botão `+ Nova` translúcido e migração de `#0085FF`/`#6364FF` para `var(--bsky)`/`var(--masto)` em `.msg-filter-pills`.
 
 ---
 

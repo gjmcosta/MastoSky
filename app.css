@@ -1481,7 +1481,10 @@
     }
 
     .send:disabled {
-      opacity: .55;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      opacity: .72;
       cursor: default
     }
 
@@ -1612,11 +1615,11 @@
     }
 
     .draft-indicator-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 5px var(--accent)
+      background: var(--muted);
+      opacity: .75
     }
 
     .draft-discard-link {
@@ -2349,28 +2352,26 @@
     }
 
     .ext-read-btn {
-      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
-      background: color-mix(in srgb, var(--accent) 12%, var(--card));
+      border: 0;
+      background: transparent;
       color: var(--accent);
-      border-radius: 8px;
-      padding: 3px 9px;
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin-right: -6px;
       font-size: 11.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
       gap: 4px;
+      cursor: pointer;
       flex: none;
-      transition: color .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease, transform .15s ease
+      transition: background-color .15s ease, color .15s ease, opacity .15s ease
     }
 
     .ext-read-btn:hover {
-      background: var(--accent);
-      color: #fff
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+      text-decoration: underline;
     }
 
     .reader-box {
@@ -6487,28 +6488,37 @@
         display: none !important;
       }
 
+      body:not(.view-deck) #singleComposeWrap .reply-card-box {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 0 0 6px;
+        margin-bottom: 4px;
+      }
+
       body:not(.view-deck) #singleComposeWrap .compose textarea {
         min-height: 112px;
-        background: var(--surface-1);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 10px 12px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 8px 2px;
         box-sizing: border-box;
         outline: none;
-        transition: border-color .15s, box-shadow .15s;
+        box-shadow: none;
       }
 
       body:not(.view-deck) #singleComposeWrap .compose textarea:focus {
-        border-color: var(--accent);
+        border: 0;
         outline: none;
-        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+        box-shadow: none;
       }
 
       body:not(.view-deck) #singleComposeWrap .bar {
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
-        padding-top: 8px;
+        padding-top: 10px;
+        border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
       }
 
       body:not(.view-deck) #singleComposeWrap .bar-left,
@@ -6662,24 +6672,49 @@
       }
 
       body:not(.view-deck) #pNotifs .notif-header-bar {
-        padding: 3px;
-        margin-bottom: 0;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
-        border-bottom: 0;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        padding: 0 2px;
+        margin: 0 -14px;
+        width: calc(100% + 28px);
+      }
+
+      body:not(.view-deck) #pNotifs .notif-filter-pills .filter-pill {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        padding: 8px 2px 7px;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-filter-pills .filter-pill.active {
+        background: transparent;
+        border-bottom-color: var(--accent);
+        color: var(--accent);
       }
 
       body:not(.view-deck) #pNotifs .notif-net-bar {
-        margin: 0 0 8px;
-        padding: 3px;
-        border-top-left-radius: 0;
-        border-top-right-radius: 0;
-        border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        margin: 0 -14px 4px;
+        padding: 6px 14px;
+        width: calc(100% + 28px);
+        gap: 6px;
       }
 
       body:not(.view-deck) #pNotifs .notif-net-bar .filter-pill {
-        padding: 4px 6px;
+        padding: 5px 8px;
         font-size: 11px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-net-bar .filter-pill.active {
+        border-color: transparent;
       }
 
       body:not(.view-deck) #pNotifs .notif-summary-banner {
@@ -7168,17 +7203,23 @@
         pointer-events: none;
       }
 
-      /* Botão Voltar na vista de conversa mobile: nunca encosta à Dynamic Island */
+      /* Botão Voltar na vista de conversa mobile: faixa limpa e nativa abaixo da safe area */
       body:not(.view-deck) .back {
         position: sticky;
-        top: calc(env(safe-area-inset-top, 0px) + 8px);
+        top: env(safe-area-inset-top, 0px);
         z-index: 25;
         min-height: 40px;
-        display: inline-flex;
+        width: calc(100% + 28px);
+        margin: 0 -14px 4px;
+        padding: 8px 14px;
+        display: flex;
         align-items: center;
+        justify-content: flex-start;
         background: color-mix(in srgb, var(--bg) 96%, transparent);
-        border: 1px solid var(--line);
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
       }
 
       .side-nav-btn.side-nav-compose svg {
@@ -8679,15 +8720,15 @@
     }
 
     .msg-filter-pills .filter-pill[data-msg-net="bluesky"].active {
-      background: color-mix(in srgb, #0085FF 18%, var(--card));
-      color: #0085FF;
-      border-color: #0085FF
+      background: color-mix(in srgb, var(--bsky) 16%, var(--card));
+      color: var(--bsky);
+      border-color: var(--bsky)
     }
 
     .msg-filter-pills .filter-pill[data-msg-net="mastodon"].active {
-      background: color-mix(in srgb, #6364FF 18%, var(--card));
-      color: #6364FF;
-      border-color: #6364FF
+      background: color-mix(in srgb, var(--masto) 16%, var(--card));
+      color: var(--masto);
+      border-color: var(--masto)
     }
 
     .msg-new-btn {
@@ -8697,24 +8738,24 @@
       gap: 5px;
       height: 28px;
       padding: 0 10px;
-      background: var(--accent);
-      color: var(--bg);
-      border: 1px solid var(--accent);
-      border-radius: 14px;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       font-family: var(--sans);
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
       box-sizing: border-box;
-      transition: color .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease, transform .15s ease
+      transition: color .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease
     }
 
     .msg-new-btn:hover {
-      opacity: .92;
-      transform: translateY(-1px);
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent)
+      background: var(--accent-solid);
+      color: #fff;
+      border-color: var(--accent-solid)
     }
 
     .msg-new-btn:active {
