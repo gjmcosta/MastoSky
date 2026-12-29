@@ -338,16 +338,20 @@
     .boost-popover {
       position: fixed;
       z-index: 1030;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-      padding: 4px;
+      background: color-mix(in srgb, var(--card) 78%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid color-mix(in srgb, var(--line) 80%, rgba(255, 255, 255, 0.14));
+      border-radius: 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 32px rgba(0, 0, 0, 0.30);
+      padding: 5px;
       min-width: 185px;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      animation: popIn .18s var(--ease-spring)
+      animation: popIn .22s var(--ease-spring)
     }
 
     .boost-popover button .ico,
@@ -2681,39 +2685,40 @@
     .search-type-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 3px;
-      background: var(--surface-1);
-      padding: 3px;
-      border-radius: 10px;
-      border: 1px solid var(--line)
+      gap: 2px;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent)
     }
 
     .search-type-bar .filter-pill {
       background: transparent;
-      border: none;
-      border-radius: 7px;
-      padding: 6px 2px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 7px 2px 6px;
       font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: color .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease, transform .15s ease
+      transition: color .15s ease, border-color .15s ease
     }
 
     .search-type-bar .filter-pill:hover {
       color: var(--ink);
-      background: color-mix(in srgb, var(--card) 60%, transparent)
+      background: transparent
     }
 
     .search-type-bar .filter-pill.active {
-      background: var(--card);
-      color: var(--ink);
+      background: transparent;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
       font-weight: 700;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22)
+      box-shadow: none
     }
 
     .search-net-bar {
@@ -2726,15 +2731,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
+      background: transparent;
+      border: 1px solid transparent;
       color: var(--muted);
-      border-radius: 14px;
+      border-radius: 999px;
       padding: 4px 8px;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: color .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease, transform .15s ease;
+      transition: color .15s ease, background-color .15s ease, border-color .15s ease;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -2743,25 +2748,25 @@
 
     .search-net-bar .filter-pill:hover {
       color: var(--ink);
-      border-color: var(--accent)
+      background: color-mix(in srgb, var(--surface-2) 70%, transparent)
     }
 
     .search-net-bar .filter-pill.active {
-      background: color-mix(in srgb, var(--accent) 15%, var(--card));
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
       color: var(--accent);
-      border-color: var(--accent)
+      border-color: transparent
     }
 
     .search-net-bar .filter-pill[data-net="mastodon"].active {
-      background: color-mix(in srgb, var(--masto) 15%, var(--card));
+      background: color-mix(in srgb, var(--masto) 15%, transparent);
       color: var(--masto);
-      border-color: var(--masto)
+      border-color: transparent
     }
 
     .search-net-bar .filter-pill[data-net="bluesky"].active {
-      background: color-mix(in srgb, var(--bsky) 15%, var(--card));
+      background: color-mix(in srgb, var(--bsky) 15%, transparent);
       color: var(--bsky);
-      border-color: var(--bsky)
+      border-color: transparent
     }
 
     .notif-net-bar {
@@ -3422,7 +3427,8 @@
 
     .who {
       min-width: 0;
-      flex: 1
+      flex: 1 1 auto;
+      overflow: hidden
     }
 
     .who b {
@@ -3439,6 +3445,7 @@
 
     .who span {
       display: block;
+      max-width: 100%;
       color: var(--muted);
       font: 12px/1.3 var(--sans);
       white-space: nowrap;
@@ -4513,14 +4520,14 @@
     }
 
     .tab {
-      flex: 1 1 0;
+      flex: 1 1 auto;
       min-width: 0;
       background: none;
       border: 0;
       border-bottom: 3px solid transparent;
       border-radius: 8px 8px 0 0;
       color: var(--muted);
-      padding: 8px 4px 9px;
+      padding: 8px 6px 9px;
       margin-bottom: -1px;
       font-weight: 600;
       display: flex;
@@ -4552,7 +4559,8 @@
 
     .tab .tab-label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
+      letter-spacing: -0.015em;
       line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
@@ -4973,17 +4981,21 @@
       gap: 6px;
       margin: 0 auto 10px;
       padding: 7px 16px;
-      background: var(--accent);
+      background: color-mix(in srgb, var(--accent-solid) 82%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
       color: #fff;
-      border: 0;
-      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-      animation: popIn .18s ease-out;
-      transition: transform .15s ease, filter .15s ease, opacity .25s ease
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 8px 24px rgba(0, 0, 0, 0.28);
+      animation: popIn .24s var(--ease-spring);
+      transition: transform .22s var(--ease-spring), filter .15s ease, opacity .25s ease
     }
 
     .new-posts-pill:hover {
@@ -5055,10 +5067,32 @@
     }
 
     #colNotifs .notif-header-bar {
-      padding: 3px;
-      background: color-mix(in srgb, var(--surface-1, var(--card)) 75%, transparent);
-      border-radius: 10px;
-      margin-bottom: 8px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+      border-radius: 0;
+      margin: -4px -12px 8px;
+      width: calc(100% + 24px);
+    }
+
+    #colNotifs .notif-filter-pills .filter-pill {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 8px 2px 7px;
+    }
+
+    #colNotifs .notif-filter-pills .filter-pill:hover:not(.active) {
+      background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+      border-bottom-color: transparent;
+    }
+
+    #colNotifs .notif-filter-pills .filter-pill.active {
+      background: transparent;
+      border-bottom-color: var(--accent);
+      color: var(--accent);
     }
 
     .notif-filter-pills {
@@ -6335,20 +6369,35 @@
       .side-nav-rail {
         left: max(16px, calc(50% - 340px - 68px));
         top: 50%;
-        transform: translateY(-50%) translateX(-25px)
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(-20px, -50%, 0) scale(0.96);
+        backface-visibility: hidden;
+        contain: layout style;
+        will-change: transform, opacity;
+        transition:
+          transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 240ms ease-out;
       }
 
       .side-nav-rail.visible {
         opacity: 1;
         pointer-events: auto;
-        transform: translateY(-50%) translateX(0)
+        transform: translate3d(0, -50%, 0) scale(1);
       }
 
       .side-nav-inner {
         flex-direction: column;
         gap: 6px;
-        border-radius: 10px;
-        padding: 8px 6px
+        border-radius: 14px;
+        padding: 8px 6px;
+        background: color-mix(in srgb, var(--card) 74%, transparent);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        backdrop-filter: blur(18px) saturate(160%);
+        border: 1px solid color-mix(in srgb, var(--line) 80%, rgba(255, 255, 255, 0.12));
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.10),
+          0 8px 28px rgba(0, 0, 0, 0.24);
       }
 
       .side-nav-btn {
@@ -7847,10 +7896,14 @@
       position: static;
       transform: none;
       transform-origin: top right;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      background: color-mix(in srgb, var(--card) 78%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid color-mix(in srgb, var(--line) 80%, rgba(255, 255, 255, 0.14));
+      border-radius: 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 32px rgba(0, 0, 0, 0.28);
       padding: 8px;
       min-width: 220px;
       animation: deckMenuPopIn .15s var(--ease-spring);
@@ -8025,22 +8078,23 @@
 
     .deck-col-compose textarea {
       min-height: 175px;
-      background: var(--surface-1);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 4px 2px 10px;
       box-sizing: border-box;
-      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+      box-shadow: none;
     }
 
     .deck-col-compose textarea:focus {
-      border-color: var(--accent);
+      border: 0;
       outline: none;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+      box-shadow: none;
     }
 
     .deck-col-compose .bar {
-      border-top: 0;
+      border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
       padding-top: 8px;
       margin-top: 6px;
       flex-direction: column;
@@ -8605,11 +8659,14 @@
       border-radius: 9999px;
       font-size: 13px;
       font-weight: 500;
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 12px 32px rgba(0, 0, 0, 0.38);
       z-index: 10000;
-      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      backdrop-filter: blur(12px);
+      animation: popIn 0.24s var(--ease-spring);
+      transition: opacity 0.25s ease, transform 0.24s var(--ease-spring);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
     }
 
     .net-status-pill.offline {
@@ -10101,6 +10158,36 @@
       }
     }
 
+    /* Modo monocoluna desktop: compositor só visível na Timeline (ou ao responder/citar),
+       e textarea limpa sem caixa interna nem puxador de redimensionamento */
+    @media (min-width: 768px) {
+      body:not(.view-deck):not(:has(#pTimeline:not([hidden]))):not(:has(#replyBox:not([hidden]))) #singleComposeWrap {
+        display: none;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose textarea {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 4px 2px 10px;
+        resize: none;
+        outline: none;
+        box-shadow: none;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose textarea:focus {
+        border: 0;
+        outline: none;
+        box-shadow: none;
+      }
+
+      body:not(.view-deck) #singleComposeWrap .compose .bar {
+        border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+        padding-top: 10px;
+        margin-top: 4px;
+      }
+    }
+
     /* Alvos de toque confortáveis em ecrãs táteis (WCAG 2.5.8 / HIG) */
     @media (pointer: coarse) {
       .search-btn {
@@ -10154,6 +10241,13 @@
 
       body:has(#topNavWrap.header-hidden) .side-nav-btn.side-nav-compose {
         transform: none !important;
+      }
+
+      @media (min-width: 768px) {
+        .side-nav-rail {
+          transform: translate3d(0, -50%, 0) !important;
+          transition: opacity .14s ease !important;
+        }
       }
 
       .search-btn:hover,
