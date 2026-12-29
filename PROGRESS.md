@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
 > **Data de atualização:** 29 de Dezembro de 2026  
-> **Versão:** v1.8.4  
+> **Versão:** v1.8.5  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 234 testes no total (`python3 -m unittest discover -s tests -v` — 231 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -379,6 +379,9 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 - **Identidade Visual B2 Refinada, Contraste WCAG & Escala Tipográfica (v1.8.4 — 29 Dez 2026):**
   - *Marca:* novo ícone mastodonte-asa B2 refinado em curvas Bézier contínuas (`brand/favicon.svg`, `favicon-16/32/48.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `app-icon*.svg`, `logo-b2*.svg`), lockups do cabeçalho e cartões (`logo-lockup-*.svg`) e sincronização no site GitHub Pages (`docs/`).
   - *Contraste, Tipografia & A11y (`app.css`):* migração de `var(--accent)` para `var(--accent-solid)` nas 7 regras com texto branco no modo escuro (`1.99:1` → `5.90:1`), `.header-lan-badge` (`2.54:1` → `5.48:1`), ajuste de `--masto`/`--warn-text`/`--danger` no claro, escala tipográfica em `rem` (`--fs-micro`..`--fs-2xl`, 225 migrações), `text-wrap: balance/pretty`, alvos de toque `44×44px` em `pointer: coarse` e `prefers-reduced-motion` preservando feedback sutil de cor/opacidade.
+- **Hotfix de Lockups Animados, Cartões Sociais & Privacidade (v1.8.5 — 29 Dez 2026):**
+  - *SVGs animados:* separados os grupos `<g class="ms-mark">` / `<g class="ms-word">` do `transform` de escala/posição em `brand/logo-lockup-*-animated.svg`, corrigindo a sobreposição no cabeçalho web e mobile.
+  - *Site & GitHub:* regenerados `brand/social-card-en.png`, `brand/social-card-pt.png` e `docs/og-card.png`, substituída a animação antiga do `.hero-art` em `docs/index.html`, adicionado cache-buster nos READMEs e removido `user_data.json` do tracking do Git (`.gitignore`).
 
 ---
 
