@@ -2986,10 +2986,6 @@
           avWrap.append(ph);
         }
 
-        const netDot = el("span", "convo-net-dot");
-        netDot.style.setProperty("--c", c.network === "bluesky" ? "#0085FF" : "#6364FF");
-        avWrap.append(netDot);
-
         const body = el("div", "convo-body");
         const top = el("div", "convo-top");
         const peerName = el("div", "convo-peer-name", (c.peer && c.peer.name) || (c.peer && c.peer.handle) || "Utilizador");
