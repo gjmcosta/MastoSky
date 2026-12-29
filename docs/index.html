@@ -327,7 +327,7 @@ footer a{text-underline-offset:4px}
         </div>
       </div>
     </div>
-    <p class="preview-caption" data-i18n="prev_cap">Live captures of MastoSky v1.4: switch between multi-column Deck view, focused single-column desktop mode, and the iPhone PWA.</p>
+    <p class="preview-caption" data-i18n="prev_cap">Live captures of MastoSky (now v1.8.3): switch between multi-column Deck view, focused single-column desktop mode, and the iPhone PWA.</p>
   </section>
 
   <section id="what">
@@ -335,9 +335,9 @@ footer a{text-underline-offset:4px}
     <dl>
       <div class="row"><dt data-i18n="f1t">One timeline, no duplicates</dt><dd data-i18n="f1d">Posts from Bluesky and Mastodon interleaved chronologically. Simultaneous cross-posts merge automatically (Crosstalk), consecutive boosts can be grouped, keywords or @users can be muted, and your reading position syncs across devices.</dd></div>
       <div class="row"><dt data-i18n="f2t">Write once (300 / 500)</dt><dd data-i18n="f2d">Dual progress rings track Bluesky (300) and Mastodon (500). Posts between 301 and 500 characters automatically split into a numbered thread on Bluesky while staying a single post on Mastodon. Includes local drafts, post scheduling and @handle mapping.</dd></div>
-      <div class="row"><dt data-i18n="f3t">Media, GIFs &amp; visual cards</dt><dd data-i18n="f3d">Paste or drag up to 4 images with quick crop presets (1:1, 16:9, 4:5), upload video up to 50 MB, search and post animated GIFs natively on both networks, or generate shareable cross-post cards with quoted posts preserved.</dd></div>
-      <div class="row"><dt data-i18n="f4t">Deck or single column</dt><dd data-i18n="f4d">Switch between a focused single feed and a reorderable multi-column Deck with a side thread column. Recent search history, network notification filters, in-app @mentions/#hashtags and full keyboard shortcuts (press ?).</dd></div>
-      <div class="row"><dt data-i18n="f5t">Collections, Reader &amp; DMs</dt><dd data-i18n="f5d">File saved posts into custom collections, read linked articles in Reader View, browse profile Posts/Replies/Media tabs, follow Bluesky feeds and Mastodon lists, and answer unified direct messages.</dd></div>
+      <div class="row"><dt data-i18n="f3t">Media, GIFs &amp; visual cards</dt><dd data-i18n="f3d">Paste or drag up to 4 images with quick crop presets (1:1, 16:9, 4:5), upload video up to 50 MB, search and post animated GIFs natively on both networks, or generate dynamic cross-post cards with no-cut framing and quoted posts preserved.</dd></div>
+      <div class="row"><dt data-i18n="f4t">Deck or single column</dt><dd data-i18n="f4d">Switch between a focused single feed and a reorderable multi-column Deck with a side thread column, calm dark palette, native Liquid Glass floating controls, GPU-smooth sidebar motion and full keyboard shortcuts (press ?).</dd></div>
+      <div class="row"><dt data-i18n="f5t">Collections, Weekly Summary &amp; DMs</dt><dd data-i18n="f5d">File saved posts into custom collections, review your 7-day Weekly Summary (chart, highlights, top interactors), read linked articles in Reader View, follow Bluesky feeds and Mastodon lists, and answer unified direct messages.</dd></div>
       <div class="row"><dt data-i18n="f6t">Optional AI &amp; languages</dt><dd data-i18n="f6d">Generate WCAG-oriented image alt-text and translate posts or notifications inline with a local Ollama instance, Google Gemini (free tier), or an OpenAI-compatible API. Interface in English and Portuguese.</dd></div>
     </dl>
   </section>
@@ -347,7 +347,7 @@ footer a{text-underline-offset:4px}
     <div>
       <p data-i18n="local_p1">MastoSky is a self-contained Python server (app.py) and static vanilla HTML/CSS/JS frontend. By default it binds strictly to 127.0.0.1, keeping your Bluesky App Password and Mastodon token on your machine.</p>
       <p data-i18n="local_p2">Optional --lan and Docker modes restrict access to private RFC 1918 / Tailscale networks with per-session CSRF tokens, host/origin validation, SSRF checks on link fetches, and 0600 credential files.</p>
-      <ul class="facts"><li data-i18n-fact="0">Python 3 standard library</li><li data-i18n-fact="1">No pip, no npm</li><li data-i18n-fact="2">225+ unit tests · MIT licence</li></ul>
+      <ul class="facts"><li data-i18n-fact="0">Python 3 standard library</li><li data-i18n-fact="1">No pip, no npm</li><li data-i18n-fact="2">234 unit tests · MIT licence</li></ul>
     </div>
   </section>
 
@@ -441,24 +441,24 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
       prev_deck: "Deck columns (PC)",
       prev_single: "Single column (PC)",
       prev_mobile: "Mobile (iPhone PWA)",
-      prev_cap: "Live captures of MastoSky v1.4: switch between multi-column Deck view, focused single-column desktop mode, and the iPhone PWA.",
+      prev_cap: "Live captures of MastoSky (now v1.8.3): switch between multi-column Deck view, focused single-column desktop mode, and the iPhone PWA.",
       what_h: "What it does",
       f1t: "One timeline, no duplicates",
       f1d: "Posts from Bluesky and Mastodon interleaved chronologically. Simultaneous cross-posts merge automatically (Crosstalk), consecutive boosts can be grouped, keywords or @users can be muted, and your reading position syncs across devices.",
       f2t: "Write once (300 / 500)",
       f2d: "Dual progress rings track Bluesky (300) and Mastodon (500). Posts between 301 and 500 characters automatically split into a numbered thread on Bluesky while staying a single post on Mastodon. Includes local drafts, post scheduling and @handle mapping.",
       f3t: "Media, GIFs & visual cards",
-      f3d: "Paste or drag up to 4 images with quick crop presets (1:1, 16:9, 4:5), upload video up to 50 MB, search and post animated GIFs natively on both networks, or generate shareable cross-post cards with quoted posts preserved.",
+      f3d: "Paste or drag up to 4 images with quick crop presets (1:1, 16:9, 4:5), upload video up to 50 MB, search and post animated GIFs natively on both networks, or generate dynamic cross-post cards with no-cut framing and quoted posts preserved.",
       f4t: "Deck or single column",
-      f4d: "Switch between a focused single feed and a reorderable multi-column Deck with a side thread column. Recent search history, network notification filters, in-app @mentions/#hashtags and full keyboard shortcuts (press ?).",
-      f5t: "Collections, Reader & DMs",
-      f5d: "File saved posts into custom collections, read linked articles in Reader View, browse profile Posts/Replies/Media tabs, follow Bluesky feeds and Mastodon lists, and answer unified direct messages.",
+      f4d: "Switch between a focused single feed and a reorderable multi-column Deck with a side thread column, calm dark palette, native Liquid Glass floating controls, GPU-smooth sidebar motion and full keyboard shortcuts (press ?).",
+      f5t: "Collections, Weekly Summary & DMs",
+      f5d: "File saved posts into custom collections, review your 7-day Weekly Summary (chart, highlights, top interactors), read linked articles in Reader View, follow Bluesky feeds and Mastodon lists, and answer unified direct messages.",
       f6t: "Optional AI & languages",
       f6d: "Generate WCAG-oriented image alt-text and translate posts or notifications inline with a local Ollama instance, Google Gemini (free tier), or an OpenAI-compatible API. Interface in English and Portuguese.",
       local_h: "Your computer, your keys.",
       local_p1: "MastoSky is a self-contained Python server (app.py) and static vanilla HTML/CSS/JS frontend. By default it binds strictly to 127.0.0.1, keeping your Bluesky App Password and Mastodon token on your machine.",
       local_p2: "Optional --lan and Docker modes restrict access to private RFC 1918 / Tailscale networks with per-session CSRF tokens, host/origin validation, SSRF checks on link fetches, and 0600 credential files.",
-      facts: ["Python 3 standard library", "No pip, no npm", "225+ unit tests · MIT licence"],
+      facts: ["Python 3 standard library", "No pip, no npm", "234 unit tests · MIT licence"],
       run_h: "Download & Run",
       s1: "Download MastoSky for your system — no terminal or Python required:",
       dl_mac_sub: "Standalone app (.app) · Apple Silicon & Intel",
@@ -499,24 +499,24 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
       prev_deck: "Vista em colunas (Deck)",
       prev_single: "Coluna única (PC)",
       prev_mobile: "Telemóvel (PWA iOS)",
-      prev_cap: "Capturas reais do MastoSky v1.4: alterna entre o modo Deck multicoluna, a vista de coluna única no PC e a PWA no iPhone.",
+      prev_cap: "Capturas reais do MastoSky (atual v1.8.3): alterna entre o modo Deck multicoluna, a vista de coluna única no PC e a PWA no iPhone.",
       what_h: "O que faz",
       f1t: "Uma só timeline, sem duplicados",
       f1d: "Posts do Bluesky e do Mastodon por ordem cronológica. Publicações simultâneas do mesmo autor são fundidas num só cartão (Crosstalk), boosts seguidos podem ser agrupados, palavras ou @utilizadores silenciados e posição de leitura sincronizada.",
       f2t: "Escrever uma vez (300 / 500)",
       f2d: "Dois anéis de progresso acompanham o limite do Bluesky (300) e do Mastodon (500). Entre 301 e 500 caracteres, envia 1 post único para o Mastodon e um fio numerado automático para o Bluesky, com rascunhos, agendamento e mapeamento de @handles.",
       f3t: "Media, GIFs e cartões visuais",
-      f3d: "Cola ou arrasta até 4 imagens com recorte rápido (1:1, 16:9, 4:5), envia vídeos até 50 MB, pesquisa e publica GIFs animados nativos nas duas redes ou cria cartões visuais com citações preservadas.",
+      f3d: "Cola ou arrasta até 4 imagens com recorte rápido (1:1, 16:9, 4:5), envia vídeos até 50 MB, pesquisa e publica GIFs animados nativos nas duas redes ou cria cartões visuais dinâmicos sem cortes com citações preservadas.",
       f4t: "Modo deck ou coluna única",
-      f4d: "Alterna entre coluna única e colunas lado a lado reordenáveis com painel lateral para conversas. Histórico de pesquisas recentes, filtro por rede nas notificações, @menções/#hashtags internas e atalhos de teclado (? para ajuda).",
-      f5t: "Coleções, leitura e mensagens",
-      f5d: "Organiza publicações guardadas em coleções, lê artigos em modo limpo (Reader View), navega por separadores Publicações/Respostas/Média nos perfis, acompanha feeds do Bluesky e listas do Mastodon e responde a mensagens diretas.",
+      f4d: "Alterna entre coluna única e colunas lado a lado reordenáveis com painel lateral para conversas, paleta escura neutra, controlos flutuantes em Liquid Glass nativo, animação GPU fluida na barra lateral e atalhos de teclado (? para ajuda).",
+      f5t: "Coleções, resumo semanal e mensagens",
+      f5d: "Organiza publicações guardadas em coleções, consulta o Resumo da última semana (gráfico, destaques e quem mais interagiu), lê artigos em modo limpo (Reader View), acompanha feeds e listas e responde a mensagens diretas.",
       f6t: "IA opcional e idiomas",
       f6d: "Gera descrições ALT acessíveis (WCAG) e traduz posts ou notificações inline via Ollama local, Google Gemini (camada gratuita) ou API compatível com OpenAI. Interface em Português e Inglês.",
       local_h: "O teu computador, as tuas chaves.",
       local_p1: "O MastoSky é um servidor Python autónomo (app.py) com frontend estático em HTML, CSS e JS puros. Por omissão escuta apenas em 127.0.0.1, mantendo a App Password do Bluesky e o token do Mastodon na tua máquina.",
       local_p2: "Os modos opcionais --lan e Docker restringem o acesso a redes privadas RFC 1918 / Tailscale com tokens CSRF por sessão, validação de Host/Origin, proteção SSRF e ficheiros de credenciais 0600.",
-      facts: ["Biblioteca standard do Python 3", "Sem pip, sem npm", "225+ testes unitários · Licença MIT"],
+      facts: ["Biblioteca standard do Python 3", "Sem pip, sem npm", "234 testes unitários · Licença MIT"],
       run_h: "Descarregar e Correr",
       s1: "Descarrega o MastoSky para o teu sistema — sem terminal nem Python necessários:",
       dl_mac_sub: "App autónoma (.app) · Apple Silicon e Intel",

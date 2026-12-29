@@ -29,7 +29,8 @@ Project page: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/MastoSk
 - **Cross-post with dual progress rings:** Publish to Bluesky, Mastodon, or both while watching live 300 / 500 character rings.
 - **Automatic hybrid threads:** Posts between 301 and 500 characters automatically split into a numbered thread on Bluesky (`1/2`, `2/2`, …) while publishing as a single post on Mastodon. Supports manual thread splitting, Mastodon visibility levels, post editing, and `@handle` autocomplete/mapping across networks.
 - **Images, GIFs & Video:** Drag-and-drop or paste up to 4 images (`Cmd+V` / `Ctrl+V`) with ordering and quick crop presets (`1:1`, `16:9`, `4:5`); search and post animated **GIFs** natively to both Bluesky and Mastodon; upload video up to 50 MB (MP4/WebM/MOV).
-- **Drafts, Scheduling & Visual Cards:** Auto-saved local drafts, background post scheduler, link previews, polls, content warnings (CW), and generated visual cross-post cards with quoted posts intact.
+- **Drafts, Scheduling & Visual Cards:** Auto-saved local drafts, background post scheduler, link previews, polls, content warnings (CW), and dynamic **cross-post visual cards** (no-cut framing for tall posters/images, embedded quoted posts with media, and preserved line breaks).
+- **Weekly Activity Summary:** One-click 7-day digest in your Profile with KPI cards, daily received/published chart aligned to the active tab, Bluesky/Mastodon breakdown, most popular post & reply, and top people interacting with you.
 
 ### Columns, Collections & Messages
 - **Single-column or Deck View:** Switch between a compact single feed and customizable side-by-side columns with drag-and-drop ordering, a side thread panel, and full keyboard shortcuts (`?` for help).
@@ -40,7 +41,8 @@ Project page: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/MastoSk
 
 ### Optional AI & Technical Footprint
 - **Optional AI Alt-Text & Translation:** Generate WCAG-oriented image descriptions and translate posts/notifications inline using **Ollama** (100% local), **Google Gemini** (free tier), or any **OpenAI-compatible** API.
-- **Zero Runtime Dependencies:** Backend uses Python 3 standard library only (`app.py`); frontend is vanilla HTML/CSS/JS (`index.html`, `app.css`, `app.js`). No `pip install`, no Node.js.
+- **Zero Runtime Dependencies:** Backend uses Python 3 standard library only (`app.py`); frontend is modular vanilla HTML/CSS/JS (`index.html`, `app.css`, and `js/*.js`). No `pip install`, no Node.js.
+- **Refined UI & Accessibility (v1.8.3):** Calm desaturated dark palette, translucent network badges, native CSS *Liquid Glass* on floating surfaces (sidebar, pills, popovers), GPU-composited sidebar motion, touch-friendly targets on mobile, and global `prefers-reduced-motion` support.
 - **Bilingual UI:** Full English and Portuguese interface (`theme`: Auto / Light / Dark).
 
 ---

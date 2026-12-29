@@ -29,7 +29,8 @@ Página do projeto: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/M
 - **Publicação cruzada com anéis duplos:** Escreve uma vez para Bluesky, Mastodon ou ambos, acompanhando em tempo real os limites de 300 e 500 caracteres.
 - **Fios híbridos automáticos:** Textos entre 301 e 500 caracteres transformam-se automaticamente num fio numerado no Bluesky (`1/2`, `2/2`, …) mantendo-se como publicação única no Mastodon. Suporta divisão manual em fio, visibilidade no Mastodon, edição de publicações e autocomplete/mapeamento de `@handles` entre redes.
 - **Imagens, GIFs e Vídeo:** Cola ou arrasta até 4 imagens (`Cmd+V` / `Ctrl+V`) com reordenação e recorte rápido (`1:1`, `16:9`, `4:5`); pesquisa e publica **GIFs animados** nativos em ambas as redes; envia vídeos até 50 MB (MP4/WebM/MOV).
-- **Rascunhos, Agendamento e Cartões Visuais:** Rascunhos locais com gravação automática, agendamento de publicações em segundo plano, pré-visualização de ligações, sondagens, avisos de conteúdo (CW) e cartões visuais para partilha entre redes com citações preservadas.
+- **Rascunhos, Agendamento e Cartões Visuais:** Rascunhos locais com gravação automática, agendamento de publicações em segundo plano, pré-visualização de ligações, sondagens, avisos de conteúdo (CW) e **cartões visuais de cross-post** renovados (altura dinâmica sem cortes para cartazes verticais, citações com media e quebras de linha preservadas).
+- **Resumo da Última Semana:** Painel de 7 dias no teu Perfil com KPIs, gráfico diário (`Recebido` / `Publicado`) alinhado ao separador ativo, distribuição Bluesky vs. Mastodon, publicação e resposta mais populares e quem mais interagiu contigo.
 
 ### Colunas, Coleções e Mensagens
 - **Coluna única ou Vista em Deck:** Alterna entre uma lista focada e colunas lado a lado personalizáveis (arrastar para reordenar, coluna lateral de conversas e atalhos de teclado — tecla `?` para ajuda).
@@ -40,7 +41,8 @@ Página do projeto: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/M
 
 ### IA Opcional e Pegada Técnica
 - **Alt-Text e Tradução com IA (opcional):** Gera descrições acessíveis (WCAG) para imagens e traduz posts ou notificações inline usando **Ollama** (100% local), **Google Gemini** (camada gratuita) ou qualquer API compatível com **OpenAI**.
-- **Zero Dependências em Runtime:** O backend usa apenas a biblioteca padrão do Python 3 (`app.py`); o frontend é HTML, CSS e JS puros (`index.html`, `app.css`, `app.js`). Sem `pip install`, sem Node.js.
+- **Zero Dependências em Runtime:** O backend usa apenas a biblioteca padrão do Python 3 (`app.py`); o frontend é HTML, CSS e JS puros e modularizados (`index.html`, `app.css` e `js/*.js`). Sem `pip install`, sem Node.js.
+- **Interface Refinada e Acessível (v1.8.3):** Paleta escura neutra e descansada, crachás de rede translúcidos, *Liquid Glass* nativo em CSS nas superfícies flutuantes (barra lateral, pílulas e menus popover), animação GPU fluida na barra lateral, alvos de toque reforçados no mobile e suporte global a `prefers-reduced-motion`.
 - **Interface Bilingue:** Português e Inglês com tema claro, escuro ou automático do sistema.
 
 ---
