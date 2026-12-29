@@ -42,7 +42,7 @@ Project page: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/MastoSk
 ### Optional AI & Technical Footprint
 - **Optional AI Alt-Text & Translation:** Generate WCAG-oriented image descriptions and translate posts/notifications inline using **Ollama** (100% local), **Google Gemini** (free tier), or any **OpenAI-compatible** API.
 - **Zero Runtime Dependencies:** Backend uses Python 3 standard library only (`app.py`); frontend is modular vanilla HTML/CSS/JS (`index.html`, `app.css`, and `js/*.js`). No `pip install`, no Node.js.
-- **Refined UI & Accessibility (v1.8.3):** Calm desaturated dark palette, translucent network badges, native CSS *Liquid Glass* on floating surfaces (sidebar, pills, popovers), GPU-composited sidebar motion, touch-friendly targets on mobile, and global `prefers-reduced-motion` support.
+- **Refined UI & Accessibility (v1.8.4):** Refined B2 brand identity (icons, favicons, lockups & GitHub Pages), WCAG dark/light contrast fixes, `rem` type scale tokens, `44×44px` touch targets on coarse pointers, *Liquid Glass* floating surfaces, GPU-composited sidebar motion, and smarter `prefers-reduced-motion` support.
 - **Bilingual UI:** Full English and Portuguese interface (`theme`: Auto / Light / Dark).
 
 ---

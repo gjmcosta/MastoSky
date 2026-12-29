@@ -42,7 +42,7 @@ Página do projeto: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/M
 ### IA Opcional e Pegada Técnica
 - **Alt-Text e Tradução com IA (opcional):** Gera descrições acessíveis (WCAG) para imagens e traduz posts ou notificações inline usando **Ollama** (100% local), **Google Gemini** (camada gratuita) ou qualquer API compatível com **OpenAI**.
 - **Zero Dependências em Runtime:** O backend usa apenas a biblioteca padrão do Python 3 (`app.py`); o frontend é HTML, CSS e JS puros e modularizados (`index.html`, `app.css` e `js/*.js`). Sem `pip install`, sem Node.js.
-- **Interface Refinada e Acessível (v1.8.3):** Paleta escura neutra e descansada, crachás de rede translúcidos, *Liquid Glass* nativo em CSS nas superfícies flutuantes (barra lateral, pílulas e menus popover), animação GPU fluida na barra lateral, alvos de toque reforçados no mobile e suporte global a `prefers-reduced-motion`.
+- **Interface Refinada e Acessível (v1.8.4):** Nova identidade visual B2 refinada (ícones, favicons, lockups e GitHub Pages), correções de contraste WCAG claro/escuro, escala tipográfica em `rem`, alvos de toque `44×44px` em ecrãs táteis, *Liquid Glass* nas superfícies flutuantes, animação GPU fluida na barra lateral e `prefers-reduced-motion` mais equilibrado.
 - **Interface Bilingue:** Português e Inglês com tema claro, escuro ou automático do sistema.
 
 ---

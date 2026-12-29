@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
 > **Data de atualização:** 29 de Dezembro de 2026  
-> **Versão:** v1.8.3  
+> **Versão:** v1.8.4  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 234 testes no total (`python3 -m unittest discover -s tests -v` — 231 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -376,6 +376,9 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 - **Deck, Monocoluna, Motion GPU & Liquid Glass Nativo (v1.8.3 — 29 Dez 2026):**
   - `app.css`: unificação de `Notificações` e `Pesquisa` no Deck com abas sublinhadas sem moldura dupla; abertura da `textarea` na coluna `Novo post` e no monocoluna (`resize: none`); truncamento limpo de `@handle` na `Conversa` (`.who`); abas `.tabs` do monocoluna sem corte (`flex: 1 1 auto`, `11.5px`) e compositor visível apenas na `Timeline` (ou ao responder/citar).
   - *Motion & Liquid Glass CSS puro:* camada GPU pré-promovida e curva suave `translate3d`/`scale` na `.side-nav-rail` (respeitando `prefers-reduced-motion: reduce`), e vidro translúcido subtil (`blur(18px) saturate(160%)` + borda especular) em `.side-nav-inner`, `.new-posts-pill`, `.net-status-pill`, `.deck-add-col-menu` e `.boost-popover`.
+- **Identidade Visual B2 Refinada, Contraste WCAG & Escala Tipográfica (v1.8.4 — 29 Dez 2026):**
+  - *Marca:* novo ícone mastodonte-asa B2 refinado em curvas Bézier contínuas (`brand/favicon.svg`, `favicon-16/32/48.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `app-icon*.svg`, `logo-b2*.svg`), lockups do cabeçalho e cartões (`logo-lockup-*.svg`) e sincronização no site GitHub Pages (`docs/`).
+  - *Contraste, Tipografia & A11y (`app.css`):* migração de `var(--accent)` para `var(--accent-solid)` nas 7 regras com texto branco no modo escuro (`1.99:1` → `5.90:1`), `.header-lan-badge` (`2.54:1` → `5.48:1`), ajuste de `--masto`/`--warn-text`/`--danger` no claro, escala tipográfica em `rem` (`--fs-micro`..`--fs-2xl`, 225 migrações), `text-wrap: balance/pretty`, alvos de toque `44×44px` em `pointer: coarse` e `prefers-reduced-motion` preservando feedback sutil de cor/opacidade.
 
 ---
 
