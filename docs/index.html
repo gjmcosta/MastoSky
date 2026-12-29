@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MastoSky — one sky for Mastodon and Bluesky</title>
 <meta name="description" content="A local-first web client for Bluesky and Mastodon. Unified timeline, cross-posting, GIFs, saved collections, Reader View and DMs in one browser tab. Python stdlib + vanilla JS.">
-<meta name="theme-color" content="#0B1020">
+<meta name="theme-color" content="#0C0E14">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://gjmcosta.github.io/MastoSky/">
 <meta property="og:type" content="website">
@@ -18,21 +18,21 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
-  --bg:#0B1020; --ink:#EEF0FF; --muted:#A9B0D6; --line:#2A3366; --code:#121936; --panel:#0F1630;
-  --constel:#8F96FF; --star:#FFFFFF; --eye:#FFD66B; --sky:#4DB2FF; --masto:#8F96FF;
-  --btn-bg:#8F96FF; --btn-fg:#0B1020; color-scheme:dark;
+  --bg:#0C0E14; --ink:#ECEFF8; --muted:#98A0B8; --line:#2A3042; --code:#131620; --panel:#171B26;
+  --constel:#A5B4FC; --star:#FFFFFF; --eye:#FFD66B; --sky:#4DB2FF; --masto:#8082FF;
+  --btn-bg:#584AE8; --btn-fg:#FFFFFF; color-scheme:dark;
 }
 @media (prefers-color-scheme: light){
   :root{
-    --bg:#EEF0FF; --ink:#0B1020; --muted:#555C85; --line:#C5CBEC; --code:#E2E6FA; --panel:#F6F7FF;
-    --constel:#5B4BDB; --star:#5B4BDB; --eye:#F0B400; --sky:#0A78D6; --masto:#5B4BDB;
-    --btn-bg:#5B4BDB; --btn-fg:#FFFFFF; color-scheme:light;
+    --bg:#F7F8FF; --ink:#0B1020; --muted:#555C85; --line:#C8CEF0; --code:#EEF0FF; --panel:#FFFFFF;
+    --constel:#5446C8; --star:#5446C8; --eye:#F0B400; --sky:#0768BD; --masto:#6364FF;
+    --btn-bg:#5446C8; --btn-fg:#FFFFFF; color-scheme:light;
   }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
@@ -107,7 +107,7 @@ nav a:hover{color:var(--ink)}
 .hero-art svg{width:100%;height:auto;display:block}
 
 section{border-top:1px solid var(--line);padding:60px 0}
-h2{margin:0 0 32px;font-size:30px;line-height:1.2;font-weight:300;letter-spacing:-.01em}
+h2{margin:0 0 32px;font-size:30px;line-height:1.2;font-weight:500;letter-spacing:-.02em}
 
 /* visual interactive interface preview */
 .preview-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
