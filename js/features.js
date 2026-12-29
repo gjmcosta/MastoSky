@@ -3313,9 +3313,19 @@
         const mastoPct = 100 - bskyPct;
         const splitCard = el("div", "weekly-card weekly-split-card");
         const splitHead = el("div", "weekly-split-head");
+        const pctWrap = el("span", "weekly-split-pcts");
+        const bItem = el("span", "weekly-split-legend-item");
+        const bDot = el("span", "weekly-legend-dot");
+        bDot.style.background = "#0085ff";
+        bItem.append(bDot, el("span", "", `Bluesky ${bskyPct}%`));
+        const mItem = el("span", "weekly-split-legend-item");
+        const mDot = el("span", "weekly-legend-dot");
+        mDot.style.background = "#6364ff";
+        mItem.append(mDot, el("span", "", `Mastodon ${mastoPct}%`));
+        pctWrap.append(bItem, mItem);
         splitHead.append(
           el("span", "weekly-card-title", t("weekly.network_split")),
-          el("span", "weekly-split-pcts", `Bluesky ${bskyPct}% · Mastodon ${mastoPct}%`)
+          pctWrap
         );
         const bar = el("div", "weekly-split-bar");
         const segB = el("div", "weekly-split-bsky");

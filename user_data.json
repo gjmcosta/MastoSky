@@ -199,12 +199,12 @@
     "boost_cluster": true,
     "handle_mappings": [],
     "timeline_anchor": {
-      "key": "https://bsky.app/profile/caomuitomau.bsky.social/post/3n5ravtl3pk25",
-      "time": "2026-12-28T23:06:01.922Z",
-      "updated_at": 1798499173962,
+      "key": "https://bsky.app/profile/middleeasteye-rss.bsky.social/post/3n5tbmhq2wq2b",
+      "time": "2026-12-29T18:23:59.515Z",
+      "updated_at": 1798568684756,
       "device_id": "dev_wte8yvkomwouw5zb"
     },
     "notif_sound_pack": "orchid"
   },
-  "updated_at": 1798499176656
+  "updated_at": 1798568685018
 }

@@ -2612,8 +2612,10 @@
           actionsRight.append(linkExt);
         }
 
-        const msgBtn = el("button", "btn-profile-ext", "💬 " + (t("messages.title") || "Mensagem"));
+        const msgBtn = el("button", "btn-profile-ext");
         msgBtn.type = "button";
+        msgBtn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-message" /></svg>`;
+        msgBtn.append(el("span", "", t("messages.title") || "Mensagem"));
         msgBtn.onclick = (e) => {
           e.stopPropagation();
           closeUserProfileModal();
@@ -2625,9 +2627,11 @@
         if (targetMuteHandle) {
           const updateMuteLabel = (btn) => {
             const muted = isUserMuted(targetMuteHandle);
-            btn.textContent = muted
-              ? (currentLang === "en" ? "🔇 Muted" : "🔇 Silenciado")
-              : (currentLang === "en" ? "🔇 Mute" : "🔇 Silenciar");
+            const label = muted
+              ? (currentLang === "en" ? "Muted" : "Silenciado")
+              : (currentLang === "en" ? "Mute" : "Silenciar");
+            btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-volume-off" /></svg>`;
+            btn.append(el("span", "", label));
           };
           const muteBtn = el("button", "btn-profile-ext");
           muteBtn.type = "button";
@@ -2989,8 +2993,11 @@
         const body = el("div", "convo-body");
         const top = el("div", "convo-top");
         const peerName = el("div", "convo-peer-name", (c.peer && c.peer.name) || (c.peer && c.peer.handle) || "Utilizador");
+        const net = c.network === "bluesky" || c.network === "mastodon" ? netBadge(c.network) : null;
+        if (net) net.classList.add("convo-net-badge");
         const timeEl = el("div", "convo-time", c.last_time ? ago(c.last_time) : "");
-        top.append(peerName, timeEl);
+        if (net) top.append(peerName, net, timeEl);
+        else top.append(peerName, timeEl);
 
         const btm = el("div", "convo-bottom");
         const snip = el("div", "convo-snippet", c.last_text || "...");
@@ -3475,7 +3482,11 @@
         flushDeckHitTestLayers();
 
         if (!keep) {
-          threadContent.replaceChildren(el("div", "empty", t("feed.loading_thread")));
+          threadContent.replaceChildren();
+          if (it && (it.html || it.text || it.name)) {
+            threadContent.append(postCard(it, { focus: true }));
+          }
+          threadContent.append(el("div", "empty", t("feed.loading_thread")));
           if (threadBody) threadBody.scrollTop = 0;
           colThread.scrollIntoView({ behavior: "smooth", inline: "nearest" });
         }
@@ -3559,9 +3570,14 @@
       back.onclick = () => closeColumnThread(colId);
 
       if (!keep) {
+        $("topNavWrap")?.classList.remove("header-hidden");
         pauseVideosIn(threadEl);
         cleanupFeedMedia(threadEl);
-        threadEl.replaceChildren(back, el("div", "empty", t("feed.loading_thread")));
+        threadEl.replaceChildren(back);
+        if (it && (it.html || it.text || it.name)) {
+          threadEl.append(postCard(it, { focus: true }));
+        }
+        threadEl.append(el("div", "empty", t("feed.loading_thread")));
       }
 
       let d;
