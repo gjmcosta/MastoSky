@@ -86,7 +86,7 @@
       }
     }
   </style>
-  <rect id="background" width="1200" height="630" fill="#0B1020"/>
+  <rect id="background" width="1200" height="630" fill="#0C0E14"/>
   <g id="background-stars" fill="#FFFFFF">
     <circle class="ms-bg-a" cx="693" cy="184" r="1.6"/>
     <circle class="ms-bg-b" cx="128" cy="104" r="2.2"/>
@@ -137,7 +137,7 @@
   </g>
   <g id="lockup" transform="translate(176 170) scale(1.6)">
     <g id="symbol">
-      <g id="symbol-lines" fill="none" stroke="#8F96FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <g id="symbol-lines" fill="none" stroke="#A5B4FC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path class="ms-line ms-l1" pathLength="1" d="M40 40 L62 24 L104 20 L138 34 L148 62 L146 106"/>
         <path class="ms-line ms-l2" pathLength="1" d="M148 62 L124 76 L98 76 L78 76 L58 68 L42 56 L40 40"/>
         <path class="ms-line ms-l3" pathLength="1" d="M124 76 L124 106"/>
@@ -191,7 +191,7 @@
     </g>
   </g>
   <g class="ms-tagline">
-    <g id="tagline" transform="translate(170.00 406.78) scale(1.0804)" fill="none" stroke="#A9B0D6" stroke-width="2.592" stroke-linecap="round" stroke-linejoin="round">
+    <g id="tagline" transform="translate(170.00 406.78) scale(1.0804)" fill="none" stroke="#98A0B8" stroke-width="2.592" stroke-linecap="round" stroke-linejoin="round">
       <g transform="translate(0 0)"><circle cx="16" cy="24" r="16"/></g>
       <g transform="translate(41 0)"><path d="M0 20 V40 M0 28 C0 22 5 20 10 20 C16 20 20 23 20 29 V40"/></g>
       <g transform="translate(70 0)"><path d="M0 30 H20 C20 24 16 20 10 20 C4 20 0 24 0 30 C0 36 4 40 10 40 C14 40 17 38 19 35.5"/></g>

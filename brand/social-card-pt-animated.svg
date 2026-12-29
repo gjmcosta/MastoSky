@@ -86,7 +86,7 @@
       }
     }
   </style>
-  <rect id="background" width="1200" height="630" fill="#0B1020"/>
+  <rect id="background" width="1200" height="630" fill="#0C0E14"/>
   <g id="background-stars" fill="#FFFFFF">
     <circle class="ms-bg-a" cx="693" cy="184" r="1.6"/>
     <circle class="ms-bg-b" cx="128" cy="104" r="2.2"/>
@@ -137,7 +137,7 @@
   </g>
   <g id="lockup" transform="translate(176 170) scale(1.6)">
     <g id="symbol">
-      <g id="symbol-lines" fill="none" stroke="#8F96FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <g id="symbol-lines" fill="none" stroke="#A5B4FC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path class="ms-line ms-l1" pathLength="1" d="M40 40 L62 24 L104 20 L138 34 L148 62 L146 106"/>
         <path class="ms-line ms-l2" pathLength="1" d="M148 62 L124 76 L98 76 L78 76 L58 68 L42 56 L40 40"/>
         <path class="ms-line ms-l3" pathLength="1" d="M124 76 L124 106"/>
@@ -190,5 +190,5 @@
       </g>
     </g>
   </g>
-  <text id="tagline" class="ms-tagline" x="600" y="450" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="34" fill="#A9B0D6">Um só céu para o Mastodon e a Bluesky</text>
+  <text id="tagline" class="ms-tagline" x="600" y="450" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="34" fill="#98A0B8">Um só céu para o Mastodon e a Bluesky</text>
 </svg>
