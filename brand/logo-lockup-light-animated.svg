@@ -10,7 +10,8 @@
       .ms-star-eye, .ms-mark, .ms-word { animation: none !important; opacity: 1 !important; transform: none !important; }
     }
   </style>
-  <g class="ms-mark" transform="translate(8 0) scale(0.4688)">
+  <g class="ms-mark">
+    <g transform="translate(8 0) scale(0.4688)">
     <path fill="#5446C8" d="M 84 89
     C 74 96, 67 109, 64 118
     C 59 108, 56 96, 56 84
@@ -45,9 +46,11 @@
     C 163 149, 159 155, 153 155
     C 137 156, 122 145, 118 128
     Z"/>
-    <path class="ms-star-eye" fill="#F5B301" d="M 88 101 L 92.2 112.8 L 104 117 L 92.2 121.2 L 88 133 L 83.8 121.2 L 72 117 L 83.8 112.8 Z"/>
+      <path class="ms-star-eye" fill="#F5B301" d="M 88 101 L 92.2 112.8 L 104 117 L 92.2 121.2 L 88 133 L 83.8 121.2 L 72 117 L 83.8 112.8 Z"/>
+    </g>
   </g>
-  <g class="ms-word" transform="translate(148 16) scale(1.62)">
+  <g class="ms-word">
+    <g transform="translate(148 16) scale(1.62)">
     <g fill="none" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" stroke="#0B1020">
       <g transform="translate(0 0)"><path d="M0 40 V8 L14 28 L28 8 V40"/></g>
       <g transform="translate(37 0)"><circle cx="10" cy="30" r="10"/><path d="M20 20 V40"/></g>
@@ -59,6 +62,7 @@
       <g transform="translate(143 0)"><path d="M21 14 C18 8 1 8 1 16 C1 24 21 22 21 32 C21 41 3 41 0 34"/></g>
       <g transform="translate(173 0)"><path d="M0 8 V40 M16 20 L0 32 M6 28 L17 40"/></g>
       <g transform="translate(199 0)"><path d="M0 20 L9 39 M18 20 L5 48"/></g>
+    </g>
     </g>
   </g>
 </svg>
