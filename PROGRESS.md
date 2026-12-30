@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
 > **Data de atualização:** 30 de Dezembro de 2026  
-> **Versão:** v1.8.8  
+> **Versão:** v1.8.9  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 234 testes no total (`python3 -m unittest discover -s tests -v` — 231 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -393,6 +393,11 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *CW / Spoiler (`app.css`):* corrigido o alinhamento do `×` em `.rm-sm` (`padding: 0; line-height: 1; .ico` em `12×12px`) e substituído o anel de foco quadrado do input por destaque arredondado em `.cw-row:focus-within`.
   - *Mobile (`app.css`):* `.tl-filter-bar` alinhada com o modo Deck (faixa plana com divisor inferior subtil, sem bordas internas) e `padding-bottom` extra sob o FAB em `#feed` e `#nfeed`.
   - *Tipografia & Espaçamento (`app.css`):* migrados `px` residuais (`body`, `h1`, `.header-deck-add-btn`) para tokens `rem`, afinada hierarquia de `.deck-col-title`, e melhorado respiro interno nos cartões de link (`.ext-info`) e entre cabeçalho/citação nas notificações (`.notif .head` / `.notif-orig-head`).
+- **Coerência Mobile & Configurações (v1.8.9 — 30 Dez 2026):**
+  - *Notificações mobile (`app.css`):* corrigido o corte de `Seguidores` na 5.ª aba de `#pNotifs .notif-filter-pills` (`padding`, `font-size: 10px`, `letter-spacing: -0.025em`).
+  - *Barras unificadas (`app.css`):* `#pSearch .search-box`, `#pNotifs #notifNetPills` e `#pMessages .msg-header-bar` alinhados com o padrão plano da `Timeline` em `< 768px`.
+  - *Perfil mobile (`app.css`):* cartões `.profile-account-item` e `.weekly-entry-card` achatados para divisores horizontais subtis e `overflow-wrap: break-word` nos links.
+  - *Configurações (`js/i18n.js`, `index.html`, `app.css`):* título encurtado para `Configurações` / `Settings` (1 linha), botão `Guardar` / `Save`, e `#btnBskyLogin` rebaixado para contorno secundário quando o Bluesky já está ligado.
 
 ---
 
