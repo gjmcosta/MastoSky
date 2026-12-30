@@ -637,7 +637,9 @@
         btn.type = "button";
         btn.onclick = () => {
           gifActiveCategory = cat.id;
-          if ($("gifSearchInput")) $("gifSearchInput").value = cat.query;
+          if ($("gifSearchInput")) {
+            $("gifSearchInput").value = cat.query ? t(cat.labelKey) : "";
+          }
           renderGifCategories();
           loadGifsForPicker(cat.query);
         };
@@ -815,7 +817,11 @@
         }
         if (statusEl) statusEl.hidden = true;
         if (grid) {
-          uniqueResults.forEach(item => {
+          const isThreeCol = window.innerWidth > 640;
+          const itemsToRender = (!append && isThreeCol && uniqueResults.length >= 9 && uniqueResults.length % 3 !== 0)
+            ? uniqueResults.slice(0, Math.floor(uniqueResults.length / 3) * 3)
+            : uniqueResults;
+          itemsToRender.forEach(item => {
             const tile = el("button", "gif-item");
             tile.type = "button";
             const label = item.title || item.alt || "GIF";
@@ -825,6 +831,7 @@
             img.src = item.preview_url || item.gif_url;
             img.alt = item.alt || item.title || "GIF";
             img.loading = "lazy";
+            img.decoding = "async";
             const cap = el("span", "gif-item-caption", label);
             const spin = el("span", "gif-item-spinner");
             spin.setAttribute("aria-hidden", "true");
@@ -914,7 +921,10 @@
     if ($("gifSearchInput")) {
       $("gifSearchInput").addEventListener("input", () => {
         const val = $("gifSearchInput").value.trim();
-        const match = GIF_CATEGORIES.find(c => c.query && c.query.toLowerCase() === val.toLowerCase());
+        const match = GIF_CATEGORIES.find(c =>
+          (c.query && c.query.toLowerCase() === val.toLowerCase()) ||
+          (c.query && t(c.labelKey).toLowerCase() === val.toLowerCase())
+        );
         gifActiveCategory = !val ? "" : (match ? match.id : "__custom__");
         renderGifCategories();
         if (gifSearchDebounce) clearTimeout(gifSearchDebounce);

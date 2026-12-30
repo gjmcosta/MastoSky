@@ -591,6 +591,11 @@
       margin-bottom: 8px
     }
 
+    .cw-row:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent)
+    }
+
     .cw-label {
       font-size: var(--fs-xs);
       font-weight: 600;
@@ -600,7 +605,9 @@
 
     .cw-row input {
       flex: 1;
+      min-width: 0;
       border: 0;
+      outline: none;
       background: none;
       color: var(--ink);
       font-size: var(--fs-sm)
@@ -609,6 +616,8 @@
     .rm-sm {
       width: 22px;
       height: 22px;
+      padding: 0;
+      line-height: 1;
       border-radius: 50%;
       background: var(--line);
       color: var(--ink);
@@ -618,6 +627,12 @@
       font-size: var(--fs-xs);
       cursor: pointer;
       flex: none
+    }
+
+    .rm-sm .ico {
+      width: 12px;
+      height: 12px;
+      display: block
     }
 
     .rm-sm:hover {
@@ -9618,10 +9633,17 @@
 
     .gif-cat-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
       gap: 6px;
       padding-bottom: 2px;
       flex-shrink: 0;
+    }
+
+    .gif-cat-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .gif-cat-chip {
@@ -9682,7 +9704,7 @@
       height: 132px;
       min-height: 132px;
       padding: 0;
-      border: 1px solid var(--line);
+      border: 1px solid color-mix(in srgb, var(--line) 38%, transparent);
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface-2);
@@ -10309,6 +10331,39 @@
         min-width: 44px;
         min-height: 44px;
         padding: 8px 10px;
+      }
+    }
+
+    /* Coerência mobile (< 768px): barra de filtros plana (como no Deck) e folga extra sob o FAB */
+    @media (max-width: 767px) {
+      body:not(.view-deck) .tl-filter-bar {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+        border-radius: 0;
+        margin: 0 0 6px;
+        padding: 2px 6px 6px;
+        gap: 2px;
+      }
+
+      body:not(.view-deck) .tl-filter-bar .tl-pill,
+      body:not(.view-deck) .tl-filter-bar .tl-catchup-btn {
+        border-color: transparent;
+        background: transparent;
+      }
+
+      body:not(.view-deck) .tl-filter-bar .tl-pill.active {
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        border-color: transparent;
+      }
+
+      body:not(.view-deck) .tl-filter-bar .tl-catchup-btn {
+        color: var(--accent);
+      }
+
+      body:not(.view-deck) #feed,
+      body:not(.view-deck) #nfeed {
+        padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
       }
     }
 
