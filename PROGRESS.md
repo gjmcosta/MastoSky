@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
 > **Data de atualização:** 30 de Dezembro de 2026  
-> **Versão:** v1.8.6  
+> **Versão:** v1.8.7  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 234 testes no total (`python3 -m unittest discover -s tests -v` — 231 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -388,6 +388,11 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Modo Deck & Notificações (`app.css`, `js/feeds.js`, `js/i18n.js`, `index.html`):* removido o ponto pulsante flutuante acima do cabeçalho das notificações não lidas, suavizado o fundo colorido de `.notif.fresh` (`7%` + barra `3px`), ocultado o contador redundante `#notifBadgeAll`, badges de filtro mais calmos, faixa de resumo plana sem brilho artificial, removido `✓✓` de `Marcar lidas` e achatadas as barras/cartões redundantes em `Timeline` (evitando truncagem de `Sem boosts`), `Pesquisa` e `Perfil`.
   - *Performance (`app.py`, `app.css`, `js/composer.js`, `js/feeds.js`, `js/features.js`):* cache LRU *thread-safe* em `proxy_fetch_image()` (40 itens / 25 MB / TTL 10 min), reutilização em memória de imagens decodificadas em `loadImgSafe()`, `decoding="async"` nas imagens *lazy-loaded*, redução de `backdrop-filter: blur(18px)` → `blur(8px)` nas superfícies flutuantes, polling consolidado num único intervalo de `60s` com *lazy load* de colunas no arranque, destaque de resposta sem varrer todos os `.post` e `Masto.cache` migrado para `OrderedDict` LRU.
   - *Segurança (`app.py`):* `do_OPTIONS` agora envia `Vary: Origin` e só ecoa `Access-Control-Allow-Origin` quando `Origin` coincide estritamente com `Host`.
+- **Polimento de GIFs, CW, Mobile & Tipografia (v1.8.7 — 30 Dez 2026):**
+  - *Seletor de GIFs (`js/i18n.js`, `app.css`, `js/composer.js`):* removidos emojis soltos das categorias (`pt`/`en`), barra em linha única com scroll horizontal suave, input mantém a etiqueta localizada ao clicar num chip (enviando o termo em inglês para a API), bordas suaves nos GIFs, grelha inicial fechada em múltiplos de 3 (quando ≥ 9 resultados) e `decoding="async"` nas miniaturas.
+  - *CW / Spoiler (`app.css`):* corrigido o alinhamento do `×` em `.rm-sm` (`padding: 0; line-height: 1; .ico` em `12×12px`) e substituído o anel de foco quadrado do input por destaque arredondado em `.cw-row:focus-within`.
+  - *Mobile (`app.css`):* `.tl-filter-bar` alinhada com o modo Deck (faixa plana com divisor inferior subtil, sem bordas internas) e `padding-bottom` extra sob o FAB em `#feed` e `#nfeed`.
+  - *Tipografia & Espaçamento (`app.css`):* migrados `px` residuais (`body`, `h1`, `.header-deck-add-btn`) para tokens `rem`, afinada hierarquia de `.deck-col-title`, e melhorado respiro interno nos cartões de link (`.ext-info`) e entre cabeçalho/citação nas notificações (`.notif .head` / `.notif-orig-head`).
 
 ---
 

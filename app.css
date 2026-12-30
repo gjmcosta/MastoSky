@@ -166,7 +166,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font: 15px/1.5 var(--sans);
+      font: var(--fs-body)/1.5 var(--sans);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       position: relative;
@@ -541,7 +541,7 @@
     }
 
     h1 {
-      font: 600 18px var(--sans);
+      font: 600 var(--fs-xl) var(--sans);
       margin: 0
     }
 
@@ -796,7 +796,7 @@
       border: 1px solid var(--line);
       background: var(--surface-1);
       color: color-mix(in srgb, var(--ink) 88%, var(--muted));
-      font: 600 12px var(--sans);
+      font: 600 var(--fs-xs) var(--sans);
       cursor: pointer;
       white-space: nowrap;
       box-shadow: none;
@@ -3937,7 +3937,7 @@
     }
 
     .ext-info {
-      padding: 8px 10px;
+      padding: 10px 12px;
       min-width: 0;
       flex: 1
     }
@@ -3946,14 +3946,16 @@
       display: block;
       font-size: var(--fs-micro);
       color: var(--muted);
-      margin-bottom: 2px
+      margin-bottom: 3px
     }
 
     .ext-info b {
       display: block;
-      font-size: var(--fs-sm);
+      font-size: var(--fs-base);
+      font-weight: 600;
+      line-height: 1.3;
       color: var(--ink);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis
@@ -3962,6 +3964,7 @@
     .ext-info p {
       margin: 0;
       font-size: var(--fs-xs);
+      line-height: 1.35;
       color: var(--muted);
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -4336,7 +4339,7 @@
     .saved-col-form-cancel {
       border-radius: 8px;
       padding: 6px 11px;
-      font: 600 12px var(--sans);
+      font: 600 var(--fs-xs) var(--sans);
       cursor: pointer;
       border: 1px solid var(--line)
     }
@@ -4639,7 +4642,7 @@
     }
 
     .notif .head {
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       align-items: flex-start;
       gap: 10px
@@ -5031,8 +5034,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 10px;
-      margin-bottom: 6px;
+      padding: 7px 10px;
+      margin: 2px 0 8px;
       border-radius: 8px;
       background: var(--surface-1);
       border: 1px solid var(--line);
@@ -7639,6 +7642,9 @@
       align-items: center;
       gap: 6px;
       color: var(--ink);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      letter-spacing: 0.01em;
       min-width: 0;
       overflow: hidden;
     }

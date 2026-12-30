@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="brand/social-card-pt.png?v=1.8.6" alt="MastoSky" width="600">
+  <img src="brand/social-card-pt.png?v=1.8.7" alt="MastoSky" width="600">
 </p>
 
 # MastoSky
@@ -42,7 +42,7 @@ Página do projeto: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/M
 ### IA Opcional e Pegada Técnica
 - **Alt-Text e Tradução com IA (opcional):** Gera descrições acessíveis (WCAG) para imagens e traduz posts ou notificações inline usando **Ollama** (100% local), **Google Gemini** (camada gratuita) ou qualquer API compatível com **OpenAI**.
 - **Zero Dependências em Runtime:** O backend usa apenas a biblioteca padrão do Python 3 (`app.py`); o frontend é HTML, CSS e JS puros e modularizados (`index.html`, `app.css` e `js/*.js`). Sem `pip install`, sem Node.js.
-- **Interface Refinada, Cartões de Cross-Post e Performance (v1.8.6):** Modo Deck mais limpo (`Timeline`, `Notificações`, `Pesquisa`, `Perfil`), novos cartões de ligação e moldura no tema claro para cross-posts, cache *network-first* de `/brand/` no Service Worker, caches LRU para imagens e posts pai, `decoding="async"` em imagens *lazy*, polling consolidado e validação estrita de `Origin` em `OPTIONS`.
+- **Polimento de GIFs, Mobile e Tipografia (v1.8.7):** Categorias de GIFs sem emojis em linha única com input localizado, bordas discretas e `decoding="async"`, alinhamento do `×` e foco arredondado no CW/Spoiler, barra de filtros mobile plana com folga sob o FAB e refinamento de tokens `rem` e espaçamento em cartões e notificações.
 - **Interface Bilingue:** Português e Inglês com tema claro, escuro ou automático do sistema.
 
 ---

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="brand/social-card-en.png?v=1.8.6" alt="MastoSky" width="600">
+  <img src="brand/social-card-en.png?v=1.8.7" alt="MastoSky" width="600">
 </p>
 
 # MastoSky
@@ -42,7 +42,7 @@ Project page: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/MastoSk
 ### Optional AI & Technical Footprint
 - **Optional AI Alt-Text & Translation:** Generate WCAG-oriented image descriptions and translate posts/notifications inline using **Ollama** (100% local), **Google Gemini** (free tier), or any **OpenAI-compatible** API.
 - **Zero Runtime Dependencies:** Backend uses Python 3 standard library only (`app.py`); frontend is modular vanilla HTML/CSS/JS (`index.html`, `app.css`, and `js/*.js`). No `pip install`, no Node.js.
-- **Refined UI, Cross-Post Cards & Performance (v1.8.6):** Cleaner Deck layout (`Timeline`, `Notifications`, `Search`, `Profile`), redesigned cross-post link cards & light theme framing, `network-first` brand asset caching in the Service Worker, LRU image/parent caches, `decoding="async"` on lazy images, consolidated polling, and stricter `OPTIONS` origin validation.
+- **GIF Picker, Mobile & Typography Polish (v1.8.7):** Clean emoji-free single-row GIF categories with localized input, subtle tile borders & `decoding="async"`, centered `.rm-sm` close icon and rounded `:focus-within` on CW/Spoiler, flat mobile timeline filter bar with FAB scroll clearance, and tighter `rem` typography & card spacing.
 - **Bilingual UI:** Full English and Portuguese interface (`theme`: Auto / Light / Dark).
 
 ---
