@@ -584,7 +584,7 @@ _PIN_FAIL_LOCK = threading.Lock()
 _PIN_MAX_FAILS = 5
 _PIN_FAIL_WINDOW = 60
 SESSION_TOKEN = secrets.token_hex(32)  # Token criptográfico de sessão para proteção CSRF
-VERSION = "1.8.7"
+VERSION = "1.8.8"
 UPDATE_CACHE = {"checked_at": 0, "data": None}
 
 
