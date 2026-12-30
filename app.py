@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """MastoSky: cliente local-first Bluesky + Mastodon (127.0.0.1)."""
 import argparse, base64, binascii, hmac, html, ipaddress, json, os, re, secrets, socket, ssl, stat, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, uuid, webbrowser, zlib
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -583,7 +584,7 @@ _PIN_FAIL_LOCK = threading.Lock()
 _PIN_MAX_FAILS = 5
 _PIN_FAIL_WINDOW = 60
 SESSION_TOKEN = secrets.token_hex(32)  # Token criptográfico de sessão para proteção CSRF
-VERSION = "1.8.5"
+VERSION = "1.8.6"
 UPDATE_CACHE = {"checked_at": 0, "data": None}
 
 
@@ -1849,9 +1850,27 @@ def fetch_video_for_download(url_str=None, did=None, cid=None):
     return data, ctype, ext
 
 
+_PROXY_IMAGE_CACHE = OrderedDict()
+_PROXY_IMAGE_CACHE_LOCK = threading.Lock()
+_PROXY_IMAGE_CACHE_MAX_ITEMS = 40
+_PROXY_IMAGE_CACHE_MAX_BYTES = 25 * 1024 * 1024
+_PROXY_IMAGE_CACHE_TTL = 600
+_proxy_image_cache_bytes = 0
+
+
 def proxy_fetch_image(url_str):
     """Descarrega com segurança uma imagem remota para o gerador de cartões da publicação cruzada."""
+    global _proxy_image_cache_bytes
     u, p = _validate_remote_http_url(url_str)
+    now = time.time()
+    with _PROXY_IMAGE_CACHE_LOCK:
+        cached = _PROXY_IMAGE_CACHE.get(u)
+        if cached:
+            if (now - cached["ts"]) < _PROXY_IMAGE_CACHE_TTL:
+                _PROXY_IMAGE_CACHE.move_to_end(u)
+                return cached["data"], cached["ctype"]
+            _proxy_image_cache_bytes -= len(cached["data"])
+            _PROXY_IMAGE_CACHE.pop(u, None)
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
@@ -1881,6 +1900,20 @@ def proxy_fetch_image(url_str):
             ctype = "image/avif"
         else:
             raise ValueError("O conteúdo remoto não é uma imagem válida.")
+
+        if len(data) <= 5 * 1024 * 1024:
+            with _PROXY_IMAGE_CACHE_LOCK:
+                prev = _PROXY_IMAGE_CACHE.pop(u, None)
+                if prev:
+                    _proxy_image_cache_bytes -= len(prev["data"])
+                _PROXY_IMAGE_CACHE[u] = {"data": data, "ctype": ctype, "ts": now}
+                _proxy_image_cache_bytes += len(data)
+                while (
+                    len(_PROXY_IMAGE_CACHE) > _PROXY_IMAGE_CACHE_MAX_ITEMS
+                    or _proxy_image_cache_bytes > _PROXY_IMAGE_CACHE_MAX_BYTES
+                ):
+                    _, oldest = _PROXY_IMAGE_CACHE.popitem(last=False)
+                    _proxy_image_cache_bytes -= len(oldest["data"])
 
         return data, ctype
 
@@ -3412,7 +3445,7 @@ class Masto:
     def __init__(self, c):
         self.base = sanitize_masto_instance(c.get("instance", ""))
         self.token = (c.get("token") or "").strip()
-        self.cache = {}  # posts "pai" já obtidos
+        self.cache = OrderedDict()  # posts "pai" já obtidos (LRU)
         self.cache_lock = threading.Lock()  # a cache é usada por várias threads em paralelo
         self.my_id = None
         self.convo_last_status = {}
@@ -3434,14 +3467,18 @@ class Masto:
     def parent(self, sid):
         with self.cache_lock:
             if sid in self.cache:
+                self.cache.move_to_end(sid)
                 return self.cache[sid]
         try:
             p = self.call("GET", f"/api/v1/statuses/{sid}", timeout=4)
         except Exception:
             return None
         with self.cache_lock:
-            if len(self.cache) > 500:
-                self.cache.clear()
+            if sid in self.cache:
+                self.cache.move_to_end(sid)
+            else:
+                while len(self.cache) >= 500:
+                    self.cache.popitem(last=False)
             self.cache[sid] = p
         return p
 
@@ -5402,9 +5439,13 @@ class H(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
-        origin = self.headers.get("Origin")
-        if origin:
-            self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Vary", "Origin")
+        origin = (self.headers.get("Origin") or "").strip()
+        host = (self.headers.get("Host") or "").strip().lower()
+        if origin and host:
+            parsed_origin = urllib.parse.urlparse(origin)
+            if parsed_origin.scheme in ("http", "https") and (parsed_origin.netloc or "").lower() == host:
+                self.send_header("Access-Control-Allow-Origin", origin)
         self.end_headers()
 
     def _serve_cached_static(self, asset_path, cache_key, ctype, cache_control="no-cache"):
@@ -5527,14 +5568,14 @@ class H(BaseHTTPRequestHandler):
                 '  if (e.request.method !== "GET") return;\n'
                 '  const url = new URL(e.request.url);\n'
                 '  if (url.origin !== self.location.origin) return;\n'
-                '  if (url.pathname.startsWith("/brand/") || url.pathname.startsWith("/vendor/") || url.pathname === "/manifest.json") {\n'
+                '  if (url.pathname.startsWith("/vendor/") || url.pathname === "/manifest.json") {\n'
                 '    e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {\n'
                 '      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)); }\n'
                 '      return res;\n'
                 '    })));\n'
                 '    return;\n'
                 '  }\n'
-                '  if (url.pathname === "/app.css" || url.pathname === "/app.js" || (url.pathname.startsWith("/js/") && url.pathname.endsWith(".js"))) {\n'
+                '  if (url.pathname === "/app.css" || url.pathname === "/app.js" || url.pathname.startsWith("/brand/") || (url.pathname.startsWith("/js/") && url.pathname.endsWith(".js"))) {\n'
                 '    e.respondWith(fetch(e.request).then((res) => {\n'
                 '      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)); }\n'
                 '      return res;\n'
@@ -5605,7 +5646,7 @@ class H(BaseHTTPRequestHandler):
                     mime = "text/css"
                 else:
                     mime = "application/octet-stream"
-                return self._serve_cached_static(target, path, mime, cache_control="public, max-age=86400")
+                return self._serve_cached_static(target, path, mime, cache_control="no-cache")
         if path in ("/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
             ati = DIR / "brand" / "apple-touch-icon.png"
             if ati.is_file():

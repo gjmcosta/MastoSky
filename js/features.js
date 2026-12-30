@@ -118,7 +118,7 @@
       };
 
       try {
-        const dataUrl = $("crossCanvas").toDataURL("image/jpeg", 0.92);
+        const dataUrl = $("crossCanvas").toDataURL("image/jpeg", 0.95);
         if (!dataUrl || dataUrl === "data:,") {
           throw new Error(t("cross_post.cant_generate"));
         }
@@ -301,13 +301,17 @@
       // Preencher dados do utilizador que responde (autor atual)
       updateReplyUserRow();
 
-      // Destaque do post e botão na timeline
+      // Destaque do post e botão na timeline (apenas nós afetados, sem varrer todos os .post)
+      document.querySelectorAll(".post.is-reply-target").forEach(el => el.classList.remove("is-reply-target"));
+      document.querySelectorAll(".act-reply.active").forEach(btn => btn.classList.remove("active"));
       const activeKey = getPostKey(reply);
-      document.querySelectorAll(".post").forEach(card => {
-        const isMatch = activeKey && card.dataset.postKey === activeKey;
-        card.classList.toggle("is-reply-target", Boolean(isMatch));
-        card.querySelectorAll(".act-reply").forEach(btn => btn.classList.toggle("active", Boolean(isMatch)));
-      });
+      if (activeKey) {
+        const escapedKey = (window.CSS && CSS.escape) ? CSS.escape(activeKey) : activeKey.replace(/"/g, '\\"');
+        document.querySelectorAll(`.post[data-post-key="${escapedKey}"]`).forEach(card => {
+          card.classList.add("is-reply-target");
+          card.querySelectorAll(".act-reply").forEach(btn => btn.classList.add("active"));
+        });
+      }
 
       // Ajuste de scroll/visibilidade no Deck ou Coluna Única
       if (viewMode === "deck") {
@@ -2811,14 +2815,10 @@
     handleIncomingShareParams();
     load();
     loadNotifs();
-    if (initTab === "explore") loadExplore();
-    if (initTab === "saved") renderSavedFeed();
-    if (initTab === "profile") loadProfile();
-    if (initTab === "messages") loadConversations(true);
-    setTimeout(() => {
-      if (initTab !== "messages") loadConversations(true);
-      if (initTab !== "profile") loadProfile(true);
-    }, 350);
+    if (initTab === "explore" || (viewMode === "deck" && deckColumns.includes("explore"))) loadExplore();
+    if (initTab === "saved" || (viewMode === "deck" && deckColumns.includes("saved"))) renderSavedFeed();
+    if (initTab === "profile" || (viewMode === "deck" && deckColumns.includes("profile"))) loadProfile();
+    if (initTab === "messages" || (viewMode === "deck" && deckColumns.includes("messages"))) loadConversations(true);
     checkAppUpdate(false);
     let lastPollAt = Date.now();
     let needsBackgroundRefresh = false;
@@ -2827,21 +2827,21 @@
       needsBackgroundRefresh = false;
       load();
       loadNotifs();
-      loadConversations(true);
-      if (tab === "explore") loadExplore();
-      if (tab === "saved") renderSavedFeed();
-      if (tab === "messages" && !activeConvo) loadConversations();
-      if (tab === "profile") loadProfile(true);
+      if (tab === "messages" || (viewMode === "deck" && deckColumns.includes("messages"))) {
+        if (!activeConvo) loadConversations(true);
+      }
+      if (tab === "explore" || (viewMode === "deck" && deckColumns.includes("explore"))) loadExplore();
+      if (tab === "profile" || (viewMode === "deck" && deckColumns.includes("profile"))) loadProfile(true);
     }
     setInterval(() => {
       if (document.hidden) {
         needsBackgroundRefresh = true;
         return;
       }
-      runPeriodicPoll();
-    }, 120000);
-    setInterval(() => {
-      if (!document.hidden && Date.now() - lastNotifPollAt >= 60000) {
+      const now = Date.now();
+      if (now - lastPollAt >= 120000) {
+        runPeriodicPoll();
+      } else if (now - lastNotifPollAt >= 60000) {
         loadNotifs();
       }
     }, 60000);

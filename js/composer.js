@@ -3778,21 +3778,40 @@
       return y + lineHeight;
     }
 
+    const _crossImgCache = new Map();
+    const CROSS_IMG_CACHE_MAX = 30;
+
     function loadImgSafe(url) {
       return new Promise((resolve) => {
         if (!url) return resolve(null);
+        const cached = _crossImgCache.get(url);
+        if (cached && cached.complete && cached.naturalWidth > 0) {
+          _crossImgCache.delete(url);
+          _crossImgCache.set(url, cached);
+          return resolve(cached);
+        }
+        const cacheAndResolve = (loaded) => {
+          if (loaded && loaded.naturalWidth > 0) {
+            if (_crossImgCache.size >= CROSS_IMG_CACHE_MAX) {
+              const firstKey = _crossImgCache.keys().next().value;
+              if (firstKey !== undefined) _crossImgCache.delete(firstKey);
+            }
+            _crossImgCache.set(url, loaded);
+          }
+          resolve(loaded);
+        };
         const img = new Image();
         img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
+        img.onload = () => cacheAndResolve(img);
         img.onerror = () => {
           // Se o proxy falhou, tenta carregar diretamente da URL com CORS anónimo
           const direct = new Image();
           direct.crossOrigin = "anonymous";
-          direct.onload = () => resolve(direct);
+          direct.onload = () => cacheAndResolve(direct);
           direct.onerror = () => {
             // Fallback: carregar diretamente sem crossOrigin
             const noCors = new Image();
-            noCors.onload = () => resolve(noCors);
+            noCors.onload = () => cacheAndResolve(noCors);
             noCors.onerror = () => resolve(null);
             noCors.src = url;
           };
@@ -3806,12 +3825,13 @@
       });
     }
 
-    function drawRoundedImage(ctx, img, x, y, w, h, r = 16, fit = "cover") {
+    function drawRoundedImage(ctx, img, x, y, w, h, r = 16, fit = "cover", isLight = false) {
       if (!img) return;
       const nw = img.naturalWidth || img.width || 1;
       const nh = img.naturalHeight || img.height || 1;
       const imgRatio = nw / nh;
       const targetRatio = w / h;
+      const borderColor = isLight ? "rgba(17, 24, 39, 0.12)" : "rgba(255, 255, 255, 0.14)";
 
       let frameX = x, frameY = y, frameW = w, frameH = h;
       if (fit === "contain") {
@@ -3825,6 +3845,19 @@
           frameW = frameH * imgRatio;
           frameX = x + (w - frameW) / 2;
           frameY = y;
+        }
+
+        // Fundo suave de moldura quando a imagem vertical/horizontal deixa margens laterais ou verticais
+        if (Math.abs(frameW - w) > 8 || Math.abs(frameH - h) > 8) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, r);
+          ctx.fillStyle = isLight ? "#EEF2F7" : "rgba(255, 255, 255, 0.045)";
+          ctx.fill();
+          ctx.strokeStyle = isLight ? "rgba(17, 24, 39, 0.07)" : "rgba(255, 255, 255, 0.08)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
         }
       }
 
@@ -3852,68 +3885,179 @@
       }
       ctx.restore();
 
-      // Borda subtil
+      // Borda subtil adaptada ao tema
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(frameX, frameY, frameW, frameH, r);
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.strokeStyle = borderColor;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
     }
 
-    function drawRichLinkCard(ctx, x, y, w, h, r = 16, m = {}) {
+    function drawRichLinkCard(ctx, x, y, w, h, r = 16, m = {}, isLight = false) {
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, r);
-      const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
-      bgGrad.addColorStop(0, "#151B38");
-      bgGrad.addColorStop(1, "#0D1126");
-      ctx.fillStyle = bgGrad;
+      if (isLight) {
+        ctx.fillStyle = "#F3F5FA";
+      } else {
+        const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
+        bgGrad.addColorStop(0, "#151B38");
+        bgGrad.addColorStop(1, "#0D1126");
+        ctx.fillStyle = bgGrad;
+      }
       ctx.fill();
-      ctx.strokeStyle = "rgba(77, 178, 255, 0.28)";
+      ctx.strokeStyle = isLight ? "rgba(17, 24, 39, 0.12)" : "rgba(77, 178, 255, 0.28)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       const pad = 30;
       const innerW = w - pad * 2;
       const domain = (m.url || "").replace(/^https?:\/\//, "").split("/")[0] || "LINK";
-      ctx.fillStyle = "#4DB2FF";
+      ctx.fillStyle = isLight ? "#0768BD" : "#4DB2FF";
       ctx.font = "bold 18px " + FONT_SANS;
-      ctx.fillText("🔗 " + domain.toUpperCase(), x + pad, y + pad + 14);
+      ctx.fillText(truncateCanvasText(ctx, "🔗 " + domain.toUpperCase(), innerW), x + pad, y + pad + 14);
 
       const title = m.title || domain;
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = isLight ? "#111827" : "#FFFFFF";
       ctx.font = "bold 26px " + FONT_SANS;
       const titleEndY = wrapCanvasText(ctx, title, x + pad, y + pad + 60, innerW, 36, 3);
 
       if (m.description) {
-        ctx.fillStyle = "#9AA0D6";
+        ctx.fillStyle = isLight ? "#4B5563" : "#9AA0D6";
         ctx.font = "18px " + FONT_SANS;
         wrapCanvasText(ctx, m.description, x + pad, titleEndY + 22, innerW, 26, 3);
       }
       ctx.restore();
     }
 
-    function drawMediaFallback(ctx, x, y, w, h, r = 16, label = "🖼️ Imagem") {
+    function drawMediaFallback(ctx, x, y, w, h, r = 16, label = "🖼️ Imagem", isLight = false) {
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, r);
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fillStyle = isLight ? "#EEF2F7" : "rgba(255,255,255,0.06)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.strokeStyle = isLight ? "rgba(17,24,39,0.12)" : "rgba(255,255,255,0.12)";
       ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillStyle = "#9AA0D6";
+      ctx.fillStyle = isLight ? "#4B5563" : "#9AA0D6";
       ctx.font = "18px " + FONT_SANS;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const displayLabel = label.length > 42 ? label.slice(0, 39) + "..." : label;
+      const displayLabel = truncateCanvasText(ctx, label, Math.max(40, w - 32));
       ctx.fillText(displayLabel, x + w / 2, y + h / 2);
       ctx.restore();
     }
 
-    async function drawMediaGrid(ctx, mediaList, boxX, boxY, boxW, boxH, preloadedImgs = null) {
+    function drawExternalPreviewFrame(ctx, img, x, y, w, h, r, m, isLight = false) {
+      const isCompact = h < 310;
+      const padX = isCompact ? 16 : 22;
+      const innerW = Math.max(80, w - padX * 2);
+      const domain = (m.url || "").replace(/^https?:\/\//, "").split("/")[0] || "";
+      const title = (m.title || "").trim();
+
+      const domainFont = (isCompact ? "bold 13px " : "bold 14px ") + FONT_SANS;
+      const titleFont = (isCompact ? "bold 16px " : "bold 20px ") + FONT_SANS;
+      const titleLineH = isCompact ? 22 : 26;
+
+      let titleLines = [];
+      if (title) {
+        ctx.font = titleFont;
+        const words = title.split(/\s+/);
+        let cur = "";
+        for (let i = 0; i < words.length; i++) {
+          const test = cur ? (cur + " " + words[i]) : words[i];
+          if (ctx.measureText(test).width > innerW && cur) {
+            titleLines.push(cur);
+            cur = words[i];
+            if (titleLines.length >= 1) {
+              const rest = [cur].concat(words.slice(i + 1)).join(" ");
+              cur = truncateCanvasText(ctx, rest, innerW);
+              break;
+            }
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) titleLines.push(truncateCanvasText(ctx, cur, innerW));
+      }
+
+      const barPadY = isCompact ? 11 : 15;
+      const domainH = domain ? (isCompact ? 18 : 20) : 0;
+      const titleGap = (domain && titleLines.length) ? 5 : 0;
+      const barH = Math.min(
+        Math.round(h * 0.42),
+        barPadY * 2 + domainH + titleGap + titleLines.length * titleLineH
+      );
+      const imgH = Math.max(80, h - barH);
+
+      const nw = img.naturalWidth || img.width || 1;
+      const nh = img.naturalHeight || img.height || 1;
+      const imgRatio = nw / nh;
+      const targetRatio = w / imgH;
+      let sx, sy, sw, sh;
+      if (imgRatio > targetRatio) {
+        sh = nh;
+        sw = sh * targetRatio;
+        sx = (nw - sw) / 2;
+        sy = 0;
+      } else {
+        sw = nw;
+        sh = sw / targetRatio;
+        sx = 0;
+        sy = (nh - sh) / 2;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.clip();
+
+      // Imagem limpa sem barra sobreposta
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, imgH);
+
+      // Faixa dedicada de metadados por baixo da imagem
+      const barY = y + imgH;
+      ctx.fillStyle = isLight ? "#F3F5FA" : "#0F172F";
+      ctx.fillRect(x, barY, w, barH);
+
+      ctx.strokeStyle = isLight ? "rgba(17, 24, 39, 0.08)" : "rgba(255, 255, 255, 0.10)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, barY + 0.5);
+      ctx.lineTo(x + w, barY + 0.5);
+      ctx.stroke();
+
+      let curY = barY + barPadY;
+      ctx.textAlign = "start";
+      ctx.textBaseline = "top";
+      if (domain) {
+        ctx.font = domainFont;
+        ctx.fillStyle = isLight ? "#0768BD" : "#4DB2FF";
+        ctx.fillText(truncateCanvasText(ctx, domain.toUpperCase(), innerW), x + padX, curY);
+        curY += domainH + titleGap;
+      }
+      if (titleLines.length) {
+        ctx.font = titleFont;
+        ctx.fillStyle = isLight ? "#111827" : "#EEF0FF";
+        for (const ln of titleLines) {
+          ctx.fillText(ln, x + padX, curY);
+          curY += titleLineH;
+        }
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.strokeStyle = isLight ? "rgba(17, 24, 39, 0.12)" : "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    async function drawMediaGrid(ctx, mediaList, boxX, boxY, boxW, boxH, preloadedImgs = null, isLight = false) {
       const count = Math.min(mediaList.length, 4);
       const gap = 12;
       const radius = 18;
@@ -3928,32 +4072,17 @@
       if (count === 1) {
         const m0 = mediaList[0];
         if (loadedImgs[0]) {
-          // Para imagens normais (fotografias/posters) usa "contain" para evitar qualquer corte
-          const singleFit = (m0.type === "external") ? "cover" : "contain";
-          drawRoundedImage(ctx, loadedImgs[0], boxX, boxY, boxW, boxH, radius, singleFit);
           if (m0.type === "external") {
-            const barH = 52;
-            const barY = boxY + boxH - barH;
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(boxX, boxY, boxW, boxH, radius);
-            ctx.clip();
-            ctx.fillStyle = "rgba(10, 14, 28, 0.88)";
-            ctx.fillRect(boxX, barY, boxW, barH);
-            ctx.fillStyle = "#EEF0FF";
-            ctx.font = "bold 16px " + FONT_SANS;
-            ctx.textBaseline = "middle";
-            const domain = (m0.url || "").replace(/^https?:\/\//, "").split("/")[0];
-            let label = domain;
-            if (m0.title) label = domain ? `${domain} · ${m0.title}` : m0.title;
-            ctx.fillText(label.length > 55 ? label.slice(0, 52) + "..." : label, boxX + 18, barY + barH / 2);
-            ctx.restore();
+            drawExternalPreviewFrame(ctx, loadedImgs[0], boxX, boxY, boxW, boxH, radius, m0, isLight);
+          } else {
+            // Para imagens normais (fotografias/posters) usa "contain" com moldura suave para evitar cortes
+            drawRoundedImage(ctx, loadedImgs[0], boxX, boxY, boxW, boxH, radius, "contain", isLight);
           }
         } else {
           if (m0.type === "external") {
-            drawRichLinkCard(ctx, boxX, boxY, boxW, boxH, radius, m0);
+            drawRichLinkCard(ctx, boxX, boxY, boxW, boxH, radius, m0, isLight);
           } else {
-            drawMediaFallback(ctx, boxX, boxY, boxW, boxH, radius, "🖼️ Imagem");
+            drawMediaFallback(ctx, boxX, boxY, boxW, boxH, radius, "🖼️ Imagem", isLight);
           }
         }
       } else if (count === 2) {
@@ -3961,9 +4090,9 @@
         for (let i = 0; i < 2; i++) {
           const x = boxX + i * (wEach + gap);
           if (loadedImgs[i]) {
-            drawRoundedImage(ctx, loadedImgs[i], x, boxY, wEach, boxH, radius);
+            drawRoundedImage(ctx, loadedImgs[i], x, boxY, wEach, boxH, radius, "cover", isLight);
           } else {
-            drawMediaFallback(ctx, x, boxY, wEach, boxH, radius);
+            drawMediaFallback(ctx, x, boxY, wEach, boxH, radius, "🖼️ Imagem", isLight);
           }
         }
       } else if (count === 3) {
@@ -3971,19 +4100,19 @@
         const wRight = boxW - gap - wLeft;
         const hEach = (boxH - gap) / 2;
         if (loadedImgs[0]) {
-          drawRoundedImage(ctx, loadedImgs[0], boxX, boxY, wLeft, boxH, radius);
+          drawRoundedImage(ctx, loadedImgs[0], boxX, boxY, wLeft, boxH, radius, "cover", isLight);
         } else {
-          drawMediaFallback(ctx, boxX, boxY, wLeft, boxH, radius);
+          drawMediaFallback(ctx, boxX, boxY, wLeft, boxH, radius, "🖼️ Imagem", isLight);
         }
         if (loadedImgs[1]) {
-          drawRoundedImage(ctx, loadedImgs[1], boxX + wLeft + gap, boxY, wRight, hEach, radius);
+          drawRoundedImage(ctx, loadedImgs[1], boxX + wLeft + gap, boxY, wRight, hEach, radius, "cover", isLight);
         } else {
-          drawMediaFallback(ctx, boxX + wLeft + gap, boxY, wRight, hEach, radius);
+          drawMediaFallback(ctx, boxX + wLeft + gap, boxY, wRight, hEach, radius, "🖼️ Imagem", isLight);
         }
         if (loadedImgs[2]) {
-          drawRoundedImage(ctx, loadedImgs[2], boxX + wLeft + gap, boxY + hEach + gap, wRight, hEach, radius);
+          drawRoundedImage(ctx, loadedImgs[2], boxX + wLeft + gap, boxY + hEach + gap, wRight, hEach, radius, "cover", isLight);
         } else {
-          drawMediaFallback(ctx, boxX + wLeft + gap, boxY + hEach + gap, wRight, hEach, radius);
+          drawMediaFallback(ctx, boxX + wLeft + gap, boxY + hEach + gap, wRight, hEach, radius, "🖼️ Imagem", isLight);
         }
       } else if (count >= 4) {
         const wEach = (boxW - gap) / 2;
@@ -3994,9 +4123,9 @@
             const x = boxX + c * (wEach + gap);
             const y = boxY + r * (hEach + gap);
             if (loadedImgs[idx]) {
-              drawRoundedImage(ctx, loadedImgs[idx], x, y, wEach, hEach, radius);
+              drawRoundedImage(ctx, loadedImgs[idx], x, y, wEach, hEach, radius, "cover", isLight);
             } else {
-              drawMediaFallback(ctx, x, y, wEach, hEach, radius);
+              drawMediaFallback(ctx, x, y, wEach, hEach, radius, "🖼️ Imagem", isLight);
             }
             if (idx === 3 && mediaList.length > 4) {
               ctx.save();
@@ -4121,7 +4250,7 @@
       let qMediaH = 0;
       if (qMediaList.length) {
         if (qMediaList.length === 1 && qMediaList[0].type === "external") {
-          qMediaH = (qImgs && qImgs[0]) ? 240 : 155;
+          qMediaH = (qImgs && qImgs[0]) ? 290 : 155;
         } else {
           qMediaH = 240;
         }
@@ -4215,7 +4344,7 @@
       // Media ou cartão de ligação dentro da citação
       if (qMediaList.length && qMediaH > 0) {
         const qMediaY = y + pad + headH + 10 + textH + 4;
-        await drawMediaGrid(ctx, qMediaList, x + pad, qMediaY, innerW, qMediaH, qImgs);
+        await drawMediaGrid(ctx, qMediaList, x + pad, qMediaY, innerW, qMediaH, qImgs, isLight);
       }
 
       ctx.restore();
@@ -4262,7 +4391,7 @@
         preloadedImgs = await preloadCardMediaImgs(mediaList);
 
         if (mediaList.length === 1 && mediaList[0].type === "external") {
-          mediaH = mediaList[0].thumb ? 320 : 170;
+          mediaH = mediaList[0].thumb ? 400 : 170;
         } else if (mediaList.length === 1 && preloadedImgs[0]) {
           const img0 = preloadedImgs[0];
           const nw = img0.naturalWidth || img0.width || 1;
@@ -4290,7 +4419,7 @@
       // 4. Altura dinâmica do cartão ajustada ao conteúdo real (sem espaço vazio nem métricas congeladas)
       const cardPadTop = 36;
       const headerH = 74; // Avatar (72px) + margem
-      const dividerH = 26;
+      const dividerH = postLines.length > 0 ? 26 : 42;
       const cardPadBottom = 38;
 
       let innerH = textH;
@@ -4342,8 +4471,8 @@
         grad.addColorStop(1, "#0F0B19");
       } else if (isLight) {
         grad = ctx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, "#EEF2FF");
-        grad.addColorStop(1, "#DFE7FF");
+        grad.addColorStop(0, "#E2E8F5");
+        grad.addColorStop(1, "#D5DDF0");
       } else {
         // cosmic (padrão MastoSky)
         grad = ctx.createRadialGradient(W * 0.75, H * 0.25, 60, W * 0.5, H * 0.5, W * 0.9);
@@ -4428,7 +4557,7 @@
       // Borda subtil do cartão
       ctx.beginPath();
       ctx.roundRect(cardX, cardY, cardW, actualCardH, radius);
-      ctx.strokeStyle = isLight ? "rgba(17,24,39,0.08)" : "rgba(255,255,255,0.14)";
+      ctx.strokeStyle = isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.14)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
@@ -4479,20 +4608,22 @@
       if (isLight) {
         ctx.fillStyle = it.network === "bluesky" ? "rgba(10,120,214,0.12)" : "rgba(91,75,219,0.12)";
       } else {
-        ctx.fillStyle = it.network === "bluesky" ? "rgba(10,120,214,0.3)" : "rgba(99,100,255,0.38)";
+        ctx.fillStyle = it.network === "bluesky" ? "rgba(14,130,230,0.28)" : "rgba(107,108,255,0.32)";
       }
       ctx.beginPath();
       ctx.roundRect(badgeNetX, badgeNetY, badgeW, badgeH, 10);
       ctx.fill();
       if (isLight) {
-        ctx.fillStyle = it.network === "bluesky" ? "#0768BD" : "#4B3FBF";
+        ctx.fillStyle = it.network === "bluesky" ? "#0662B2" : "#4538B8";
       } else {
-        ctx.fillStyle = it.network === "bluesky" ? "#4DB2FF" : "#C4C8FF";
+        ctx.fillStyle = it.network === "bluesky" ? "#6BC0FF" : "#C7CBFF";
       }
       ctx.font = "bold 16px " + FONT_SANS;
       ctx.textAlign = "center";
-      ctx.fillText(it.network === "bluesky" ? "Bluesky" : "Mastodon", badgeNetX + badgeW / 2, badgeNetY + 24);
+      ctx.textBaseline = "middle";
+      ctx.fillText(it.network === "bluesky" ? "Bluesky" : "Mastodon", badgeNetX + badgeW / 2, badgeNetY + badgeH / 2);
       ctx.textAlign = "start";
+      ctx.textBaseline = "alphabetic";
 
       // Nome e handle + data absoluta (sem repetir a rede já visível no badge)
       const textLeft = avX + avR * 2 + 20;
@@ -4517,7 +4648,7 @@
       ctx.stroke();
 
       // 10. Conteúdo (Texto, Quote e/ou Media)
-      let curY = dividerY + 42;
+      let curY = dividerY + (postLines.length > 0 ? 42 : 24);
       const contentLeft = cardX + pad;
 
       if (postLines.length > 0) {
@@ -4538,29 +4669,32 @@
 
       // Renderiza a grelha de media (se existir)
       if (hasMedia) {
-        await drawMediaGrid(ctx, mediaList, contentLeft, curY, availW, mediaH, preloadedImgs);
+        await drawMediaGrid(ctx, mediaList, contentLeft, curY, availW, mediaH, preloadedImgs, isLight);
       }
 
       // 11. Rodapé com a marca MastoSky à direita (canto inferior esquerdo livre para o badge ALT)
-      const footY = H - 20;
-      const logoImg = await loadImgSafe(isLight ? "/brand/logo-lockup-light.svg" : "/brand/logo-lockup-dark.svg");
+      const logoImg = await loadImgSafe(isLight ? "/brand/logo-lockup-light.svg?v=2" : "/brand/logo-lockup-dark.svg?v=2");
       const logoW = 146;
       const logoH = 33;
       const logoX = cardX + cardW - logoW;
+      const logoY = H - 16 - logoH;
+      const logoCenterY = logoY + logoH / 2;
 
-      ctx.fillStyle = isLight ? "#4B5563" : "#8E96C8";
+      ctx.fillStyle = isLight ? "#374151" : "rgba(238, 240, 255, 0.78)";
       ctx.font = "15px " + FONT_SANS;
       ctx.textAlign = "right";
-      ctx.fillText(t("cross_post.branding_tagline"), logoX - 16, footY - 4);
+      ctx.textBaseline = "middle";
+      ctx.fillText(t("cross_post.branding_tagline"), logoX - 14, logoCenterY);
       ctx.textAlign = "start";
+      ctx.textBaseline = "alphabetic";
 
       if (logoImg) {
-        ctx.drawImage(logoImg, logoX, footY - 25, logoW, logoH);
+        ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
       } else {
         ctx.fillStyle = isLight ? "#D97706" : "#FFD66B";
         ctx.beginPath();
         const starX = logoX + 12;
-        const starY = footY - 8;
+        const starY = logoCenterY;
         ctx.moveTo(starX, starY - 9);
         ctx.lineTo(starX + 3, starY - 3);
         ctx.lineTo(starX + 9, starY);
@@ -4572,17 +4706,19 @@
         ctx.closePath();
         ctx.fill();
 
+        ctx.textBaseline = "middle";
         ctx.fillStyle = isLight ? "#111827" : "#EEF0FF";
         ctx.font = "bold 22px " + FONT_SANS;
-        ctx.fillText("Masto", starX + 18, footY);
+        ctx.fillText("Masto", starX + 18, logoCenterY);
         const mw = ctx.measureText("Masto").width;
         ctx.fillStyle = isLight ? "#0768BD" : "#4DB2FF";
-        ctx.fillText("Sky", starX + 18 + mw, footY);
+        ctx.fillText("Sky", starX + 18 + mw, logoCenterY);
+        ctx.textBaseline = "alphabetic";
       }
 
       let dataUrl = "";
       try {
-        dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        dataUrl = canvas.toDataURL("image/jpeg", 0.95);
       } catch (e) {
         console.error("Canvas toDataURL falhou:", e);
       }

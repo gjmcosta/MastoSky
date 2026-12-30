@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
-> **Data de atualização:** 29 de Dezembro de 2026  
-> **Versão:** v1.8.5  
+> **Data de atualização:** 30 de Dezembro de 2026  
+> **Versão:** v1.8.6  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 234 testes no total (`python3 -m unittest discover -s tests -v` — 231 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -382,6 +382,12 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 - **Hotfix de Lockups Animados, Cartões Sociais & Privacidade (v1.8.5 — 29 Dez 2026):**
   - *SVGs animados:* separados os grupos `<g class="ms-mark">` / `<g class="ms-word">` do `transform` de escala/posição em `brand/logo-lockup-*-animated.svg`, corrigindo a sobreposição no cabeçalho web e mobile.
   - *Site & GitHub:* regenerados `brand/social-card-en.png`, `brand/social-card-pt.png` e `docs/og-card.png`, substituída a animação antiga do `.hero-art` em `docs/index.html`, adicionado cache-buster nos READMEs e removido `user_data.json` do tracking do Git (`.gitignore`).
+- **Cartões de Cross-Post, Limpeza Visual do Deck, Performance & Segurança (v1.8.6 — 30 Dez 2026):**
+  - *Cartões de cross-post (`js/composer.js`, `js/features.js`, `js/i18n.js`):* faixa de ligação externa dedicada abaixo da foto (`drawExternalPreviewFrame()` com quebra até 2 linhas e truncagem por largura real), moldura suave para imagens verticais em `contain`, bordas e fundo com maior profundidade no tema Papel (Claro), espaçamento equilibrado em posts sem texto, alinhamento vertical óptico dos badges e do rodapé (sem `·` solto), exportação JPEG a `0.95` e cache-bust `?v=2` nos lockups SVG.
+  - *Cache de marca (`app.py`):* `/brand/` migrado de *cache-first* para *network-first* no Service Worker (`/sw.js`) e `Cache-Control: no-cache` para evitar logótipos antigos presos no browser.
+  - *Modo Deck & Notificações (`app.css`, `js/feeds.js`, `js/i18n.js`, `index.html`):* removido o ponto pulsante flutuante acima do cabeçalho das notificações não lidas, suavizado o fundo colorido de `.notif.fresh` (`7%` + barra `3px`), ocultado o contador redundante `#notifBadgeAll`, badges de filtro mais calmos, faixa de resumo plana sem brilho artificial, removido `✓✓` de `Marcar lidas` e achatadas as barras/cartões redundantes em `Timeline` (evitando truncagem de `Sem boosts`), `Pesquisa` e `Perfil`.
+  - *Performance (`app.py`, `app.css`, `js/composer.js`, `js/feeds.js`, `js/features.js`):* cache LRU *thread-safe* em `proxy_fetch_image()` (40 itens / 25 MB / TTL 10 min), reutilização em memória de imagens decodificadas em `loadImgSafe()`, `decoding="async"` nas imagens *lazy-loaded*, redução de `backdrop-filter: blur(18px)` → `blur(8px)` nas superfícies flutuantes, polling consolidado num único intervalo de `60s` com *lazy load* de colunas no arranque, destaque de resposta sem varrer todos os `.post` e `Masto.cache` migrado para `OrderedDict` LRU.
+  - *Segurança (`app.py`):* `do_OPTIONS` agora envia `Vary: Origin` e só ecoa `Access-Control-Allow-Origin` quando `Origin` coincide estritamente com `Host`.
 
 ---
 

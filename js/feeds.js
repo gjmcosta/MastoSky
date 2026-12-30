@@ -16,6 +16,7 @@
         i.src = su(it.avatar) || "";
         i.alt = "";
         i.loading = "lazy";
+        i.decoding = "async";
         i.title = t("post.view_profile", { name: it.name || it.handle });
         i.onclick = onProfile;
         head.append(i);
@@ -2093,11 +2094,6 @@
         const p = el("article", "post notif " + n.network + (isPassiveNotif ? " notif-passive" : "") + (isFresh ? " fresh" : "") + (isReplyTarget ? " is-reply-target" : "") + (isThreadTarget ? " is-thread-active" : ""));
         p.dataset.notifKey = key;
         if (postKey) p.dataset.postKey = postKey;
-        if (isFresh) {
-          const dot = el("span", "notif-unread-dot");
-          dot.title = t("notifs.unread_label") || "Não lida";
-          p.append(dot);
-        }
 
         p.onmouseenter = () => {
           if (p.classList.contains("fresh")) {
@@ -2132,6 +2128,7 @@
           i.src = su(n.avatar) || "";
           i.alt = "";
           i.loading = "lazy";
+          i.decoding = "async";
           i.title = t("post.view_profile", { name: n.name || n.handle });
           i.onclick = onNotifProfile;
           head.append(i);
@@ -2171,6 +2168,7 @@
             origImg.src = su(tp.author_avatar) || "";
             origImg.alt = "";
             origImg.loading = "lazy";
+            origImg.decoding = "async";
             origImg.title = t("post.view_profile", { name: tp.author_name || tp.author_handle });
             origImg.onclick = onOrigProfile;
             origHead.append(origImg);
@@ -2211,6 +2209,7 @@
               th.src = thumbSrc;
               th.alt = "";
               th.loading = "lazy";
+              th.decoding = "async";
               pv.append(th);
             }
             notifBodyTarget.append(pv);
@@ -2469,6 +2468,7 @@
           av.src = su(p.avatar) || "";
           av.alt = p.name || "";
           av.loading = "lazy";
+          av.decoding = "async";
         }
 
         const info = el("div", "profile-acc-info");
@@ -2560,6 +2560,7 @@
         av.src = su(p.avatar) || "";
         av.alt = p.name || "";
         av.loading = "lazy";
+        av.decoding = "async";
       }
       const badgeWrap = el("div", "profile-card-net");
       badgeWrap.append(netBadge(p.network));
@@ -2976,6 +2977,7 @@
           img.src = su(c.peer.avatar) || "";
           img.alt = "";
           img.loading = "lazy";
+          img.decoding = "async";
           avWrap.append(img);
         } else {
           const ph = el("div", "convo-avatar ph");
