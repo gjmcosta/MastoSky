@@ -10371,6 +10371,64 @@
       body:not(.view-deck) #nfeed {
         padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
       }
+
+      /* Notificações mobile: evitar corte em "Seguidores" na 5.ª aba */
+      body:not(.view-deck) #pNotifs .notif-filter-pills .filter-pill {
+        padding: 6px 2px;
+        min-width: 0;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-filter-pills .filter-pill .filter-label {
+        font-size: 10px;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+      }
+
+      /* Coerência das barras de filtros em mobile: padrão plano igual à Timeline */
+      body:not(.view-deck) #pSearch .search-box,
+      body:not(.view-deck) #pNotifs #notifNetPills,
+      body:not(.view-deck) #pMessages .msg-header-bar {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      /* Perfil mobile: aliviar bordas pesadas nos cartões de conta e resumo semanal */
+      body:not(.view-deck) #pProfile .profile-account-item,
+      body:not(.view-deck) #pProfile .weekly-entry-card {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+        padding-left: 2px;
+        padding-right: 2px;
+      }
+
+      body:not(.view-deck) #pProfile .weekly-entry-card {
+        margin-bottom: 10px;
+      }
+
+      body:not(.view-deck) #pProfile .post a {
+        overflow-wrap: break-word;
+        word-break: break-word;
+      }
+    }
+
+    /* Quando o Bluesky já está ligado, reduzir o peso visual do botão de login */
+    .setup-section:has(#cfgBskyConnectedBar:not([hidden])) #btnBskyLogin {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .setup-section:has(#cfgBskyConnectedBar:not([hidden])) #btnBskyLogin:hover {
+      background: var(--surface-2);
     }
 
     /* Respeito global a "Reduzir movimento" preservando mudanças de estado e opacidade */

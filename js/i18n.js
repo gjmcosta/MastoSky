@@ -519,7 +519,7 @@
           err_min_one_col: "O Deck precisa de pelo menos uma coluna visível."
         },
         setup: {
-          title: "Configuração do MastoSky",
+          title: "Configurações",
           desc: "Podes ligar ambas as redes ou apenas uma. As tuas credenciais são guardadas localmente e nunca saem do teu computador.",
           tab_accounts: "Contas & Redes",
           tab_accounts_short: "Contas",
@@ -620,7 +620,7 @@
           ai_openai_model_label: "Modelo:",
           ai_auto_label: "Gerar Alt-Text automaticamente ao anexar imagens",
           cancel_btn: "Cancelar",
-          save_btn: "Guardar e Iniciar",
+          save_btn: "Guardar",
           saving_btn: "A verificar...",
           err_fill: "Preenche as credenciais de pelo menos uma rede.",
           saving_msg: "A validar e a guardar...",
@@ -1301,7 +1301,7 @@
           err_min_one_col: "The Deck needs at least one visible column."
         },
         setup: {
-          title: "MastoSky Settings",
+          title: "Settings",
           desc: "You can connect both networks or just one. Your credentials are saved locally and never leave your computer.",
           tab_accounts: "Accounts & Networks",
           tab_accounts_short: "Accounts",
@@ -1402,7 +1402,7 @@
           ai_openai_model_label: "Model:",
           ai_auto_label: "Generate Alt-Text automatically when attaching images",
           cancel_btn: "Cancel",
-          save_btn: "Save and Start",
+          save_btn: "Save",
           saving_btn: "Checking...",
           err_fill: "Fill in credentials for at least one network.",
           saving_msg: "Validating and saving...",
