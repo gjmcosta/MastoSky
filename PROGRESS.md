@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
 > **Data de atualização:** 31 de Dezembro de 2026  
-> **Versão:** v1.9.0  
+> **Versão:** v1.9.1  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 235 testes no total (`python3 -m unittest discover -s tests -v` — 232 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -402,6 +402,11 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Edição Bluesky (`app.py`, `index.html`, `js/features.js`, `js/composer.js`, `js/feeds.js`, `js/i18n.js`, `app.css`):* suporte a edição nativa (`com.atproto.repo.putRecord` com `swapRecord`) respeitando as regras oficiais (janela de 5 min, 1 edição por post, texto até 300 caracteres e `alt text` de imagens/vídeos existentes sem alterar blobs), temporizador ao vivo no modal `#editPostOverlay`, etiqueta `· Editado` no feed e manutenção do fallback *Apagar e editar no compositor* fora da janela ou após edição.
   - *Notificações mobile (`app.css`):* margem horizontal e espaçamento (`padding: 6px 12px 8px; gap: 6px`) em `#pNotifs #notifNetPills` para eliminar o corte lateral nos chips `Ambas`, `Bluesky` e `Mastodon`.
   - *Testes (`tests/test_app.py`):* adicionado `test_bluesky_post_edit_rules_and_alt_text`.
+- **Polimento de Coerência Deck, Coluna Única & Mobile (v1.9.1 — 31 Dez 2026):**
+  - *Notificações mobile (`app.css`):* alinhado `padding: 8px 14px; gap: 8px;` com `margin: 0 -14px 6px; width: calc(100% + 28px);` em `#pNotifs #notifNetPills`, eliminando o corte lateral residual de `2px` nos chips `Ambas`, `Bluesky` e `Mastodon`.
+  - *Publicações agendadas no Deck (`app.css`, `js/composer.js`, `js/i18n.js`):* `.deck-compose-activity` e `.deck-compose-activity-item` achatados com divisores subtis, `tabular-nums` nas datas/horas e rótulos curtos via `describeComposeActivityPreview()` (`Imagem`, `N imagens`, `Vídeo`, `Fio`, `Multimédia`).
+  - *Barra lateral Desktop (`app.css`, `js/core.js`):* compactada de 15 para 8 botões essenciais (escondendo utilitários redundantes via CSS sem afetar Mobile/testes), sempre visível no modo `sidebar` (zero salto ao fazer scroll), `blur(8px)` e botão `Ir para o topo` discreto (`opacity: 0.28` → `1` após `scrollY > 120`).
+  - *Coluna Única Desktop (`app.css`):* achatadas as barras e cartões da Timeline (`#singleComposeWrap .compose`, `.tl-filter-bar`, `#feed .post:not(.focus)`) e Notificações (`.notif-header-bar`, `#notifNetPills`, `.notif-summary-banner`, `#nfeed .notif`) com divisores horizontais subtis.
 
 ---
 

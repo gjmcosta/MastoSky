@@ -6390,26 +6390,20 @@
       display: none;
     }
 
-    /* Desktop: Barra lateral à esquerda */
+    /* Desktop: Barra lateral compacta e fixa à esquerda */
     @media (min-width: 768px) {
       .side-nav-rail {
         left: max(16px, calc(50% - 340px - 68px));
         top: 50%;
         opacity: 0;
         pointer-events: none;
-        transform: translate3d(-20px, -50%, 0) scale(0.96);
-        backface-visibility: hidden;
-        contain: layout style;
-        will-change: transform, opacity;
-        transition:
-          transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 240ms ease-out;
+        transform: translate3d(0, -50%, 0);
+        transition: opacity 150ms ease-out;
       }
 
       .side-nav-rail.visible {
         opacity: 1;
         pointer-events: auto;
-        transform: translate3d(0, -50%, 0) scale(1);
       }
 
       .side-nav-inner {
@@ -6417,19 +6411,41 @@
         gap: 6px;
         border-radius: 14px;
         padding: 8px 6px;
-        background: color-mix(in srgb, var(--card) 74%, transparent);
-        -webkit-backdrop-filter: blur(18px) saturate(160%);
-        backdrop-filter: blur(18px) saturate(160%);
-        border: 1px solid color-mix(in srgb, var(--line) 80%, rgba(255, 255, 255, 0.12));
+        background: color-mix(in srgb, var(--card) 82%, transparent);
+        -webkit-backdrop-filter: blur(8px) saturate(140%);
+        backdrop-filter: blur(8px) saturate(140%);
+        border: 1px solid color-mix(in srgb, var(--line) 80%, rgba(255, 255, 255, 0.08));
         box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.10),
-          0 8px 28px rgba(0, 0, 0, 0.24);
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          0 4px 16px rgba(0, 0, 0, 0.18);
+      }
+
+      /* Manter apenas os 6 destinos principais + Novo post + Ir para o topo */
+      .side-nav-rail [data-tab="explore"],
+      .side-nav-rail [data-tab="saved"],
+      #sideThemeBtn,
+      #sideRefreshBtn,
+      #sideSettingsBtn,
+      #sideShortcutsBtn,
+      #sideLangBtn {
+        display: none;
+      }
+
+      #sideScrollTopBtn {
+        opacity: 0.28;
+        pointer-events: none;
+        transition: opacity 160ms ease-out, background-color .15s ease, color .15s ease;
+      }
+
+      .side-nav-rail.show-top #sideScrollTopBtn {
+        opacity: 1;
+        pointer-events: auto;
       }
 
       .side-nav-btn {
         width: 40px;
         height: 40px;
-        border-radius: 6px
+        border-radius: 8px
       }
 
       .side-nav-divider {
@@ -7715,24 +7731,27 @@
     }
 
     .deck-compose-activity {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+      margin-top: 10px;
+      padding: 12px 0 2px;
+      border: 0;
+      border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      border-radius: 0;
+      background: transparent;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 0;
     }
 
     .deck-compose-activity-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 0 2px 6px;
       font-size: var(--fs-micro);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
       color: color-mix(in srgb, var(--muted) 86%, transparent);
     }
 
@@ -7740,21 +7759,25 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--card);
+      padding: 9px 4px;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+      border-radius: 0;
+      background: transparent;
       color: var(--ink);
       font-size: var(--fs-xs);
       text-align: left;
       cursor: pointer;
       width: 100%;
-      transition: border-color .15s ease, background-color .15s ease;
+      transition: background-color .15s ease, color .15s ease;
+    }
+
+    .deck-compose-activity-item:last-child {
+      border-bottom: 0;
     }
 
     .deck-compose-activity-item:hover {
-      border-color: var(--accent);
-      background: var(--surface-2);
+      background: color-mix(in srgb, var(--surface-2) 65%, transparent);
     }
 
     .deck-compose-activity-item .ico {
@@ -7774,6 +7797,7 @@
 
     .deck-compose-activity-meta {
       font-size: var(--fs-micro);
+      font-variant-numeric: tabular-nums;
       color: var(--muted);
       flex-shrink: 0;
     }
@@ -10397,16 +10421,18 @@
         padding-right: 0;
       }
 
-      /* Notificações mobile: margem lateral para evitar corte nos chips Ambas/Bluesky/Mastodon */
+      /* Notificações mobile: alinhar padding com a margem negativa (-14px) para zero corte nos chips */
       body:not(.view-deck) #pNotifs #notifNetPills {
-        padding: 6px 12px 8px;
-        gap: 6px;
+        margin: 0 -14px 6px;
+        width: calc(100% + 28px);
+        padding: 8px 14px;
+        gap: 8px;
         box-sizing: border-box;
       }
 
       body:not(.view-deck) #pNotifs #notifNetPills .filter-pill {
         min-width: 0;
-        padding: 6px 6px;
+        padding: 6px 8px;
       }
 
       /* Perfil mobile: aliviar bordas pesadas nos cartões de conta e resumo semanal */
@@ -10553,4 +10579,125 @@
     .post-edited-tag::before {
       content: "· ";
       opacity: 0.65;
+    }
+
+    /* Desktop Coluna Única: Notificações planas sem caixas empilhadas (coerente com Deck e Mobile) */
+    @media (min-width: 768px) {
+      body:not(.view-deck) #pNotifs .notif-header-bar {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        padding: 0 2px;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-filter-pills .filter-pill {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        padding: 8px 4px 7px;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-filter-pills .filter-pill.active {
+        background: transparent;
+        border-bottom-color: var(--accent);
+        color: var(--accent);
+      }
+
+      body:not(.view-deck) #pNotifs #notifNetPills {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+        padding: 8px 0;
+        margin: 0;
+        gap: 8px;
+      }
+
+      body:not(.view-deck) #pNotifs #notifNetPills .filter-pill {
+        border-radius: 999px;
+        border-color: transparent;
+        padding: 5px 10px;
+      }
+
+      body:not(.view-deck) #pNotifs .notif-summary-banner {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+        padding: 8px 4px;
+        margin: 0;
+      }
+
+      body:not(.view-deck) #pNotifs #nfeed .notif {
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        margin: 0;
+      }
+
+      body:not(.view-deck) #pNotifs #nfeed .notif.fresh {
+        border-left: 3px solid var(--c, var(--accent));
+        background: color-mix(in srgb, var(--c, var(--accent)) 7%, transparent);
+      }
+
+      /* Desktop Coluna Única: Timeline plana (compositor, filtros e posts sem caixas aninhadas) */
+      body:not(.view-deck) #singleComposeWrap .compose {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+        padding: 12px 0 14px;
+        margin-bottom: 0;
+      }
+
+      body:not(.view-deck) .tl-filter-bar {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+        padding: 8px 0;
+        gap: 4px;
+      }
+
+      body:not(.view-deck) .tl-filter-bar .tl-pill,
+      body:not(.view-deck) .tl-filter-bar .tl-catchup-btn {
+        border-color: transparent;
+        background: transparent;
+      }
+
+      body:not(.view-deck) .tl-filter-bar .tl-pill:hover:not(.active),
+      body:not(.view-deck) .tl-filter-bar .tl-catchup-btn:hover {
+        background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+      }
+
+      body:not(.view-deck) .tl-filter-bar .tl-pill.active {
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        border-color: transparent;
+      }
+
+      body:not(.view-deck) .tl-filter-bar .tl-catchup-btn {
+        color: var(--accent);
+      }
+
+      body:not(.view-deck) #feed .post:not(.focus) {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+        padding-left: 2px;
+        padding-right: 2px;
+      }
     }

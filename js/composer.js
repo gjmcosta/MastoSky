@@ -2714,6 +2714,18 @@
 
     let scheduledItemsCache = [];
 
+    function describeComposeActivityPreview(obj) {
+      if (!obj || typeof obj !== "object") return t("drafts.media_short");
+      const rawText = (obj.text || (Array.isArray(obj.thread) && obj.thread[0] && obj.thread[0].text) || "").trim();
+      if (rawText) return rawText;
+      if (obj.video) return t("drafts.media_video");
+      const imgs = Array.isArray(obj.images) ? obj.images : [];
+      if (imgs.length === 1) return t("drafts.media_image_one");
+      if (imgs.length > 1) return t("drafts.media_images_many", { n: imgs.length });
+      if (Array.isArray(obj.thread) && obj.thread.length > 1) return t("drafts.media_thread");
+      return t("drafts.media_short");
+    }
+
     function renderDeckComposeActivity() {
       const box = $("deckComposeActivity");
       if (!box) return;
@@ -2752,7 +2764,7 @@
           use.setAttribute("href", "#i-draft");
           ico.append(use);
 
-          const preview = (d.text || (d.thread && d.thread[0] && d.thread[0].text) || "").trim() || t("drafts.media_only");
+          const preview = describeComposeActivityPreview(d);
           const txt = el("span", "deck-compose-activity-txt", preview);
           const meta = el("span", "deck-compose-activity-meta", d.updatedAt ? ago(new Date(d.updatedAt).toISOString()) : "");
           btn.append(ico, txt, meta);
@@ -2779,7 +2791,7 @@
           ico.append(use);
 
           const payload = it.payload || {};
-          const preview = (payload.text || (Array.isArray(payload.thread) && payload.thread[0] && payload.thread[0].text) || "").trim() || t("drafts.media_only");
+          const preview = describeComposeActivityPreview(payload);
           const txt = el("span", "deck-compose-activity-txt", preview);
           const meta = el("span", "deck-compose-activity-meta", it.scheduled_at ? formatScheduledTime(it.scheduled_at) : "");
           btn.append(ico, txt, meta);

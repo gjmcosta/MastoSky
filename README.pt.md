@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="brand/social-card-pt.png?v=1.9.0" alt="MastoSky" width="600">
+  <img src="brand/social-card-pt.png?v=1.9.1" alt="MastoSky" width="600">
 </p>
 
 # MastoSky
@@ -42,6 +42,7 @@ Página do projeto: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/M
 ### IA Opcional e Pegada Técnica
 - **Alt-Text e Tradução com IA (opcional):** Gera descrições acessíveis (WCAG) para imagens e traduz posts ou notificações inline usando **Ollama** (100% local), **Google Gemini** (camada gratuita) ou qualquer API compatível com **OpenAI**.
 - **Zero Dependências em Runtime:** O backend usa apenas a biblioteca padrão do Python 3 (`app.py`); o frontend é HTML, CSS e JS puros e modularizados (`index.html`, `app.css` e `js/*.js`). Sem `pip install`, sem Node.js.
+- **Coerência Deck, Coluna Única e Mobile (v1.9.1):** Corrigido o corte residual de `2px` nos chips de rede das notificações mobile, achatadas as publicações agendadas no Deck com rótulos curtos e `tabular-nums`, simplificada a barra lateral desktop para 8 botões essenciais sempre visíveis com seta `Ir para o topo` suave, e achatadas a Timeline e as Notificações em Coluna Única.
 - **Edição Nativa no Bluesky e Correção Mobile (v1.9.0):** Adicionada edição nativa de publicações no Bluesky (janela de `5 minutos`, limite de `1` edição, texto + alt text de média existente, temporizador ao vivo, etiqueta `Editado` e fallback para apagar/re-editar) e corrigido o corte lateral nos chips de filtro de rede nas notificações mobile (`Ambas`, `Bluesky`, `Mastodon`).
 - **Coerência Mobile e Configurações (v1.8.9):** Corrigido corte em `Seguidores` nas notificações mobile, barras de filtros planas unificadas em `Pesquisa`, `Notificações` e `Mensagens`, cartões do `Perfil` mais leves com quebra limpa de URLs e modal de `Configurações` numa só linha com botão secundário quando o Bluesky já está ligado.
 - **Interface Bilingue:** Português e Inglês com tema claro, escuro ou automático do sistema.

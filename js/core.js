@@ -18,15 +18,31 @@
 
     let lastScrollY = window.scrollY;
     let _lastSideRailVisible = null;
+    let _lastSideTopVisible = null;
     function handleScrollNav() {
       const sideRail = $("sideNavRail");
       if (!sideRail) return;
-      const shouldShow = navMode === "sidebar" && window.scrollY > 120;
+      if (navMode !== "sidebar") {
+        if (_lastSideRailVisible !== false) {
+          _lastSideRailVisible = false;
+          sideRail.classList.remove("visible");
+        }
+        return;
+      }
+      const isDesktop = window.innerWidth >= 768;
+      const y = window.scrollY;
+      // Desktop: barra compacta sempre visível (zero animação de entrada/saída ao fazer scroll)
+      const shouldShow = isDesktop ? true : (y > 160 ? true : (y < 60 ? false : Boolean(_lastSideRailVisible)));
       if (shouldShow !== _lastSideRailVisible) {
         _lastSideRailVisible = shouldShow;
         sideRail.classList.toggle("visible", shouldShow);
       }
-      if (navMode === "sidebar") lastScrollY = window.scrollY;
+      const showTop = y > 120;
+      if (showTop !== _lastSideTopVisible) {
+        _lastSideTopVisible = showTop;
+        sideRail.classList.toggle("show-top", showTop);
+      }
+      lastScrollY = y;
     }
     let _scrollNavRaf = 0;
     window.addEventListener("scroll", () => {
