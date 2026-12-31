@@ -1,9 +1,9 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
-> **Data de atualização:** 30 de Dezembro de 2026  
-> **Versão:** v1.8.9  
+> **Data de atualização:** 31 de Dezembro de 2026  
+> **Versão:** v1.9.0  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
-> **Testes Automatizados:** 234 testes no total (`python3 -m unittest discover -s tests -v` — 231 offline aprovados + 3 que requerem DNS/loopback ativo)
+> **Testes Automatizados:** 235 testes no total (`python3 -m unittest discover -s tests -v` — 232 offline aprovados + 3 que requerem DNS/loopback ativo)
 
 ---
 
@@ -398,6 +398,10 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Barras unificadas (`app.css`):* `#pSearch .search-box`, `#pNotifs #notifNetPills` e `#pMessages .msg-header-bar` alinhados com o padrão plano da `Timeline` em `< 768px`.
   - *Perfil mobile (`app.css`):* cartões `.profile-account-item` e `.weekly-entry-card` achatados para divisores horizontais subtis e `overflow-wrap: break-word` nos links.
   - *Configurações (`js/i18n.js`, `index.html`, `app.css`):* título encurtado para `Configurações` / `Settings` (1 linha), botão `Guardar` / `Save`, e `#btnBskyLogin` rebaixado para contorno secundário quando o Bluesky já está ligado.
+- **Edição Nativa no Bluesky & Correção Mobile (v1.9.0 — 31 Dez 2026):**
+  - *Edição Bluesky (`app.py`, `index.html`, `js/features.js`, `js/composer.js`, `js/feeds.js`, `js/i18n.js`, `app.css`):* suporte a edição nativa (`com.atproto.repo.putRecord` com `swapRecord`) respeitando as regras oficiais (janela de 5 min, 1 edição por post, texto até 300 caracteres e `alt text` de imagens/vídeos existentes sem alterar blobs), temporizador ao vivo no modal `#editPostOverlay`, etiqueta `· Editado` no feed e manutenção do fallback *Apagar e editar no compositor* fora da janela ou após edição.
+  - *Notificações mobile (`app.css`):* margem horizontal e espaçamento (`padding: 6px 12px 8px; gap: 6px`) em `#pNotifs #notifNetPills` para eliminar o corte lateral nos chips `Ambas`, `Bluesky` e `Mastodon`.
+  - *Testes (`tests/test_app.py`):* adicionado `test_bluesky_post_edit_rules_and_alt_text`.
 
 ---
 

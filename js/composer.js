@@ -3691,13 +3691,17 @@
           if (canOwn) {
             if (list.length) list.push(el("div", "boost-divider"));
             const isBsky = it.network === "bluesky";
+            const bskyEdit = isBsky ? getBskyEditState(it) : null;
+            const useNativeBskyEdit = isBsky && bskyEdit && bskyEdit.canNativeEdit;
             const bE = el("button", "act-btn act-edit");
             bE.innerHTML = ICONS.edit + " <span></span>";
-            bE.querySelector("span").textContent = t(isBsky ? "actions.edit_bsky" : "actions.edit");
+            bE.querySelector("span").textContent = useNativeBskyEdit
+              ? t("actions.edit_bsky_window", { time: formatEditCountdown(bskyEdit.secondsRemaining) })
+              : t(isBsky ? "actions.edit_bsky" : "actions.edit");
             bE.onclick = (ev) => {
               ev.stopPropagation();
               closeBoostMenu();
-              if (isBsky) reeditBlueskyPost(it, postEl);
+              if (isBsky && !useNativeBskyEdit) reeditBlueskyPost(it, postEl);
               else openEditPostModal(it, postEl);
             };
             list.push(bE);

@@ -5639,6 +5639,109 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
                         self.assertEqual(saved_cfg["ai"]["openai_key"], "")
 
 
+    def test_bluesky_post_edit_rules_and_alt_text(self):
+        # Parse AT-URI
+        did, rkey = app._bsky_parse_post_uri("at://did:plc:abc123/app.bsky.feed.post/3ktest")
+        self.assertEqual((did, rkey), ("did:plc:abc123", "3ktest"))
+        with self.assertRaises(app.ApiError):
+            app._bsky_parse_post_uri("https://bsky.app/profile/test/post/1")
+
+        # Media alt extraction & update (images + recordWithMedia)
+        rec_embed = {
+            "$type": "app.bsky.embed.recordWithMedia",
+            "record": {"$type": "app.bsky.embed.record", "record": {"uri": "at://did:plc:q/app.bsky.feed.post/1", "cid": "cidq"}},
+            "media": {
+                "$type": "app.bsky.embed.images",
+                "images": [
+                    {"alt": "antigo", "image": {"$type": "blob", "ref": {"$link": "bafy1"}}},
+                ],
+            },
+        }
+        view_embed = {
+            "$type": "app.bsky.embed.recordWithMedia#view",
+            "media": {
+                "$type": "app.bsky.embed.images#view",
+                "images": [{"thumb": "https://cdn.bsky.app/img/thumb1.jpg"}],
+            },
+        }
+        alts = app._bsky_extract_media_alts(rec_embed, view_embed)
+        self.assertEqual(len(alts), 1)
+        self.assertEqual(alts[0]["alt"], "antigo")
+        self.assertEqual(alts[0]["preview"], "https://cdn.bsky.app/img/thumb1.jpg")
+        updated_embed = app._bsky_apply_media_alts(rec_embed, ["novo alt"])
+        self.assertEqual(updated_embed["media"]["images"][0]["alt"], "novo alt")
+        self.assertEqual(updated_embed["media"]["images"][0]["image"]["ref"]["$link"], "bafy1")
+        self.assertEqual(rec_embed["media"]["images"][0]["alt"], "antigo")  # original imutável
+
+        # Bsky.get_post_source + Bsky.edit_post
+        fresh_iso = app.now_iso()
+        old_iso = "2020-01-01T00:00:00.000Z"
+        uri = "at://did:plc:me/app.bsky.feed.post/3kedit"
+        client = app.Bsky({"handle": "me.bsky.social"})
+        client.did = "did:plc:me"
+        client.jwt = "jwt"
+        calls = []
+
+        def fake_call(method, nsid, data=None, params=None, headers=None):
+            calls.append((method, nsid, data, params))
+            if nsid == "com.atproto.repo.getRecord":
+                return {
+                    "cid": "cid-old",
+                    "value": {
+                        "$type": "app.bsky.feed.post",
+                        "text": "Olá mundo",
+                        "createdAt": fresh_iso,
+                        "langs": ["pt"],
+                        "labels": {"$type": "com.atproto.label.defs#selfLabels", "values": [{"val": "spoiler"}]},
+                        "embed": rec_embed,
+                    },
+                }
+            if nsid == "com.atproto.repo.putRecord":
+                return {"uri": uri, "cid": "cid-new"}
+            if nsid == "app.bsky.feed.getPosts":
+                return {
+                    "posts": [{
+                        "uri": uri,
+                        "cid": "cid-new" if any(c[1] == "com.atproto.repo.putRecord" for c in calls) else "cid-old",
+                        "author": {"did": "did:plc:me", "handle": "me.bsky.social", "displayName": "Eu"},
+                        "record": {
+                            "$type": "app.bsky.feed.post",
+                            "text": "Olá editado #mastosky" if any(c[1] == "com.atproto.repo.putRecord" for c in calls) else "Olá mundo",
+                            "createdAt": fresh_iso,
+                        },
+                        "indexedAt": fresh_iso,
+                    }]
+                }
+            return {}
+
+        with mock.patch.object(client, "_ensure", return_value=None), mock.patch.object(client, "call", side_effect=fake_call):
+            src = client.get_post_source(uri)
+            self.assertTrue(src["can_edit"])
+            self.assertEqual(src["media_alts"][0]["alt"], "antigo")
+
+            item = client.edit_post(uri, "Olá editado #mastosky", alt_texts=["alt atualizado"])
+            self.assertTrue(item["edited"])
+            self.assertEqual(item["ref"]["cid"], "cid-new")
+            put_call = next(c for c in calls if c[1] == "com.atproto.repo.putRecord")
+            payload = put_call[2]
+            self.assertEqual(payload["swapRecord"], "cid-old")
+            self.assertEqual(payload["record"]["createdAt"], fresh_iso)
+            self.assertEqual(payload["record"]["langs"], ["pt"])
+            self.assertEqual(payload["record"]["labels"]["values"], [{"val": "spoiler"}])
+            self.assertEqual(payload["record"]["embed"]["media"]["images"][0]["alt"], "alt atualizado")
+            self.assertTrue(any(f for f in payload["record"].get("facets", []) if f.get("features")))
+
+        # Janela expirada (> 5 min + 30s)
+        def fake_old(method, nsid, data=None, params=None, headers=None):
+            if nsid == "com.atproto.repo.getRecord":
+                return {"cid": "cid-1", "value": {"$type": "app.bsky.feed.post", "text": "Antigo", "createdAt": old_iso}}
+            return {"posts": []}
+
+        with mock.patch.object(client, "_ensure", return_value=None), mock.patch.object(client, "call", side_effect=fake_old):
+            with self.assertRaises(app.ApiError):
+                client.edit_post(uri, "Tentar editar")
+
+
 if __name__ == "__main__":
     unittest.main()
 

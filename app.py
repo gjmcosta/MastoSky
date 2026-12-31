@@ -584,7 +584,7 @@ _PIN_FAIL_LOCK = threading.Lock()
 _PIN_MAX_FAILS = 5
 _PIN_FAIL_WINDOW = 60
 SESSION_TOKEN = secrets.token_hex(32)  # Token criptográfico de sessão para proteção CSRF
-VERSION = "1.8.9"
+VERSION = "1.9.0"
 UPDATE_CACHE = {"checked_at": 0, "data": None}
 
 
@@ -2367,6 +2367,77 @@ def parse_masto_quote(st):
     return out
 
 
+BSKY_POST_EDIT_LIMIT = 1
+BSKY_POST_EDIT_WINDOW_SECONDS = 5 * 60
+BSKY_POST_EDIT_GRACE_SECONDS = 30
+
+
+def _bsky_parse_post_uri(uri):
+    """Extrai (did, rkey) de um AT-URI app.bsky.feed.post."""
+    u = (uri or "").strip()
+    if not u.startswith("at://"):
+        raise ApiError("URI do post Bluesky inválido.")
+    parts = u[5:].split("/")
+    if len(parts) < 3 or parts[1] != "app.bsky.feed.post" or not parts[0] or not parts[2]:
+        raise ApiError("URI do post Bluesky inválido.")
+    return parts[0], parts[2]
+
+
+def _bsky_extract_media_alts(rec_embed, view_embed=None):
+    """Extrai os alt texts editáveis (imagens e vídeo) de um embed Bluesky."""
+    if not isinstance(rec_embed, dict):
+        return []
+    r_emb = rec_embed
+    v_emb = view_embed if isinstance(view_embed, dict) else None
+    if r_emb.get("$type") == "app.bsky.embed.recordWithMedia":
+        r_emb = r_emb.get("media") if isinstance(r_emb.get("media"), dict) else {}
+        if v_emb and v_emb.get("$type") == "app.bsky.embed.recordWithMedia#view":
+            v_emb = v_emb.get("media") if isinstance(v_emb.get("media"), dict) else None
+    t = r_emb.get("$type") or ""
+    out = []
+    if t == "app.bsky.embed.images":
+        v_imgs = (v_emb.get("images") or []) if (v_emb and v_emb.get("$type") == "app.bsky.embed.images#view") else []
+        for idx, img in enumerate(r_emb.get("images") or []):
+            if not isinstance(img, dict):
+                continue
+            v_img = v_imgs[idx] if idx < len(v_imgs) and isinstance(v_imgs[idx], dict) else {}
+            out.append({
+                "index": idx,
+                "kind": "image",
+                "alt": img.get("alt") or "",
+                "preview": safe_url(v_img.get("thumb") or v_img.get("fullsize") or ""),
+            })
+    elif t == "app.bsky.embed.video":
+        preview_url = ""
+        if v_emb and v_emb.get("$type") == "app.bsky.embed.video#view":
+            preview_url = safe_url(v_emb.get("thumbnail") or "")
+        out.append({
+            "index": 0,
+            "kind": "video",
+            "alt": r_emb.get("alt") or "",
+            "preview": preview_url,
+        })
+    return out
+
+
+def _bsky_apply_media_alts(rec_embed, alt_texts):
+    """Devolve cópia de rec_embed alterando apenas os campos alt existentes."""
+    if not isinstance(rec_embed, dict) or not isinstance(alt_texts, list):
+        return rec_embed
+    updated = json.loads(json.dumps(rec_embed))
+    target = updated
+    if updated.get("$type") == "app.bsky.embed.recordWithMedia" and isinstance(updated.get("media"), dict):
+        target = updated["media"]
+    t = target.get("$type") or ""
+    if t == "app.bsky.embed.images" and isinstance(target.get("images"), list):
+        for idx, img in enumerate(target["images"]):
+            if idx < len(alt_texts) and isinstance(img, dict):
+                img["alt"] = str(alt_texts[idx] or "")
+    elif t == "app.bsky.embed.video" and len(alt_texts) > 0:
+        target["alt"] = str(alt_texts[0] or "")
+    return updated
+
+
 class Bsky:
     name = "bluesky"
 
@@ -2518,12 +2589,25 @@ class Bsky:
             ref_obj["like_uri"] = like_uri
         if repost_uri:
             ref_obj["repost_uri"] = repost_uri
+        edited_at = p.get("editedAt") or rec.get("editedAt") or None
+        raw_edit_count = p.get("editCount") if p.get("editCount") is not None else rec.get("editCount")
+        try:
+            edit_count = int(raw_edit_count) if raw_edit_count is not None else (1 if edited_at else 0)
+        except (TypeError, ValueError):
+            edit_count = 1 if edited_at else 0
+        created_at = rec.get("createdAt") or p.get("indexedAt")
+        indexed_at = p.get("indexedAt") or rec.get("createdAt")
         return {
             "network": "bluesky", "name": a.get("displayName") or a["handle"], "handle": "@" + a["handle"],
             "author_id": a.get("did") or a["handle"], "author_handle": a["handle"],
             "avatar": safe_url(a.get("avatar")), "text": rec.get("text", ""),
             "html": render_bsky_text(rec.get("text", ""), rec.get("facets")),
             "time": reason.get("indexedAt") or p.get("indexedAt") or rec["createdAt"],
+            "created_at": created_at,
+            "indexed_at": indexed_at,
+            "edited": bool(edited_at or edit_count > 0),
+            "edited_at": edited_at,
+            "edit_count": edit_count,
             "boosted_by": by.get("displayName") or by.get("handle"), "reply_to": rt,
             "media": media,
             "quote": quote,
@@ -3059,6 +3143,140 @@ class Bsky:
                 "repo": self.did, "collection": "app.bsky.feed.post", "rkey": rkey})
         else:
             raise ApiError(f"Ação desconhecida: {action}")
+
+    def get_post_source(self, uri):
+        """Obtém o registo original do Bluesky e metadados da janela de edição."""
+        self._ensure()
+        did, rkey = _bsky_parse_post_uri(uri)
+        rec_resp = self.call("GET", "com.atproto.repo.getRecord", params={
+            "repo": did,
+            "collection": "app.bsky.feed.post",
+            "rkey": rkey,
+        })
+        rec = rec_resp.get("value") or {}
+        view_post = None
+        try:
+            posts_resp = self.call("GET", "app.bsky.feed.getPosts", params={"uris": [uri]})
+            posts = posts_resp.get("posts") or []
+            if posts:
+                view_post = posts[0]
+        except Exception:
+            pass
+        created_at = rec.get("createdAt") or (view_post or {}).get("indexedAt")
+        indexed_at = (view_post or {}).get("indexedAt") or created_at
+        edited_at = (view_post or {}).get("editedAt") or rec.get("editedAt") or None
+        raw_edit_count = (view_post or {}).get("editCount") if view_post and view_post.get("editCount") is not None else rec.get("editCount")
+        try:
+            edit_count = int(raw_edit_count) if raw_edit_count is not None else (1 if edited_at else 0)
+        except (TypeError, ValueError):
+            edit_count = 1 if edited_at else 0
+        ref_dt = parse_time(indexed_at or created_at)
+        elapsed = (datetime.now(timezone.utc) - ref_dt).total_seconds() if ref_dt != _EPOCH else 999999
+        remaining = max(0, int(BSKY_POST_EDIT_WINDOW_SECONDS - elapsed))
+        can_edit = (did == self.did) and (edit_count < BSKY_POST_EDIT_LIMIT) and (remaining > 0)
+        media_alts = _bsky_extract_media_alts(rec.get("embed"), (view_post or {}).get("embed"))
+        return {
+            "text": rec.get("text") or "",
+            "spoiler_text": "",
+            "created_at": created_at,
+            "indexed_at": indexed_at,
+            "cid": rec_resp.get("cid") or (view_post or {}).get("cid") or "",
+            "edited": bool(edited_at or edit_count > 0),
+            "edited_at": edited_at,
+            "edit_count": edit_count,
+            "can_edit": can_edit,
+            "seconds_remaining": remaining,
+            "media_alts": media_alts,
+        }
+
+    def edit_post(self, uri, text, alt_texts=None):
+        """Edita uma publicação existente do Bluesky (até 5 min, 1 edição, texto e alt text)."""
+        self._ensure()
+        did, rkey = _bsky_parse_post_uri(uri)
+        if not self.did or did != self.did:
+            raise ApiError("Só podes editar as tuas próprias publicações no Bluesky.")
+        rec_resp = self.call("GET", "com.atproto.repo.getRecord", params={
+            "repo": did,
+            "collection": "app.bsky.feed.post",
+            "rkey": rkey,
+        })
+        old_rec = rec_resp.get("value") or {}
+        old_cid = rec_resp.get("cid") or None
+        if not old_rec:
+            raise ApiError("Publicação não encontrada no repositório Bluesky.")
+        view_post = None
+        try:
+            posts_resp = self.call("GET", "app.bsky.feed.getPosts", params={"uris": [uri]})
+            posts = posts_resp.get("posts") or []
+            if posts:
+                view_post = posts[0]
+        except Exception:
+            pass
+        edited_at = (view_post or {}).get("editedAt") or old_rec.get("editedAt")
+        raw_edit_count = (view_post or {}).get("editCount") if view_post and view_post.get("editCount") is not None else old_rec.get("editCount")
+        try:
+            edit_count = int(raw_edit_count) if raw_edit_count is not None else (1 if edited_at else 0)
+        except (TypeError, ValueError):
+            edit_count = 1 if edited_at else 0
+        if edit_count >= BSKY_POST_EDIT_LIMIT:
+            raise ApiError("Esta publicação do Bluesky já atingiu o limite de 1 edição.")
+        ref_ts = (view_post or {}).get("indexedAt") or old_rec.get("createdAt")
+        ref_dt = parse_time(ref_ts)
+        if ref_dt != _EPOCH:
+            elapsed = (datetime.now(timezone.utc) - ref_dt).total_seconds()
+            if elapsed > (BSKY_POST_EDIT_WINDOW_SECONDS + BSKY_POST_EDIT_GRACE_SECONDS):
+                raise ApiError("A janela de 5 minutos para editar esta publicação no Bluesky já expirou.")
+        clean_text = (text or "").strip()
+        if not clean_text and not old_rec.get("embed"):
+            raise ApiError("O texto da publicação não pode estar vazio.")
+        if len(clean_text) > 300:
+            raise ApiError("O texto da publicação no Bluesky não pode exceder 300 caracteres.")
+        new_rec = json.loads(json.dumps(old_rec))
+        new_rec["$type"] = "app.bsky.feed.post"
+        new_rec["text"] = clean_text
+        clean_facets = build_bsky_facets(clean_text, self.resolve_handle)
+        if clean_facets:
+            new_rec["facets"] = clean_facets
+        else:
+            new_rec.pop("facets", None)
+        if alt_texts is not None and new_rec.get("embed"):
+            new_rec["embed"] = _bsky_apply_media_alts(new_rec["embed"], alt_texts)
+        payload = {
+            "repo": self.did,
+            "collection": "app.bsky.feed.post",
+            "rkey": rkey,
+            "record": new_rec,
+        }
+        if old_cid:
+            payload["swapRecord"] = old_cid
+        put_res = self.call("POST", "com.atproto.repo.putRecord", payload)
+        new_cid = (put_res or {}).get("cid") or old_cid
+        # Espera curta para o AppView indexar o novo CID antes de devolver o item
+        updated_view = None
+        for attempt in range(3):
+            try:
+                posts_resp = self.call("GET", "app.bsky.feed.getPosts", params={"uris": [uri]})
+                posts = posts_resp.get("posts") or []
+                if posts:
+                    updated_view = posts[0]
+                    if new_cid and updated_view.get("cid") == new_cid:
+                        break
+            except Exception:
+                pass
+            if attempt < 2:
+                time.sleep(0.35)
+        if updated_view:
+            it = self.item(updated_view)
+            # Se o AppView ainda não refletiu o novo registo, força os campos recém-editados
+            if new_cid and updated_view.get("cid") != new_cid:
+                it["text"] = clean_text
+                it["html"] = render_bsky_text(clean_text, new_rec.get("facets"))
+                it["ref"]["cid"] = new_cid
+            it["edited"] = True
+            it["edited_at"] = it.get("edited_at") or now_iso()
+            it["edit_count"] = max(1, int(it.get("edit_count") or 0))
+            return it
+        raise ApiError("Publicação atualizada, mas não foi possível recarregar o cartão.")
 
     def follow(self, actor):
         self._ensure()
@@ -5738,14 +5956,25 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/post_source":
             qs = urllib.parse.parse_qs(parsed.query)
             net = (qs.get("network", ["mastodon"])[0] or "").strip().lower()
-            sid = (qs.get("id", [""])[0] or "").strip()
-            if net != "mastodon" or net not in CLIENTS:
-                return self.send(400, {"ok": False, "error": "Fonte apenas disponível para Mastodon configurado."})
-            try:
-                src = CLIENTS[net].get_status_source(sid)
-                return self.send(200, {"ok": True, **src})
-            except Exception as e:
-                return self.send(400, {"ok": False, "error": str(e)})
+            if net == "mastodon":
+                sid = (qs.get("id", [""])[0] or "").strip()
+                if net not in CLIENTS:
+                    return self.send(400, {"ok": False, "error": "Fonte apenas disponível para Mastodon configurado."})
+                try:
+                    src = CLIENTS[net].get_status_source(sid)
+                    return self.send(200, {"ok": True, **src})
+                except Exception as e:
+                    return self.send(400, {"ok": False, "error": str(e)})
+            if net == "bluesky":
+                uri = (qs.get("uri", [""])[0] or "").strip()
+                if net not in CLIENTS:
+                    return self.send(400, {"ok": False, "error": "Bluesky não está configurado."})
+                try:
+                    src = CLIENTS[net].get_post_source(uri)
+                    return self.send(200, {"ok": True, **src})
+                except Exception as e:
+                    return self.send(400, {"ok": False, "error": str(e)})
+            return self.send(400, {"ok": False, "error": "Rede não suportada para leitura da fonte."})
         if path == "/api/local_image":
             if LAN_MODE:
                 return self.send(403, {"error": "Acesso a ficheiros locais desativado em modo LAN."})
@@ -6162,19 +6391,35 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/edit":
             net = (d.get("network") or "").strip().lower()
             ref = d.get("ref") or {}
-            sid = ref.get("id") if isinstance(ref, dict) else d.get("id")
-            if net != "mastodon" or net not in CLIENTS:
-                return self.send(400, {"ok": False, "error": "Edição nativa apenas disponível para Mastodon configurado."})
-            try:
-                updated_item = CLIENTS[net].edit_status(
-                    sid,
-                    d.get("text") or "",
-                    cw=d.get("cw") or "",
-                    media_ids=d.get("media_ids") or None,
-                )
-                return self.send(200, {"ok": True, "item": updated_item})
-            except Exception as e:
-                return self.send(200, {"ok": False, "error": str(e)})
+            if net == "mastodon":
+                sid = ref.get("id") if isinstance(ref, dict) else d.get("id")
+                if net not in CLIENTS:
+                    return self.send(400, {"ok": False, "error": "Mastodon não está configurado."})
+                try:
+                    updated_item = CLIENTS[net].edit_status(
+                        sid,
+                        d.get("text") or "",
+                        cw=d.get("cw") or "",
+                        media_ids=d.get("media_ids") or None,
+                    )
+                    return self.send(200, {"ok": True, "item": updated_item})
+                except Exception as e:
+                    return self.send(200, {"ok": False, "error": str(e)})
+            if net == "bluesky":
+                uri = ref.get("uri") if isinstance(ref, dict) else d.get("uri")
+                if net not in CLIENTS:
+                    return self.send(400, {"ok": False, "error": "Bluesky não está configurado."})
+                try:
+                    alt_texts = d.get("alt_texts") if isinstance(d.get("alt_texts"), list) else None
+                    updated_item = CLIENTS[net].edit_post(
+                        uri,
+                        d.get("text") or "",
+                        alt_texts=alt_texts,
+                    )
+                    return self.send(200, {"ok": True, "item": updated_item})
+                except Exception as e:
+                    return self.send(200, {"ok": False, "error": str(e)})
+            return self.send(400, {"ok": False, "error": "Rede não suportada para edição."})
         if self.path == "/api/poll/vote":
             net = (d.get("network") or "mastodon").strip().lower()
             poll_id = d.get("poll_id")

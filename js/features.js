@@ -1045,10 +1045,100 @@
 
     let editPostState = null;
 
+    function formatEditCountdown(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function getBskyEditState(it) {
+      if (!it || it.network !== "bluesky") {
+        return { canNativeEdit: false, secondsRemaining: 0, alreadyEdited: false };
+      }
+      const alreadyEdited = Boolean(it.edited || it.edited_at || (it.edit_count && it.edit_count > 0));
+      const refIso = it.indexed_at || it.created_at || it.time;
+      const ts = refIso ? Date.parse(refIso) : NaN;
+      if (!Number.isFinite(ts)) {
+        return { canNativeEdit: false, secondsRemaining: 0, alreadyEdited };
+      }
+      const remaining = Math.max(0, Math.floor((5 * 60 * 1000 - (Date.now() - ts)) / 1000));
+      return {
+        canNativeEdit: !alreadyEdited && remaining > 0,
+        secondsRemaining: remaining,
+        alreadyEdited
+      };
+    }
+
     function updateEditPostCount() {
       const ta = $("editPostText");
       const cnt = $("editPostCount");
-      if (ta && cnt) cnt.textContent = `${ta.value.length} / 500`;
+      const maxLen = (editPostState && editPostState.maxLen) ? editPostState.maxLen : 500;
+      if (ta && cnt) cnt.textContent = `${ta.value.length} / ${maxLen}`;
+    }
+
+    function renderEditMediaAlts(mediaAlts) {
+      const wrap = $("editPostMediaAlts");
+      if (!wrap) return;
+      wrap.textContent = "";
+      if (!Array.isArray(mediaAlts) || !mediaAlts.length) {
+        wrap.hidden = true;
+        return;
+      }
+      const lbl = el("div", "edit-alt-heading", t("actions.edit_alt_label"));
+      wrap.append(lbl);
+      mediaAlts.forEach((m, idx) => {
+        const row = el("div", "edit-alt-row");
+        if (m.preview) {
+          const img = document.createElement("img");
+          img.className = "edit-alt-thumb";
+          img.src = su(m.preview);
+          img.alt = "";
+          img.loading = "lazy";
+          row.append(img);
+        }
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "edit-alt-input";
+        inp.value = m.alt || "";
+        inp.dataset.altIndex = String(idx);
+        inp.placeholder = m.kind === "video"
+          ? t("actions.edit_alt_video_ph")
+          : t("actions.edit_alt_image_ph", { n: idx + 1 });
+        row.append(inp);
+        wrap.append(row);
+      });
+      wrap.hidden = false;
+    }
+
+    function startEditTimer(expiresAtMs) {
+      const timerEl = $("editPostTimer");
+      const saveBtn = $("saveEditPostBtn");
+      const msg = $("editPostMsg");
+      if (editPostState && editPostState.timerId) {
+        clearInterval(editPostState.timerId);
+        editPostState.timerId = null;
+      }
+      if (!timerEl || !Number.isFinite(expiresAtMs)) {
+        if (timerEl) timerEl.hidden = true;
+        return;
+      }
+      const tick = () => {
+        const rem = Math.max(0, Math.floor((expiresAtMs - Date.now()) / 1000));
+        timerEl.textContent = formatEditCountdown(rem);
+        timerEl.hidden = false;
+        timerEl.classList.toggle("is-urgent", rem <= 60);
+        if (rem <= 0) {
+          if (saveBtn) saveBtn.disabled = true;
+          if (msg) { msg.className = "msg err"; msg.textContent = t("actions.edit_window_expired"); }
+          if (editPostState && editPostState.timerId) {
+            clearInterval(editPostState.timerId);
+            editPostState.timerId = null;
+          }
+        }
+      };
+      tick();
+      if (editPostState) editPostState.timerId = setInterval(tick, 1000);
     }
 
     if ($("editPostText")) {
@@ -1056,8 +1146,20 @@
     }
 
     function closeEditPostModal() {
+      if (editPostState && editPostState.timerId) {
+        clearInterval(editPostState.timerId);
+        editPostState.timerId = null;
+      }
       const ov = $("editPostOverlay");
       if (ov) ov.hidden = true;
+      const timerEl = $("editPostTimer");
+      if (timerEl) { timerEl.hidden = true; timerEl.textContent = ""; timerEl.classList.remove("is-urgent"); }
+      const hintEl = $("editPostHint");
+      if (hintEl) hintEl.hidden = true;
+      const mediaWrap = $("editPostMediaAlts");
+      if (mediaWrap) { mediaWrap.hidden = true; mediaWrap.textContent = ""; }
+      const saveBtn = $("saveEditPostBtn");
+      if (saveBtn) saveBtn.disabled = false;
       editPostState = null;
       restoreModalFocus();
     }
@@ -1067,26 +1169,84 @@
       const ta = $("editPostText");
       const cw = $("editPostCwInput");
       const msg = $("editPostMsg");
+      const hintEl = $("editPostHint");
+      const saveBtn = $("saveEditPostBtn");
       if (!ov || !ta) return;
+      const isBsky = it.network === "bluesky";
+      const maxLen = isBsky ? 300 : 500;
       rememberModalFocus();
-      editPostState = { item: it, postEl, media_ids: [] };
+      editPostState = {
+        item: it,
+        postEl,
+        network: it.network,
+        maxLen,
+        media_ids: [],
+        media_alts: [],
+        timerId: null
+      };
+      ta.maxLength = maxLen;
+      if (saveBtn) saveBtn.disabled = false;
       if (msg) { msg.className = "msg"; msg.textContent = t("actions.loading"); }
-      if (cw) cw.value = it.cw || "";
+      if (cw) {
+        cw.hidden = isBsky;
+        cw.value = isBsky ? "" : (it.cw || "");
+      }
+      if (hintEl) {
+        hintEl.hidden = !isBsky;
+        hintEl.textContent = isBsky ? t("actions.edit_bsky_hint") : "";
+      }
+      renderEditMediaAlts([]);
       const parsedHtml = new DOMParser().parseFromString(it.text || "", "text/html");
-      ta.value = (parsedHtml.body && parsedHtml.body.textContent || "").trim();
+      ta.value = isBsky ? (it.text || "") : ((parsedHtml.body && parsedHtml.body.textContent) || "").trim();
       updateEditPostCount();
+      if (isBsky) {
+        const refIso = it.indexed_at || it.created_at || it.time;
+        const refMs = refIso ? Date.parse(refIso) : NaN;
+        if (Number.isFinite(refMs)) startEditTimer(refMs + 5 * 60 * 1000);
+      } else if ($("editPostTimer")) {
+        $("editPostTimer").hidden = true;
+      }
       ov.hidden = false;
       document.body.style.overflow = "hidden";
       ta.focus();
       try {
-        const sid = it.ref && it.ref.id ? it.ref.id : "";
-        if (sid) {
-          const src = await api(`/api/post_source?network=mastodon&id=${encodeURIComponent(sid)}`);
-          if (src && src.ok) {
-            if (typeof src.text === "string") ta.value = src.text;
-            if (cw && typeof src.spoiler_text === "string") cw.value = src.spoiler_text;
-            if (Array.isArray(src.media_ids)) editPostState.media_ids = src.media_ids;
-            updateEditPostCount();
+        if (isBsky) {
+          const uri = it.ref && it.ref.uri ? it.ref.uri : "";
+          if (uri) {
+            const src = await api(`/api/post_source?network=bluesky&uri=${encodeURIComponent(uri)}`);
+            if (src && src.ok && editPostState && editPostState.item === it) {
+              if (typeof src.text === "string") ta.value = src.text;
+              if (Array.isArray(src.media_alts)) {
+                editPostState.media_alts = src.media_alts;
+                renderEditMediaAlts(src.media_alts);
+              }
+              if (typeof src.seconds_remaining === "number") {
+                startEditTimer(Date.now() + src.seconds_remaining * 1000);
+              }
+              if (src.can_edit === false && saveBtn) {
+                saveBtn.disabled = true;
+                if (msg) {
+                  msg.className = "msg err";
+                  msg.textContent = src.edited
+                    ? t("actions.confirm_reedit_bsky")
+                    : t("actions.edit_window_expired");
+                }
+                updateEditPostCount();
+                return;
+              }
+              updateEditPostCount();
+            }
+          }
+        } else {
+          const sid = it.ref && it.ref.id ? it.ref.id : "";
+          if (sid) {
+            const src = await api(`/api/post_source?network=mastodon&id=${encodeURIComponent(sid)}`);
+            if (src && src.ok && editPostState && editPostState.item === it) {
+              if (typeof src.text === "string") ta.value = src.text;
+              if (cw && typeof src.spoiler_text === "string") cw.value = src.spoiler_text;
+              if (Array.isArray(src.media_ids)) editPostState.media_ids = src.media_ids;
+              updateEditPostCount();
+            }
           }
         }
         if (msg) msg.textContent = "";
@@ -1103,16 +1263,25 @@
       const btn = $("saveEditPostBtn");
       const text = ta ? ta.value : "";
       const cwVal = cw ? cw.value : "";
+      const isBsky = editPostState.network === "bluesky";
       if (btn) btn.disabled = true;
       if (msg) { msg.className = "msg"; msg.textContent = t("actions.edit_saving"); }
+      const payload = {
+        network: editPostState.item.network,
+        ref: editPostState.item.ref,
+        text
+      };
+      if (isBsky) {
+        if (editPostState.media_alts && editPostState.media_alts.length) {
+          const inputs = document.querySelectorAll("#editPostMediaAlts .edit-alt-input");
+          payload.alt_texts = Array.from(inputs).map(inp => inp.value || "");
+        }
+      } else {
+        payload.cw = cwVal;
+        payload.media_ids = editPostState.media_ids || [];
+      }
       try {
-        const res = await api("/api/edit", {
-          network: editPostState.item.network,
-          ref: editPostState.item.ref,
-          text,
-          cw: cwVal,
-          media_ids: editPostState.media_ids || []
-        });
+        const res = await api("/api/edit", payload);
         if (res && res.ok && res.item) {
           const newCard = postCard(res.item);
           if (editPostState.postEl && editPostState.postEl.parentNode) {
@@ -1128,7 +1297,7 @@
       } catch (err) {
         if (msg) { msg.className = "msg err"; msg.textContent = "Erro: " + err.message; }
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn && editPostState) btn.disabled = false;
       }
     }
 

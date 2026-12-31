@@ -10397,6 +10397,18 @@
         padding-right: 0;
       }
 
+      /* Notificações mobile: margem lateral para evitar corte nos chips Ambas/Bluesky/Mastodon */
+      body:not(.view-deck) #pNotifs #notifNetPills {
+        padding: 6px 12px 8px;
+        gap: 6px;
+        box-sizing: border-box;
+      }
+
+      body:not(.view-deck) #pNotifs #notifNetPills .filter-pill {
+        min-width: 0;
+        padding: 6px 6px;
+      }
+
       /* Perfil mobile: aliviar bordas pesadas nos cartões de conta e resumo semanal */
       body:not(.view-deck) #pProfile .profile-account-item,
       body:not(.view-deck) #pProfile .weekly-entry-card {
@@ -10469,4 +10481,76 @@
       .notif:hover .glyph {
         transform: none !important;
       }
+    }
+
+    /* Bluesky / Mastodon post edit modal helpers & edited indicator */
+    .edit-timer-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .edit-timer-badge.is-urgent {
+      color: var(--warn-text, #d97706);
+      border-color: var(--warn-text, #d97706);
+    }
+    .edit-post-hint {
+      margin: 0;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+    .edit-media-alts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+    }
+    .edit-alt-heading {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .edit-alt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .edit-alt-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .edit-alt-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.82rem;
+    }
+    .post-edited-tag {
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .post-edited-tag::before {
+      content: "· ";
+      opacity: 0.65;
     }

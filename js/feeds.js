@@ -91,6 +91,11 @@
         netEl = netBadge(it.network);
       }
       head.append(who, netEl, when);
+      if (it.edited) {
+        const edTag = el("span", "post-edited-tag", t("actions.edited_label"));
+        if (it.edited_at) edTag.title = fullDateStr(it.edited_at);
+        head.append(edTag);
+      }
       const body = el("div", "body");
       body.innerHTML = it.html; // já limpo no servidor
       const cwText = (it.cw || "").trim();

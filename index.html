@@ -2976,15 +2976,18 @@
         <h2 id="editPostTitle" style="font-size:17px;margin:0;display:inline-flex;align-items:center;gap:8px">
           <svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-edit" /></svg>
           <span data-i18n="actions.edit_modal_title">Editar publicação</span>
+          <span id="editPostTimer" class="edit-timer-badge" hidden aria-live="polite"></span>
         </h2>
         <button type="button" class="setup-close-btn" id="closeEditPostBtn" onclick="closeEditPostModal()" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
+        <p id="editPostHint" class="edit-post-hint" hidden></p>
         <input type="text" id="editPostCwInput" placeholder="Aviso de conteúdo (opcional)"
           data-i18n-ph="actions.edit_cw_ph"
           style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;box-sizing:border-box">
         <textarea id="editPostText" rows="5" maxlength="500"
           style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;line-height:1.45;resize:vertical;box-sizing:border-box"></textarea>
+        <div id="editPostMediaAlts" class="edit-media-alts" hidden></div>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)">
           <span id="editPostMsg" class="msg" style="margin:0"></span>
           <span id="editPostCount" style="font-variant-numeric:tabular-nums">0 / 500</span>
