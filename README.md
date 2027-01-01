@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="brand/social-card-en.png?v=1.9.1" alt="MastoSky" width="600">
+  <img src="brand/social-card-en.png?v=1.9.2" alt="MastoSky" width="600">
 </p>
 
 # MastoSky
@@ -42,6 +42,7 @@ Project page: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/MastoSk
 ### Optional AI & Technical Footprint
 - **Optional AI Alt-Text & Translation:** Generate WCAG-oriented image descriptions and translate posts/notifications inline using **Ollama** (100% local), **Google Gemini** (free tier), or any **OpenAI-compatible** API.
 - **Zero Runtime Dependencies:** Backend uses Python 3 standard library only (`app.py`); frontend is modular vanilla HTML/CSS/JS (`index.html`, `app.css`, and `js/*.js`). No `pip install`, no Node.js.
+- **Dedicated Alt-Text Editor & Auto-Resize (v1.9.2):** Added a dedicated alt-text modal (`#altTextModalOverlay`) for composer/thread images and videos with an enlarged preview, multi-line `textarea`, character counter, inline AI generation (`#i-sparkles`), and `Cmd/Ctrl+Enter` / `Escape` shortcuts; replaced cramped inline `<input>` fields with compact clickable triggers; upgraded `#editPostMediaAlts` to auto-resizing `<textarea>` fields (`16px` on mobile to avoid iOS auto-zoom).
 - **Deck, Single-Column & Mobile Coherence (v1.9.1):** Fixed the remaining `2px` horizontal clip on mobile notification network chips, flattened Deck scheduled-post previews with concise media labels and `tabular-nums`, simplified the desktop sidebar rail to 8 essential actions with steady visibility and a dimmed-to-active scroll-to-top arrow, and flattened Single-Column Timeline & Notifications to match Deck and Mobile.
 - **Bluesky Native Post Editing & Mobile Fix (v1.9.0):** Added native Bluesky post editing (`5-minute` window, `1` edit limit, text + existing media alt text, live countdown timer, `Edited` tag, and delete-to-reedit fallback) and fixed side clipping on mobile notification network filter chips (`All`, `Bluesky`, `Mastodon`).
 - **Mobile Coherence & Settings Polish (v1.8.9):** Fixed `Followers` tab clipping in mobile notifications, unified flat filter bars across `Search`, `Notifications`, and `Messages`, lighter `Profile` cards with clean URL wrapping, and cleaner single-line `Settings` modal with secondary Bluesky button state when connected.

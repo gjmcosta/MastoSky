@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
-> **Data de atualização:** 31 de Dezembro de 2026  
-> **Versão:** v1.9.1  
+> **Data de atualização:** 1 de Janeiro de 2027  
+> **Versão:** v1.9.2  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 235 testes no total (`python3 -m unittest discover -s tests -v` — 232 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -407,6 +407,10 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Publicações agendadas no Deck (`app.css`, `js/composer.js`, `js/i18n.js`):* `.deck-compose-activity` e `.deck-compose-activity-item` achatados com divisores subtis, `tabular-nums` nas datas/horas e rótulos curtos via `describeComposeActivityPreview()` (`Imagem`, `N imagens`, `Vídeo`, `Fio`, `Multimédia`).
   - *Barra lateral Desktop (`app.css`, `js/core.js`):* compactada de 15 para 8 botões essenciais (escondendo utilitários redundantes via CSS sem afetar Mobile/testes), sempre visível no modo `sidebar` (zero salto ao fazer scroll), `blur(8px)` e botão `Ir para o topo` discreto (`opacity: 0.28` → `1` após `scrollY > 120`).
   - *Coluna Única Desktop (`app.css`):* achatadas as barras e cartões da Timeline (`#singleComposeWrap .compose`, `.tl-filter-bar`, `#feed .post:not(.focus)`) e Notificações (`.notif-header-bar`, `#notifNetPills`, `.notif-summary-banner`, `#nfeed .notif`) com divisores horizontais subtis.
+- **Editor Dedicado de Alt-Text & Auto-Resize na Edição (v1.9.2 — 1 Jan 2027):**
+  - *Compositor e fios (`index.html`, `js/composer.js`, `js/feeds.js`, `js/core.js`, `js/i18n.js`, `app.css`):* novo modal `#altTextModalOverlay` com pré-visualização ampliada (imagem ou vídeo), `<textarea>` multi-linha (`2000` carateres) com contador, botão **Gerar com IA** (`#i-sparkles`), atalhos `Cmd/Ctrl+Enter` e `Escape`, e gatilhos compactos `.prev-alt-trigger` nos cartões (em vez de `<input>` apertados).
+  - *Ícone SVG:* substituído o emoji `✨` nos cartões de imagem por `#i-sparkles` (`.prev-ai-quick-btn`), mantendo `.prev-ai-btn` e compatibilidade com geração automática.
+  - *Modal de edição de publicação (`js/features.js`, `app.css`):* `#editPostMediaAlts` migrado de `<input>` de linha única para `<textarea rows="2">` com `autoResizeEditAlt()` até `160px` (`font-size: 16px` em `< 768px` para evitar zoom automático no iOS).
 
 ---
 
