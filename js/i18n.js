@@ -535,6 +535,8 @@
           header_add_col: "+ Coluna",
           all_cols_open: "Todas as colunas estão abertas",
           drag_tip: "Arrastar para reordenar",
+          scroll_left: "Rolar colunas para a esquerda",
+          scroll_right: "Rolar colunas para a direita",
           err_min_one_col: "O Deck precisa de pelo menos uma coluna visível."
         },
         setup: {
@@ -1336,6 +1338,8 @@
           header_add_col: "+ Column",
           all_cols_open: "All columns are open",
           drag_tip: "Drag to reorder",
+          scroll_left: "Scroll columns left",
+          scroll_right: "Scroll columns right",
           err_min_one_col: "The Deck needs at least one visible column."
         },
         setup: {

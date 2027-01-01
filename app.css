@@ -7354,8 +7354,8 @@
       }
 
       .side-nav-btn .side-nav-badge {
-        top: 2px;
-        right: calc(50% - 20px);
+        top: 0;
+        right: calc(50% - 22px);
         min-width: 15px;
         font-size: 9px;
         padding: 1px 4px;
@@ -7425,8 +7425,20 @@
       }
 
       .side-nav-btn.active {
-        background: color-mix(in srgb, var(--accent) 13%, transparent);
+        background: transparent;
         color: var(--accent);
+      }
+
+      .side-nav-btn.active .side-nav-label {
+        font-weight: 700;
+      }
+
+      .side-nav-btn.active svg {
+        stroke-width: 2.2;
+      }
+
+      .side-nav-btn:hover {
+        background: transparent;
       }
 
       .side-nav-btn svg {
@@ -7735,15 +7747,99 @@
       display: none !important;
     }
 
+    html:has(body.view-deck),
+    body.view-deck {
+      overscroll-behavior-x: none;
+    }
+
     body.view-deck .deck-container {
       display: flex;
       gap: 14px;
       flex: 1 1 auto;
       overflow-x: auto;
       overflow-y: hidden;
-      padding-bottom: 6px;
+      padding-bottom: 10px;
       align-items: stretch;
-      scroll-snap-type: x proximity;
+      overscroll-behavior-x: contain;
+      overscroll-behavior-y: none;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--muted) 42%, transparent) transparent;
+    }
+
+    body.view-deck .deck-container::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    body.view-deck .deck-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    body.view-deck .deck-container::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted) 36%, transparent);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    body.view-deck .deck-container:hover::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted) 62%, transparent);
+      background-clip: content-box;
+    }
+
+    .deck-edge-scroll-btn {
+      display: none;
+    }
+
+    body.view-deck .deck-edge-scroll-btn:not([hidden]) {
+      position: fixed;
+      top: auto;
+      bottom: 24px;
+      transform: none;
+      z-index: 40;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, #fff 24%, var(--line));
+      background: color-mix(in srgb, var(--card) 52%, transparent);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      backdrop-filter: blur(16px) saturate(170%);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      opacity: 0.86;
+      transition: opacity .16s ease, background-color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+
+    html[data-theme="light"] body.view-deck .deck-edge-scroll-btn:not([hidden]) {
+      background: color-mix(in srgb, #fff 66%, transparent);
+      border-color: color-mix(in srgb, #fff 70%, var(--line));
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    body.view-deck .deck-edge-scroll-btn:hover {
+      opacity: 1;
+      border-color: color-mix(in srgb, var(--accent) 65%, #fff 35%);
+      background: color-mix(in srgb, var(--card) 68%, var(--accent) 10%);
+      transform: translateY(-1px) scale(1.06);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    }
+
+    body.view-deck .deck-edge-scroll-left {
+      left: 16px;
+    }
+
+    body.view-deck .deck-edge-scroll-right {
+      right: 16px;
+    }
+
+    @media (max-width: 767px) {
+      .deck-edge-scroll-btn {
+        display: none !important;
+      }
     }
 
     .deck-col {
@@ -8051,6 +8147,7 @@
     @media (min-width: 768px) and (max-width: 1180px) {
       body.view-deck .deck-container {
         gap: 10px;
+        scroll-snap-type: x proximity;
       }
 
       .deck-col,
@@ -8193,6 +8290,7 @@
     }
 
     .deck-col-body {
+      overscroll-behavior-x: contain;
       position: relative;
       flex: 1 1 auto;
       overflow-y: auto;

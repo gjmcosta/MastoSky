@@ -3055,6 +3055,55 @@
       });
     }
 
+    function updateDeckScrollArrows() {
+      const container = $("deckContainer");
+      const leftBtn = $("deckScrollLeftBtn");
+      const rightBtn = $("deckScrollRightBtn");
+      if (!container || !leftBtn || !rightBtn) return;
+      if (viewMode !== "deck" || window.innerWidth < 768) {
+        leftBtn.hidden = true;
+        rightBtn.hidden = true;
+        return;
+      }
+      const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+      if (maxScroll <= 6) {
+        leftBtn.hidden = true;
+        rightBtn.hidden = true;
+        return;
+      }
+      leftBtn.hidden = container.scrollLeft <= 6;
+      rightBtn.hidden = container.scrollLeft >= maxScroll - 6;
+    }
+
+    function initDeckHorizontalNav() {
+      const container = $("deckContainer");
+      const leftBtn = $("deckScrollLeftBtn");
+      const rightBtn = $("deckScrollRightBtn");
+      if (!container || !leftBtn || !rightBtn) return;
+      const scrollByStep = (dir) => {
+        const step = Math.max(360, Math.round(container.clientWidth * 0.72));
+        container.scrollBy({ left: dir * step, behavior: "smooth" });
+      };
+      leftBtn.addEventListener("click", () => scrollByStep(-1));
+      rightBtn.addEventListener("click", () => scrollByStep(1));
+      let rafPending = false;
+      const scheduleUpdate = () => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          updateDeckScrollArrows();
+        });
+      };
+      container.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate, { passive: true });
+      if (typeof ResizeObserver === "function") {
+        const ro = new ResizeObserver(scheduleUpdate);
+        ro.observe(container);
+      }
+      scheduleUpdate();
+    }
+
     function initMobileHeaderAutoHide() {
       const wrap = $("topNavWrap");
       if (!wrap) return;

@@ -2971,6 +2971,7 @@
     initConvoEvents();
     initDeckDragAndDrop();
     initDeckScrollTopVisibility();
+    initDeckHorizontalNav();
     initMobileHeaderAutoHide();
     initNewPostsPillDismissers();
     syncStatusAndAiConfig();
