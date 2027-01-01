@@ -3071,7 +3071,9 @@
             return;
           }
           const y = Math.max(0, window.scrollY || 0);
-          if (y <= 36) {
+          const docH = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
+          const nearBottom = docH > 0 && (y + window.innerHeight >= docH - 64);
+          if (y <= 36 || nearBottom) {
             wrap.classList.remove("header-hidden");
             lastY = y;
           } else if (y - lastY > 12 && y > 72) {

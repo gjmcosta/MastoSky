@@ -5407,10 +5407,11 @@ console.log(JSON.stringify({ mastoRes, bskyRes, cnt }));
         self.assertIn('#i-sparkles', cu_block)
         self.assertNotIn("✨", cu_block)
 
-        # 2. Tab bar fixa de ponta a ponta, FAB de compor, auto-hide do topo, posts edge-to-edge, filtro limpo e Catch-Up limpo
+        # 2. Cápsula flutuante liquid glass, FAB de compor, auto-hide sincronizado, posts edge-to-edge, filtro limpo e Catch-Up limpo
         for marker in [
-            "backdrop-filter: blur(14px);",
-            "bottom: calc(100% + 14px);",
+            "backdrop-filter: blur(16px) saturate(165%);",
+            "body:has(#topNavWrap.header-hidden) .side-nav-inner",
+            "bottom: calc(100% + 4px);",
             ".top-nav-wrap.header-hidden",
             "body:not(.view-deck) #deckContainer .post:not(.focus)",
             "body.view-deck #notifNetPills",
