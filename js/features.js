@@ -1077,6 +1077,13 @@
       if (ta && cnt) cnt.textContent = `${ta.value.length} / ${maxLen}`;
     }
 
+    function autoResizeEditAlt(ta) {
+      if (!ta) return;
+      ta.style.height = "auto";
+      const nextH = Math.min(160, Math.max(54, ta.scrollHeight));
+      ta.style.height = nextH + "px";
+    }
+
     function renderEditMediaAlts(mediaAlts) {
       const wrap = $("editPostMediaAlts");
       if (!wrap) return;
@@ -1087,6 +1094,7 @@
       }
       const lbl = el("div", "edit-alt-heading", t("actions.edit_alt_label"));
       wrap.append(lbl);
+      const textareas = [];
       mediaAlts.forEach((m, idx) => {
         const row = el("div", "edit-alt-row");
         if (m.preview) {
@@ -1097,18 +1105,21 @@
           img.loading = "lazy";
           row.append(img);
         }
-        const inp = document.createElement("input");
-        inp.type = "text";
+        const inp = document.createElement("textarea");
+        inp.rows = 2;
         inp.className = "edit-alt-input";
         inp.value = m.alt || "";
         inp.dataset.altIndex = String(idx);
         inp.placeholder = m.kind === "video"
           ? t("actions.edit_alt_video_ph")
           : t("actions.edit_alt_image_ph", { n: idx + 1 });
+        inp.addEventListener("input", () => autoResizeEditAlt(inp));
         row.append(inp);
         wrap.append(row);
+        textareas.push(inp);
       });
       wrap.hidden = false;
+      requestAnimationFrame(() => textareas.forEach(autoResizeEditAlt));
     }
 
     function startEditTimer(expiresAtMs) {

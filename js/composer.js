@@ -126,6 +126,189 @@
       sourceImg.src = imgObj.data;
     }
 
+    let _altModalState = null;
+
+    function closeAltTextModal() {
+      const overlay = $("altTextModalOverlay");
+      const vid = $("altModalVideo");
+      const msg = $("altModalMsg");
+      const aiBtn = $("altModalAiBtn");
+      if (vid) {
+        try { vid.pause(); } catch (_) { }
+        vid.removeAttribute("src");
+        try { vid.load(); } catch (_) { }
+        vid.hidden = true;
+      }
+      if (aiBtn) {
+        aiBtn.classList.remove("loading");
+        aiBtn.disabled = false;
+      }
+      if (msg) { msg.className = "msg"; msg.textContent = ""; }
+      _altModalState = null;
+      if (overlay && !overlay.hidden) {
+        overlay.hidden = true;
+        restoreModalFocus();
+      }
+    }
+
+    function openAltTextModal(opts) {
+      const overlay = $("altTextModalOverlay");
+      const imgEl = $("altModalImg");
+      const vidEl = $("altModalVideo");
+      const ta = $("altModalTextarea");
+      const cnt = $("altModalCount");
+      const aiBtn = $("altModalAiBtn");
+      const hint = $("altModalHint");
+      const msg = $("altModalMsg");
+      const saveBtn = $("saveAltModalBtn");
+      const cancelBtn = $("cancelAltModalBtn");
+      const closeBtn = $("closeAltTextModal");
+      if (!overlay || !ta || !opts || !opts.item) return;
+
+      const isVideo = opts.kind === "video";
+      const maxLen = 2000;
+      const syncCount = () => {
+        if (cnt) cnt.textContent = `${ta.value.length} / ${maxLen}`;
+      };
+
+      rememberModalFocus();
+      _altModalState = opts;
+      if (msg) { msg.className = "msg"; msg.textContent = ""; }
+
+      if (imgEl && vidEl) {
+        if (isVideo) {
+          imgEl.hidden = true;
+          imgEl.removeAttribute("src");
+          vidEl.hidden = false;
+          if (opts.previewUrl) vidEl.src = opts.previewUrl;
+        } else {
+          vidEl.hidden = true;
+          vidEl.removeAttribute("src");
+          imgEl.hidden = false;
+          imgEl.src = opts.previewUrl || opts.item.data || "";
+        }
+      }
+
+      if (hint) {
+        hint.textContent = isVideo
+          ? (t("composer.alt_modal_video_hint") || "Descreve o que acontece no vídeo para leitores de ecrã.")
+          : (t("composer.alt_modal_img_hint") || "Descreve o elemento principal e transcreve texto visível relevante.");
+      }
+
+      ta.maxLength = maxLen;
+      ta.placeholder = isVideo
+        ? (t("composer.video_alt_ph") || "Descrição acessível do vídeo (alt text)...")
+        : (t("composer.img_alt_ph") || "Descrição (alt text)...");
+      ta.value = opts.item.alt || "";
+      syncCount();
+      ta.oninput = syncCount;
+
+      if (aiBtn) {
+        aiBtn.hidden = isVideo;
+        aiBtn.classList.remove("loading");
+        aiBtn.disabled = false;
+        aiBtn.onclick = async () => {
+          if (isVideo) return;
+          if (msg) { msg.className = "msg"; msg.textContent = ""; }
+          await requestAiAltForImage(opts.item, ta, aiBtn, {
+            onUpdate: () => {
+              syncCount();
+              if (typeof opts.onSave === "function") opts.onSave(true);
+            },
+            onError: (errMsg) => {
+              if (msg) {
+                msg.className = "msg err";
+                msg.textContent = errMsg;
+              }
+            }
+          });
+        };
+      }
+
+      const saveAndClose = () => {
+        if (!_altModalState) return;
+        opts.item.alt = ta.value.trim();
+        if (typeof opts.onSave === "function") opts.onSave(false);
+        closeAltTextModal();
+      };
+
+      if (saveBtn) saveBtn.onclick = saveAndClose;
+      if (cancelBtn) cancelBtn.onclick = closeAltTextModal;
+      if (closeBtn) closeBtn.onclick = closeAltTextModal;
+      overlay.onclick = (e) => { if (e.target === overlay) closeAltTextModal(); };
+      ta.onkeydown = (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          saveAndClose();
+        }
+      };
+
+      overlay.hidden = false;
+      requestAnimationFrame(() => {
+        ta.focus();
+        try {
+          const end = ta.value.length;
+          ta.setSelectionRange(end, end);
+        } catch (_) { }
+      });
+    }
+
+    function createSparklesIcon(size) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("class", "ico");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.style.width = size + "px";
+      svg.style.height = size + "px";
+      const use = document.createElementNS(ns, "use");
+      use.setAttribute("href", "#i-sparkles");
+      svg.append(use);
+      return svg;
+    }
+
+    function createEditIcon(size) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("class", "ico");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.style.width = size + "px";
+      svg.style.height = size + "px";
+      const use = document.createElementNS(ns, "use");
+      use.setAttribute("href", "#i-edit");
+      svg.append(use);
+      return svg;
+    }
+
+    function buildAltTrigger(kind, item, onOpen) {
+      const btn = el("button", "prev-alt-trigger" + (kind === "video" ? " is-video" : ""));
+      btn.type = "button";
+      const sync = () => {
+        const val = (item && item.alt ? String(item.alt) : "").trim();
+        btn.replaceChildren();
+        btn.classList.toggle("is-empty", !val);
+        const txt = el("span", "prev-alt-trigger-text");
+        if (val) {
+          txt.textContent = val;
+          btn.title = val;
+          btn.setAttribute("aria-label", (t("composer.alt_modal_edit") || "Editar ALT") + ": " + val);
+          btn.append(txt, createEditIcon(11));
+        } else {
+          txt.textContent = t("composer.alt_modal_add") || "Adicionar ALT";
+          btn.title = t("composer.alt_modal_add") || "Adicionar ALT";
+          btn.setAttribute("aria-label", t("composer.alt_modal_add") || "Adicionar ALT");
+          btn.append(txt);
+        }
+      };
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        onOpen();
+      };
+      sync();
+      return { btn, sync };
+    }
+
     function renderPreviews() {
       const box = $("previews");
       box.replaceChildren();
@@ -205,13 +388,20 @@
         };
 
         const inpWrap = el("div", "prev-alt-wrap");
-        const inp = el("input");
-        inp.type = "text";
-        inp.placeholder = t("composer.video_alt_ph") || "Descrição acessível do vídeo (alt text)...";
-        inp.value = attachedVideo.alt || "";
-        inp.oninput = () => { attachedVideo.alt = inp.value; };
-
-        inpWrap.append(inp);
+        const videoRef = attachedVideo;
+        let syncAltTrigger = () => { };
+        const openVideoAlt = () => {
+          if (!videoRef) return;
+          openAltTextModal({
+            kind: "video",
+            item: videoRef,
+            previewUrl: videoRef.objectUrl || "",
+            onSave: () => syncAltTrigger()
+          });
+        };
+        const trig = buildAltTrigger("video", videoRef, openVideoAlt);
+        syncAltTrigger = trig.sync;
+        inpWrap.append(trig.btn);
         card.append(rm, statusRow, vidWrap, fileLabel, inpWrap);
         box.append(card);
         return;
@@ -246,20 +436,39 @@
           update();
         };
         const inpWrap = el("div", "prev-alt-wrap");
-        const inp = el("input");
-        inp.type = "text";
-        inp.placeholder = t("composer.img_alt_ph");
-        inp.value = img.alt || "";
-        const syncAltBadge = attachAltBadge(card, img, inp);
-        inp.oninput = () => { img.alt = inp.value; syncAltBadge(); };
+        let syncAltBadge = () => { };
+        let syncAltTrigger = () => { };
+        const openImgAlt = () => {
+          openAltTextModal({
+            kind: "image",
+            item: img,
+            previewUrl: img.data,
+            onSave: () => {
+              syncAltBadge();
+              syncAltTrigger();
+            }
+          });
+        };
+        syncAltBadge = attachAltBadge(card, img, openImgAlt);
+        const trig = buildAltTrigger("image", img, openImgAlt);
+        syncAltTrigger = trig.sync;
 
-        const aiBtn = el("button", "prev-ai-btn");
+        const aiBtn = el("button", "prev-ai-btn prev-ai-quick-btn");
         aiBtn.type = "button";
-        aiBtn.textContent = "✨";
         aiBtn.title = t("composer.ai_alt_btn_title");
-        aiBtn.onclick = () => requestAiAltForImage(img, inp, aiBtn);
+        aiBtn.setAttribute("aria-label", t("composer.ai_alt_btn_title"));
+        aiBtn.append(createSparklesIcon(13));
+        aiBtn.onclick = (e) => {
+          e.stopPropagation();
+          requestAiAltForImage(img, null, aiBtn, {
+            onUpdate: () => {
+              syncAltBadge();
+              syncAltTrigger();
+            }
+          });
+        };
 
-        inpWrap.append(inp, aiBtn);
+        inpWrap.append(trig.btn, aiBtn);
         const toolsBar = attachImageCardControls(card, images, idx, renderPreviews);
         card.append(thumb, toolsBar, inpWrap, rm);
         box.append(card);
@@ -1255,13 +1464,20 @@
         };
 
         const inpWrap = el("div", "prev-alt-wrap");
-        const inp = el("input");
-        inp.type = "text";
-        inp.placeholder = t("composer.video_alt_ph") || "Descrição acessível do vídeo (alt text)...";
-        inp.value = post.video.alt || "";
-        inp.oninput = () => { post.video.alt = inp.value; };
-
-        inpWrap.append(inp);
+        const videoRef = post.video;
+        let syncAltTrigger = () => { };
+        const openVideoAlt = () => {
+          if (!videoRef) return;
+          openAltTextModal({
+            kind: "video",
+            item: videoRef,
+            previewUrl: videoRef.objectUrl || "",
+            onSave: () => syncAltTrigger()
+          });
+        };
+        const trig = buildAltTrigger("video", videoRef, openVideoAlt);
+        syncAltTrigger = trig.sync;
+        inpWrap.append(trig.btn);
         card.append(rm, statusRow, vidWrap, fileLabel, inpWrap);
         wrap.append(card);
         return;
@@ -1287,20 +1503,39 @@
           update();
         };
         const inpWrap = el("div", "prev-alt-wrap");
-        const inp = el("input");
-        inp.type = "text";
-        inp.placeholder = t("composer.img_alt_ph");
-        inp.value = img.alt || "";
-        const syncAltBadge = attachAltBadge(card, img, inp);
-        inp.oninput = () => { img.alt = inp.value; syncAltBadge(); };
+        let syncAltBadge = () => { };
+        let syncAltTrigger = () => { };
+        const openImgAlt = () => {
+          openAltTextModal({
+            kind: "image",
+            item: img,
+            previewUrl: img.data,
+            onSave: () => {
+              syncAltBadge();
+              syncAltTrigger();
+            }
+          });
+        };
+        syncAltBadge = attachAltBadge(card, img, openImgAlt);
+        const trig = buildAltTrigger("image", img, openImgAlt);
+        syncAltTrigger = trig.sync;
 
-        const aiBtn = el("button", "prev-ai-btn");
+        const aiBtn = el("button", "prev-ai-btn prev-ai-quick-btn");
         aiBtn.type = "button";
-        aiBtn.textContent = "✨";
         aiBtn.title = t("composer.ai_alt_btn_title");
-        aiBtn.onclick = () => requestAiAltForImage(img, inp, aiBtn);
+        aiBtn.setAttribute("aria-label", t("composer.ai_alt_btn_title"));
+        aiBtn.append(createSparklesIcon(13));
+        aiBtn.onclick = (e) => {
+          e.stopPropagation();
+          requestAiAltForImage(img, null, aiBtn, {
+            onUpdate: () => {
+              syncAltBadge();
+              syncAltTrigger();
+            }
+          });
+        };
 
-        inpWrap.append(inp, aiBtn);
+        inpWrap.append(trig.btn, aiBtn);
         const toolsBar = attachImageCardControls(card, post.images, idx, () => renderThreadItemPreviews(post, wrap));
         card.append(thumb, toolsBar, inpWrap, rm);
         wrap.append(card);

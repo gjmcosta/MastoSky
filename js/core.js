@@ -1363,6 +1363,7 @@
         "scheduledOverlay",
         "catchUpOverlay",
         "cropModalOverlay",
+        "altTextModalOverlay",
         "readerOverlay",
         "crossPostOverlay",
         "shortcutsOverlay",
@@ -1579,6 +1580,10 @@
         }
         if ($("editPostOverlay") && !$("editPostOverlay").hidden) {
           closeEditPostModal();
+          return;
+        }
+        if ($("altTextModalOverlay") && !$("altTextModalOverlay").hidden) {
+          closeAltTextModal();
           return;
         }
         if ($("cropModalOverlay") && !$("cropModalOverlay").hidden) {

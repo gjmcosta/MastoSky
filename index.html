@@ -2602,6 +2602,39 @@
       </div>
     </div>
 
+    <div id="altTextModalOverlay" class="setup-overlay" hidden role="dialog" aria-modal="true"
+      aria-labelledby="altTextModalTitle" style="z-index:1030">
+      <div class="setup-box alt-modal-box">
+        <div class="setup-header">
+          <h2 id="altTextModalTitle" style="display:inline-flex;align-items:center;gap:8px">
+            <svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-edit" /></svg>
+            <span data-i18n="composer.alt_modal_title">Descrição alternativa (alt text)</span>
+          </h2>
+          <button type="button" class="setup-close-btn" id="closeAltTextModal" title="Fechar (Esc)"
+            data-i18n-title="mobile.close" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="alt-modal-media" id="altModalMedia">
+          <img id="altModalImg" alt="" hidden />
+          <video id="altModalVideo" controls playsinline preload="metadata" hidden></video>
+        </div>
+        <textarea id="altModalTextarea" class="alt-modal-textarea" rows="5" maxlength="2000"
+          placeholder="Descrição (alt text)..."></textarea>
+        <div class="alt-modal-meta">
+          <button type="button" class="ghost prev-ai-btn alt-modal-ai-btn" id="altModalAiBtn" hidden>
+            <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles" /></svg>
+            <span data-i18n="composer.alt_modal_ai">Gerar com IA</span>
+          </button>
+          <span class="alt-modal-count" id="altModalCount">0 / 2000</span>
+        </div>
+        <div class="alt-modal-hint" id="altModalHint"></div>
+        <div class="msg" id="altModalMsg"></div>
+        <div class="setup-actions" style="margin-top:12px">
+          <button type="button" class="ghost" id="cancelAltModalBtn" data-i18n="cross_post.cancel">Cancelar</button>
+          <button type="button" class="send" id="saveAltModalBtn" data-i18n="composer.alt_modal_save">Guardar</button>
+        </div>
+      </div>
+    </div>
+
     <div id="userProfileOverlay" class="setup-overlay" hidden role="dialog" aria-modal="true"
       aria-labelledby="userProfileModalTitle">
       <div class="setup-box user-profile-box">

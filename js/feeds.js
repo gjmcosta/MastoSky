@@ -4022,13 +4022,17 @@
       });
     }
 
-    async function requestAiAltForImage(imgObj, inpEl, btnEl) {
+    async function requestAiAltForImage(imgObj, inpEl, btnEl, opts) {
       if (!imgObj || !imgObj.data) return;
+      const onUpdate = opts && typeof opts.onUpdate === "function" ? opts.onUpdate : null;
+      const onError = opts && typeof opts.onError === "function" ? opts.onError : null;
       if (!aiConfig || !aiConfig.provider || aiConfig.provider === "none") {
+        const notCfg = t("composer.ai_alt_not_configured");
+        if (onError) onError(notCfg);
         $("msg").className = "msg err";
-        $("msg").textContent = t("composer.ai_alt_not_configured");
+        $("msg").textContent = notCfg;
         setTimeout(() => {
-          if ($("msg").textContent === t("composer.ai_alt_not_configured")) $("msg").textContent = "";
+          if ($("msg").textContent === notCfg) $("msg").textContent = "";
         }, 4500);
         return;
       }
@@ -4039,7 +4043,7 @@
       }
       const prevPlaceholder = inpEl ? inpEl.placeholder : "";
       if (inpEl && !inpEl.value) {
-        inpEl.placeholder = t("composer.ai_alt_loading") || "✨ A gerar descrição com IA...";
+        inpEl.placeholder = t("composer.ai_alt_loading") || "A gerar descrição com IA...";
       }
 
       let reqLang = aiConfig.lang || "pt-pt";
@@ -4055,14 +4059,18 @@
         });
 
         if (res && res.ok && res.alt) {
-          inpEl.value = res.alt;
           imgObj.alt = res.alt;
-          inpEl.dispatchEvent(new Event("input", { bubbles: true }));
-          inpEl.style.transition = "box-shadow 0.3s";
-          inpEl.style.boxShadow = "0 0 0 2px var(--accent)";
-          setTimeout(() => { inpEl.style.boxShadow = ""; }, 1200);
+          if (inpEl) {
+            inpEl.value = res.alt;
+            inpEl.dispatchEvent(new Event("input", { bubbles: true }));
+            inpEl.style.transition = "box-shadow 0.3s";
+            inpEl.style.boxShadow = "0 0 0 2px var(--accent)";
+            setTimeout(() => { inpEl.style.boxShadow = ""; }, 1200);
+          }
+          if (onUpdate) onUpdate(res.alt);
         } else {
           const errMsg = res?.error || t("composer.ai_alt_err");
+          if (onError) onError(errMsg);
           if (inpEl) {
             inpEl.style.transition = "box-shadow 0.3s";
             inpEl.style.boxShadow = "0 0 0 2px var(--danger)";
@@ -4077,6 +4085,7 @@
         }
       } catch (err) {
         const msg = "Erro ao gerar Alt-Text: " + err.message;
+        if (onError) onError(msg);
         if (inpEl) {
           inpEl.style.transition = "box-shadow 0.3s";
           inpEl.style.boxShadow = "0 0 0 2px var(--danger)";
@@ -4105,11 +4114,8 @@
         if (newlyAdded.includes(img) && !img.alt) {
           const card = cards[idx];
           if (card) {
-            const inp = card.querySelector("input");
             const btn = card.querySelector(".prev-ai-btn");
-            if (inp && btn) {
-              requestAiAltForImage(img, inp, btn);
-            }
+            if (btn) btn.click();
           }
         }
       });
@@ -4121,11 +4127,8 @@
         if (newlyAdded.includes(img) && !img.alt) {
           const card = cards[idx];
           if (card) {
-            const inp = card.querySelector("input");
             const btn = card.querySelector(".prev-ai-btn");
-            if (inp && btn) {
-              requestAiAltForImage(img, inp, btn);
-            }
+            if (btn) btn.click();
           }
         }
       });
@@ -4156,7 +4159,7 @@
       container.append(card);
     }
 
-    function attachAltBadge(card, imgObj, inpEl) {
+    function attachAltBadge(card, imgObj, inpOrHandler) {
       const badge = el("span", "prev-alt-badge");
       const sync = () => {
         const ok = Boolean((imgObj.alt || "").trim());
@@ -4166,7 +4169,11 @@
       };
       badge.onclick = (e) => {
         e.stopPropagation();
-        inpEl.focus();
+        if (typeof inpOrHandler === "function") {
+          inpOrHandler();
+        } else if (inpOrHandler && typeof inpOrHandler.focus === "function") {
+          inpOrHandler.focus();
+        }
       };
       sync();
       card.append(badge);
