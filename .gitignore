@@ -1,6 +1,7 @@
 # Ficheiros locais com credenciais/dados pessoais (NUNCA partilhar ou comitar!)
 config.json
 user_data.json
+scheduled_posts.json
 
 # Ficheiros do macOS
 .DS_Store
