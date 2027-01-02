@@ -1957,11 +1957,13 @@ class ProfileTests(unittest.TestCase):
 
     def test_bsky_and_masto_search_helpers(self):
         bsky = app.Bsky({"handle": "test.bsky.social", "password": "pass"})
-        bsky.call = mock.MagicMock()
-        bsky.call.side_effect = [
-            {"posts": [{"uri": "at://1", "cid": "c1", "author": {"handle": "u1"}, "record": {"$type": "app.bsky.feed.post", "text": "Bsky tag", "createdAt": "2026-01-01T00:00:00Z"}}]},
-            {"actors": [{"did": "did:1", "handle": "u1", "displayName": "User One", "avatar": "https://img/av.jpg"}]}
-        ]
+        def _fake_bsky_call(method, path, **kwargs):
+            if path == "app.bsky.feed.searchPosts":
+                return {"posts": [{"uri": "at://1", "cid": "c1", "author": {"handle": "u1"}, "record": {"$type": "app.bsky.feed.post", "text": "Bsky tag", "createdAt": "2026-01-01T00:00:00Z"}}]}
+            if path == "app.bsky.actor.searchActors":
+                return {"actors": [{"did": "did:1", "handle": "u1", "displayName": "User One", "avatar": "https://img/av.jpg"}]}
+            return {}
+        bsky.call = mock.MagicMock(side_effect=_fake_bsky_call)
         with mock.patch.object(bsky, "_ensure"):
             res_b = bsky.search("#tag", search_type="all")
             self.assertEqual(len(res_b["posts"]), 1)
