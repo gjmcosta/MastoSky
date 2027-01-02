@@ -34,7 +34,9 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
 | **`tests/js_lint.py`** | Analisador estático de escopo JavaScript executado na suíte de testes para prevenir `ReferenceError`. |
 | **`AGENTS.md`** | Regras de projeto e guia de colaboração automática para assistentes de IA (fluxo UX/UI, i18n, arquitetura e testes). |
 | **`config.json`** | Ficheiro local gerado automaticamente com as credenciais do utilizador (ignorado no git por segurança). |
-| **`prompts_conversa_mastosky.md`** | Histórico cronológico de todos os prompts de desenvolvimento para análise de prompt engineering. |
+| **`docs/`** | Site oficial GitHub Pages (`docs/index.html` com mockups interativos PT/EN, favicons e `og-card.png`). |
+| **`brand/`** | Identidade visual B2 (`logo-lockup-*.svg`, `favicon.svg`, `social-card-*.svg/.png`, `BRAND.md`, `MOTION.md`). |
+| **`mobile/`** | Empacotamento Capacitor 7 isolado para iOS e Android (`direct-api.js` / `api-adapter.js`). |
 
 ---
 
@@ -420,6 +422,7 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Autocomplete de emojis (`index.html`, `app.css`, `js/features.js`):* menu `#emojiAcMenu` acionado por `:` (ex.: `:smi`, `:fogo`, `:rocket`) no compositor, fios, edição e DMs, com pesquisa EN/PT, navegação por teclado (`↑`/`↓`, `Enter`/`Tab`, `Escape`) e zero dependências externas.
   - *Cartões de cross-post (`js/composer.js`):* imagens verticais únicas com teto até `1050px` e moldura ajustada à proporção real (fundo *blur* sutil apenas em extremos `< 0.62`); citações com altura proporcional real (`qMediaH` até `640px`/`820px` em vez de `240px` fixo); vídeos carregam a miniatura real (`m.thumb`/`m.poster`) com botão *Play* sobreposto e fallback limpo `"Vídeo anexado"`.
   - *Site GitHub Pages (`docs/index.html`):* todos os separadores, filtros, folha de compor, reações e chip `✓ ALT` totalmente clicáveis nos 3 mockups (Deck, Coluna Única e iPhone PWA).
+  - *Manutenção & CI (`d0e5d4c`, `tests/test_app.py`, `.github/workflows/test.yml`):* removidas as tags antigas soltas (`v1.9.22` e `v.1.9.21`), corrigida a *race condition* em `test_bsky_and_masto_search_helpers` (mock por endpoint em vez de lista) e limitado `push:` a `branches: [main]` no CI para evitar execuções duplicadas em tags.
 
 ---
 

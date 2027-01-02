@@ -1,8 +1,8 @@
-# MastoSky — guia de identidade (v0.2)
+# MastoSky — guia de identidade (v1.9.4)
 
 ## Conceito
-Um mastodonte desenhado como constelação: o animal é o Mastodon, as estrelas são o céu (Sky) da Bluesky.
-Estilo geométrico: pontos e linhas rectas, sem curvas no símbolo.
+Um mastodonte com asas em curvas Bézier contínuas (**B2**): o animal é o Mastodon, as asas remetem para o Bluesky, e o olho é uma estrela dourada de quatro pontas.
+Estilo moderno, limpo e sólido, com boa leitura de `16px` até cartões `1200×630`.
 
 ## Estrela dourada (assinatura da marca)
 O olho do mastodonte é uma estrela de quatro pontas dourada. É o único elemento dourado da marca e tem dois significados na app:
@@ -24,7 +24,7 @@ Variantes de contraste para fundo claro: azul profundo `#0A78D6` (Bluesky e "Sky
 O azul céu `#4DB2FF` sobre branco tem cerca de 2,3:1: nunca o uses como texto em fundo claro.
 
 ## Tipografia
-- Logótipo e cartões: letras desenhadas em linha única geométrica, em contornos no próprio SVG (sem fontes).
+- Logótipo e cartões: `MastoSky` em `<text>` vetorial **Bold `700`** (`ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif`, `letter-spacing="-2.2"`), com `viewBox="0 0 436 108"`, `Masto` + `Sky` no mesmo fluxo de *kerning* natural.
 - Interface: stack do sistema (`system-ui, -apple-system, "Segoe UI", sans-serif`) e `ui-monospace` para handles.
 - Frases em minúsculas com maiúscula inicial (sentence case). Sem tudo em maiúsculas.
 
