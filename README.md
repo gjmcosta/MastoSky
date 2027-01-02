@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="brand/social-card-en.png?v=1.9.3" alt="MastoSky" width="600">
+  <img src="brand/social-card-en.png?v=1.9.4" alt="MastoSky" width="600">
 </p>
 
 # MastoSky
@@ -42,6 +42,7 @@ Project page: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/MastoSk
 ### Optional AI & Technical Footprint
 - **Optional AI Alt-Text & Translation:** Generate WCAG-oriented image descriptions and translate posts/notifications inline using **Ollama** (100% local), **Google Gemini** (free tier), or any **OpenAI-compatible** API.
 - **Zero Runtime Dependencies:** Backend uses Python 3 standard library only (`app.py`); frontend is modular vanilla HTML/CSS/JS (`index.html`, `app.css`, and `js/*.js`). No `pip install`, no Node.js.
+- **Bold Wordmark, Emoji Autocomplete, Vertical/Video Cross-Post Cards & Clickable Mockups (v1.9.4):** Unified branding across the app, mobile builds, docs, and regenerated `1200×630` social/OG cards with a bold rounded `MastoSky` wordmark (`40px` desktop / `30px` mobile); added `:emoji` shortcode autocomplete (EN + PT) to the composer, threads, edit modal, and DMs; upgraded vertical, quoted, and video cross-post cards (snug framing, proportional quote heights, video poster + play overlay); made every menu and control clickable in the GitHub Pages mockups.
 - **Liquid Glass Mobile Pill, macOS Deck Scroll & Interactive Site Mockups (v1.9.3):** Converted the mobile bottom bar into a floating Liquid Glass pill with synchronized scroll auto-hide (accent-only active highlight, no truncated `Notificações` label), added `overscroll-behavior-x: none/contain` plus bottom Liquid Glass Deck edge scroll arrows for smoother macOS trackpad navigation, and replaced the old `~2.9 MB` demo videos on the GitHub Pages site with instant interactive HTML/CSS mockups.
 - **Dedicated Alt-Text Editor & Auto-Resize (v1.9.2):** Added a dedicated alt-text modal (`#altTextModalOverlay`) for composer/thread images and videos with an enlarged preview, multi-line `textarea`, character counter, inline AI generation (`#i-sparkles`), and `Cmd/Ctrl+Enter` / `Escape` shortcuts; replaced cramped inline `<input>` fields with compact clickable triggers; upgraded `#editPostMediaAlts` to auto-resizing `<textarea>` fields (`16px` on mobile to avoid iOS auto-zoom).
 - **Deck, Single-Column & Mobile Coherence (v1.9.1):** Fixed the remaining `2px` horizontal clip on mobile notification network chips, flattened Deck scheduled-post previews with concise media labels and `tabular-nums`, simplified the desktop sidebar rail to 8 essential actions with steady visibility and a dimmed-to-active scroll-to-top arrow, and flattened Single-Column Timeline & Notifications to match Deck and Mobile.

@@ -6,15 +6,15 @@
 <title>MastoSky — one sky for Mastodon and Bluesky</title>
 <meta name="description" content="A local-first web client for Bluesky and Mastodon. Unified timeline, cross-posting, GIFs, saved collections, Reader View and DMs in one browser tab. Python stdlib + vanilla JS.">
 <meta name="theme-color" content="#0C0E14">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.svg?v=1.9.4" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=1.9.4" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.9.4">
 <link rel="canonical" href="https://gjmcosta.github.io/MastoSky/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MastoSky — one sky for Mastodon and Bluesky">
 <meta property="og:description" content="A local-first web client for Bluesky and Mastodon. Unified timeline, cross-posting, GIFs, saved collections, Reader View and DMs in one browser tab.">
 <meta property="og:url" content="https://gjmcosta.github.io/MastoSky/">
-<meta property="og:image" content="https://gjmcosta.github.io/MastoSky/og-card.png">
+<meta property="og:image" content="https://gjmcosta.github.io/MastoSky/og-card.png?v=1.9.4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -131,7 +131,7 @@ h2{margin:0 0 32px;font-size:30px;line-height:1.2;font-weight:500;letter-spacing
 .demo-stage{padding:16px;display:flex;justify-content:center;align-items:center;background:var(--bg);position:relative}
 .mock-hidden,[hidden]{display:none!important}
 
-/* Interactive HTML/CSS Mockups (v1.9.3) */
+/* Interactive HTML/CSS Mockups (v1.9.4) */
 .mk-deck{position:relative;display:grid;grid-template-columns:minmax(220px,.92fr) minmax(0,1.12fr) minmax(0,.98fr);gap:12px;width:100%;align-items:stretch}
 .mk-col{background:var(--panel);border:1px solid var(--line);border-radius:11px;display:flex;flex-direction:column;min-width:0;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .mk-col-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.02)}
@@ -155,8 +155,33 @@ h2{margin:0 0 32px;font-size:30px;line-height:1.2;font-weight:500;letter-spacing
 .mk-send-btn{background:#5e55e8;color:#fff;border:0;border-radius:999px;padding:5px 13px;font-size:11.5px;font-weight:600}
 
 .mk-tabs{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid var(--line);padding:0 8px;background:transparent}
-.mk-tab{flex:1 1 0;text-align:center;font-size:11px;color:var(--muted);padding:8px 2px 7px;border-bottom:2px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-tab{flex:1 1 0;text-align:center;font:inherit;font-size:11px;color:var(--muted);padding:8px 2px 7px;border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .14s ease,border-color .14s ease}
+.mk-tab:hover{color:var(--ink)}
 .mk-tab.is-on{color:#a8a2ff;border-bottom-color:#756EF2;font-weight:600}
+.mk-link-btn{border:0;background:transparent;font:inherit;font-size:11.5px;color:#a8a2ff;cursor:pointer;padding:2px 5px;border-radius:6px}
+.mk-link-btn:hover{background:rgba(117,110,242,.14)}
+.mk-pill-btn{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font:inherit;font-size:11.5px;color:var(--muted);background:transparent;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:border-color .14s ease,color .14s ease,background-color .14s ease}
+.mk-pill-btn.is-on{border-color:var(--constel);color:var(--ink);background:rgba(117,110,242,.12)}
+.mk-textarea-edit{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;line-height:1.45;min-height:66px;resize:none;outline:none;box-sizing:border-box}
+.mk-textarea-edit:focus{border-color:#756EF2}
+.mk-send-btn{background:#5e55e8;color:#fff;border:0;border-radius:999px;padding:5px 13px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.mk-send-btn:hover{background:#6d64f2}
+.mk-search-box{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);font-size:12px;margin:8px 0}
+.mk-search-box svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.mk-search-input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;outline:none}
+.mk-chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.mk-chip{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font:inherit;font-size:11px;color:var(--ink);background:rgba(148,163,184,.08);cursor:pointer}
+.mk-chip:hover{border-color:#756EF2;color:#a8a2ff}
+.mk-dm-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,.15);cursor:pointer}
+.mk-dm-row:last-child{border-bottom:0}
+.mk-dm-row:hover{background:rgba(148,163,184,.06);margin:0 -6px;padding:9px 6px;border-radius:8px}
+.mk-dm-snip{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-acct-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.15);font-size:12px}
+.mk-acct-row:last-child{border-bottom:0}
+.mk-sheet-scrim{position:absolute;inset:0;background:rgba(2,6,23,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;padding:10px;z-index:10}
+.mk-sheet{width:100%;background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.48);display:flex;flex-direction:column;gap:8px}
+.mk-sheet-h{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ink)}
+.mk-toast{font-size:11px;color:#86efac;min-height:14px}
 
 .mk-post{padding:10px 0;border-bottom:1px solid rgba(148,163,184,.16);display:flex;flex-direction:column;gap:6px}
 .mk-post:last-child{border-bottom:0;padding-bottom:2px}
@@ -179,6 +204,11 @@ h2{margin:0 0 32px;font-size:30px;line-height:1.2;font-weight:500;letter-spacing
 .mk-ptext{font-size:12px;line-height:1.45;color:var(--ink)}
 .mk-acts{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:10.5px;margin-top:2px;font-variant-numeric:tabular-nums}
 .mk-acts span{display:inline-flex;align-items:center;gap:3px}
+.mk-acts button{border:0;background:transparent;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:3px;padding:2px 5px;margin-left:-5px;border-radius:6px;cursor:pointer;transition:color .14s ease,background-color .14s ease}
+.mk-acts button:hover{color:var(--ink);background:rgba(148,163,184,.12)}
+.mk-acts button.is-like.is-on{color:#fb7185}
+.mk-acts button.is-boost.is-on{color:#4ade80}
+.mk-acts button.is-save.is-on{color:#a8a2ff}
 .mk-acts svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 .mk-link-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:stretch;background:var(--bg)}
@@ -188,14 +218,17 @@ h2{margin:0 0 32px;font-size:30px;line-height:1.2;font-weight:500;letter-spacing
 .mk-link-t{font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-read{align-self:flex-start;font-size:10.5px;font-weight:600;color:#93c5fd;margin-top:1px}
 
-.mk-glass-arrow{position:absolute;bottom:14px;width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.52);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.26);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mk-glass-arrow{position:absolute;bottom:14px;width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(15,23,42,.58);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s ease,border-color .15s ease}
+.mk-glass-arrow:hover{transform:scale(1.06);border-color:#756EF2}
+.mk-glass-arrow.l{left:10px}
 .mk-glass-arrow.r{right:10px}
 .mk-glass-arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Single column mockup */
 .mk-single-wrap{display:flex;align-items:flex-start;justify-content:center;gap:20px;width:100%;max-width:740px;padding:6px 0}
 .mk-rail{display:flex;flex-direction:column;gap:6px;padding:8px 6px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(15,23,42,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:sticky;top:16px}
-.mk-rail-btn{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.mk-rail-btn{width:32px;height:32px;border:0;background:transparent;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;padding:0}
+.mk-rail-btn:hover{color:var(--ink);background:rgba(148,163,184,.12)}
 .mk-rail-btn.is-on{background:rgba(117,110,242,.2);color:#a8a2ff}
 .mk-rail-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mk-single{flex:1;min-width:0;max-width:560px;background:transparent}
@@ -203,22 +236,24 @@ h2{margin:0 0 32px;font-size:30px;line-height:1.2;font-weight:500;letter-spacing
 .mk-single-compose{padding:10px 0 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 
 /* Mobile iPhone mockup */
-.phone-bezel{width:100%;max-width:316px;padding:11px 10px 12px;border-radius:38px;border:2px solid var(--line);background:#0c1222;box-shadow:0 20px 50px rgba(0,0,0,.42)}
+.phone-bezel{width:100%;max-width:348px;padding:11px 10px 12px;border-radius:38px;border:2px solid var(--line);background:#0c1222;box-shadow:0 20px 50px rgba(0,0,0,.42)}
 .phone-notch{width:88px;height:20px;border-radius:12px;background:#050811;margin:0 auto 10px}
-.mk-phone-screen{position:relative;border-radius:26px;background:var(--panel);border:1px solid rgba(255,255,255,.08);overflow:hidden;display:flex;flex-direction:column;min-height:472px}
+.mk-phone-screen{position:relative;border-radius:26px;background:var(--panel);border:1px solid rgba(255,255,255,.08);overflow:hidden;display:flex;flex-direction:column;min-height:500px}
 .mk-phone-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:1px solid rgba(148,163,184,.16);background:rgba(15,23,42,.88)}
 .mk-phone-brand{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
-.mk-phone-icons{display:inline-flex;align-items:center;gap:10px;color:var(--muted)}
+.mk-phone-icons{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.mk-phone-top-btn{border:0;background:transparent;color:var(--muted);padding:4px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.mk-phone-top-btn:hover,.mk-phone-top-btn.is-on{color:#a8a2ff;background:rgba(117,110,242,.15)}
 .mk-phone-icons svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mk-phone-body{padding:2px 12px 76px;flex:1;display:flex;flex-direction:column}
+.mk-phone-body{padding:4px 12px 76px;flex:1;display:flex;flex-direction:column}
 .mk-phone-img{height:126px;border-radius:10px;background:linear-gradient(155deg,#172554 0%,#312e81 48%,#581c87 100%);position:relative;overflow:hidden;margin-top:2px}
 .mk-phone-img::before{content:"";position:absolute;left:-15%;right:-15%;bottom:-24px;height:66px;border-radius:50%;background:rgba(7,11,24,.78)}
 .mk-phone-img::after{content:"";position:absolute;top:24px;right:34px;width:24px;height:24px;border-radius:50%;background:#FFD66B;box-shadow:0 0 28px rgba(255,214,107,.65)}
-.mk-phone-alt-chip{position:absolute;left:8px;bottom:8px;z-index:2;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(7,11,24,.76);color:#86efac;border:1px solid rgba(134,239,172,.35)}
-.mk-phone-fab{position:absolute;right:12px;bottom:68px;width:40px;height:40px;border-radius:50%;background:#5e55e8;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 18px rgba(0,0,0,.38),0 2px 6px rgba(94,85,232,.5);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mk-phone-alt-chip{position:absolute;left:8px;bottom:8px;z-index:2;font:inherit;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(7,11,24,.78);color:#86efac;border:1px solid rgba(134,239,172,.35);cursor:pointer}
+.mk-phone-fab{position:absolute;right:12px;bottom:68px;width:40px;height:40px;border-radius:50%;background:#5e55e8;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 18px rgba(0,0,0,.38),0 2px 6px rgba(94,85,232,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:5}
 .mk-phone-fab svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mk-phone-pill{position:absolute;left:10px;right:10px;bottom:10px;border-radius:999px;padding:5px 4px;display:flex;align-items:stretch;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.66);backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.2)}
-.mk-ptab{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--muted);padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:9px;font-weight:600;letter-spacing:-.02em;cursor:pointer;position:relative;white-space:nowrap}
+.mk-phone-pill{position:absolute;left:10px;right:10px;bottom:10px;border-radius:999px;padding:5px 4px;display:flex;align-items:stretch;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.66);backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.2);z-index:6}
+.mk-ptab{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--muted);padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:9.5px;font-weight:600;letter-spacing:-.025em;cursor:pointer;position:relative;white-space:nowrap}
 .mk-ptab svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mk-ptab.is-on{color:#a8a2ff}
 .mk-ptab.is-on svg{stroke-width:2.2}
@@ -362,7 +397,7 @@ footer a{text-underline-offset:4px}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="./" aria-label="MastoSky"><svg viewBox="0 0 282 54" role="img" aria-label="MastoSky"><g transform="translate(0 2) scale(0.195)"><path fill="#756EF2" d="M 84 89 C 74 96, 67 109, 64 118 C 59 108, 56 96, 56 84 C 56 71, 61 61, 69 53 C 74 48, 72 40, 66 38 C 59 35, 52 40, 46 48 C 34 64, 30 84, 32 104 C 34 126, 46 146, 64 159 C 72 165, 81 170, 91 173 L 91 200 C 91 209, 98 216, 107 216 L 116 216 C 125 216, 131 209, 131 200 L 131 177 L 168 177 L 168 200 C 168 209, 175 216, 184 216 L 193 216 C 202 216, 208 209, 208 200 L 208 167 C 219 156, 224 139, 224 121 C 224 95, 207 79, 178 75 C 146 70, 108 73, 84 89 Z"/><path fill="#9AD4FF" d="M 121 118 C 126 98, 146 82, 169 84 C 175 84.5, 177 90, 173 95 C 162 110, 142 121, 121 118 Z"/><path fill="#9AD4FF" d="M 118 128 C 134 126, 152 132, 160 144 C 163 149, 159 155, 153 155 C 137 156, 122 145, 118 128 Z"/><path fill="#FFD66B" d="M 88 101 L 92.2 112.8 L 104 117 L 92.2 121.2 L 88 133 L 83.8 121.2 L 72 117 L 83.8 112.8 Z"/></g><g transform="translate(58 0)"><g fill="none" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" class="w-masto"><g transform="translate(0 0)"><path d="M0 40 V8 L14 28 L28 8 V40"/></g><g transform="translate(37 0)"><circle cx="10" cy="30" r="10"/><path d="M20 20 V40"/></g><g transform="translate(66 0)"><path d="M14 22.5 C11 19 1 19 1 25 C1 30 13 29 13 35 C13 41 3 41 0 37.5"/></g><g transform="translate(89 0)"><path d="M6 10 V34 Q6 40 12 40 M0 20 H13"/></g><g transform="translate(111 0)"><circle cx="10" cy="30" r="10"/></g></g><g fill="none" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" class="w-sky"><g transform="translate(143 0)"><path d="M21 14 C18 8 1 8 1 16 C1 24 21 22 21 32 C21 41 3 41 0 34"/></g><g transform="translate(173 0)"><path d="M0 8 V40 M16 20 L0 32 M6 28 L17 40"/></g><g transform="translate(199 0)"><path d="M0 20 L9 39 M18 20 L5 48"/></g></g></g></svg></a>
+  <a class="brand" href="./" aria-label="MastoSky"><svg viewBox="0 0 436 108" role="img" aria-label="MastoSky"><g transform="translate(2 -2) scale(0.465)"><path fill="#756EF2" d="M 84 89 C 74 96, 67 109, 64 118 C 59 108, 56 96, 56 84 C 56 71, 61 61, 69 53 C 74 48, 72 40, 66 38 C 59 35, 52 40, 46 48 C 34 64, 30 84, 32 104 C 34 126, 46 146, 64 159 C 72 165, 81 170, 91 173 L 91 200 C 91 209, 98 216, 107 216 L 116 216 C 125 216, 131 209, 131 200 L 131 177 L 168 177 L 168 200 C 168 209, 175 216, 184 216 L 193 216 C 202 216, 208 209, 208 200 L 208 167 C 219 156, 224 139, 224 121 C 224 95, 207 79, 178 75 C 146 70, 108 73, 84 89 Z"/><path fill="#9AD4FF" d="M 121 118 C 126 98, 146 82, 169 84 C 175 84.5, 177 90, 173 95 C 162 110, 142 121, 121 118 Z"/><path fill="#9AD4FF" d="M 118 128 C 134 126, 152 132, 160 144 C 163 149, 159 155, 153 155 C 137 156, 122 145, 118 128 Z"/><path fill="#FFD66B" d="M 88 99 L 92.7 112.3 L 106 117 L 92.7 121.7 L 88 135 L 83.3 121.7 L 70 117 L 83.3 112.3 Z"/></g><text x="122" y="79" font-family="ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="66" font-weight="700" letter-spacing="-2.2"><tspan fill="#FFFFFF">Masto</tspan><tspan fill="#4DB2FF">Sky</tspan></text></svg></a>
   <nav>
     <a class="hide-sm" href="#preview" data-i18n="nav_preview">Preview</a>
     <a class="hide-sm" href="#run" data-i18n="nav_install">Install</a>
@@ -417,10 +452,10 @@ footer a{text-underline-offset:4px}
 
       <div class="demo-stage" id="previewDeck">
         <div class="mk-deck" aria-label="Deck view mockup">
-          <div class="mk-col">
-            <div class="mk-col-h"><span class="mk-col-h-left" data-i18n="mk_compose_h">New post</span><span class="col-h-sub">Drafts · 1</span></div>
+          <div class="mk-col" id="mkDeckColCompose">
+            <div class="mk-col-h"><span class="mk-col-h-left" data-i18n="mk_compose_h">New post</span><span class="col-h-sub" data-i18n="mk_drafts">Drafts · 1</span></div>
             <div class="mk-col-b is-pad">
-              <div class="mk-textarea" data-i18n="mk_compose_txt">Shipping v1.9.3 today — dedicated alt-text editor, liquid glass mobile pill and smoother Deck scrolling.</div>
+              <textarea class="mk-textarea-edit" id="mkDeckTextarea" maxlength="500" aria-label="Demo post composer">Shipping v1.9.4 today — dedicated alt-text editor, liquid glass mobile pill and smoother Deck scrolling.</textarea>
               <div class="mk-att">
                 <div class="mk-att-thumb" aria-hidden="true"></div>
                 <div class="mk-att-info">
@@ -435,30 +470,32 @@ footer a{text-underline-offset:4px}
                 <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
                 <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M1 1l22 22"/></svg>
               </div>
-              <div class="net-pills">
-                <span class="pill is-on"><span class="pill-dot dot-sky"></span><span class="pill-dot dot-masto"></span><span data-i18n="mk_both">Both</span></span>
-                <span class="pill" data-i18n="mk_public">Public</span>
+              <div class="net-pills" id="mkDeckNetPills">
+                <button type="button" class="mk-pill-btn is-on" data-mk-target="both"><span class="pill-dot dot-sky"></span><span class="pill-dot dot-masto"></span><span data-i18n="mk_both">Both</span></button>
+                <button type="button" class="mk-pill-btn" data-mk-target="bsky"><span class="pill-dot dot-sky"></span>Bluesky</button>
+                <button type="button" class="mk-pill-btn" data-mk-target="masto"><span class="pill-dot dot-masto"></span>Mastodon</button>
               </div>
               <div class="mk-send-row">
                 <div class="rings">
-                  <span class="ring-item"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="rgba(148,163,184,.22)" stroke-width="2.2"/><circle cx="10" cy="10" r="8" fill="none" stroke="#0085FF" stroke-width="2.2" stroke-dasharray="17 50" transform="rotate(-90 10 10)"/></svg>102/300</span>
-                  <span class="ring-item"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="rgba(148,163,184,.22)" stroke-width="2.2"/><circle cx="10" cy="10" r="8" fill="none" stroke="#6364FF" stroke-width="2.2" stroke-dasharray="10 50" transform="rotate(-90 10 10)"/></svg>500</span>
+                  <span class="ring-item"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="rgba(148,163,184,.22)" stroke-width="2.2"/><circle id="mkDeckRingB" cx="10" cy="10" r="8" fill="none" stroke="#0085FF" stroke-width="2.2" stroke-dasharray="17 50" transform="rotate(-90 10 10)"/></svg><span id="mkDeckCountB">102/300</span></span>
+                  <span class="ring-item"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="rgba(148,163,184,.22)" stroke-width="2.2"/><circle id="mkDeckRingM" cx="10" cy="10" r="8" fill="none" stroke="#6364FF" stroke-width="2.2" stroke-dasharray="10 50" transform="rotate(-90 10 10)"/></svg><span id="mkDeckCountM">102/500</span></span>
                 </div>
-                <span class="mk-send-btn" data-i18n="mk_publish">Publish</span>
+                <button type="button" class="mk-send-btn" id="mkDeckPublish" data-i18n="mk_publish">Publish</button>
               </div>
+              <div class="mk-toast" id="mkDeckToast"></div>
             </div>
           </div>
 
-          <div class="mk-col">
+          <div class="mk-col" id="mkDeckColTimeline">
             <div class="mk-col-h"><span class="mk-col-h-left">Timeline</span><span class="col-h-sub" data-i18n="mk_filter_note">No duplicates</span></div>
-            <div class="mk-tabs">
-              <span class="mk-tab is-on" data-i18n="mk_both">Both</span>
-              <span class="mk-tab">Bluesky</span>
-              <span class="mk-tab">Mastodon</span>
-              <span class="mk-tab" data-i18n="mk_noboosts">No boosts</span>
+            <div class="mk-tabs" data-mk-filter-group="deck-tl">
+              <button type="button" class="mk-tab is-on" data-mk-filter="all" data-i18n="mk_both">Both</button>
+              <button type="button" class="mk-tab" data-mk-filter="bsky">Bluesky</button>
+              <button type="button" class="mk-tab" data-mk-filter="masto">Mastodon</button>
+              <button type="button" class="mk-tab" data-mk-filter="noboost" data-i18n="mk_noboosts">No boosts</button>
             </div>
-            <div class="mk-col-b">
-              <div class="mk-post">
+            <div class="mk-col-b" id="mkDeckTlBody">
+              <div class="mk-post" data-mk-net="both" data-mk-boost="0">
                 <div class="mk-phead">
                   <div class="mk-av a1">M</div>
                   <div class="mk-who"><div class="mk-name">Marta Sousa</div><div class="mk-handle">@marta.pt</div></div>
@@ -467,10 +504,132 @@ footer a{text-underline-offset:4px}
                 </div>
                 <div class="mk-ptext" data-i18n="mk_p1">Reading the unified timeline feels so calm once cross-posts are merged automatically.</div>
                 <div class="mk-acts">
-                  <span><svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5M4 12h11a4 4 0 0 1 4 4v1"/></svg>3</span>
-                  <span><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>5</span>
-                  <span><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>14</span>
+                  <button type="button" aria-label="Reply"><svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5M4 12h11a4 4 0 0 1 4 4v1"/></svg><span>3</span></button>
+                  <button type="button" class="is-boost" data-mk-toggle="boost" aria-label="Repost"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg><span data-count="5">5</span></button>
+                  <button type="button" class="is-like" data-mk-toggle="like" aria-label="Like"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg><span data-count="14">14</span></button>
+                  <button type="button" class="is-save" data-mk-toggle="save" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
                 </div>
+              </div>
+              <div class="mk-post" data-mk-net="masto" data-mk-boost="1">
+                <div class="mk-phead">
+                  <div class="mk-av a3">T</div>
+                  <div class="mk-who"><div class="mk-name">Tiago Mendes</div><div class="mk-handle">@tiago.mastodon.social</div></div>
+                  <span class="mk-edited" data-i18n="mk_edited">· Edited</span>
+                  <span class="mk-time">18m</span>
+                </div>
+                <div class="mk-link-card">
+                  <div class="mk-link-thumb" aria-hidden="true"></div>
+                  <div class="mk-link-info">
+                    <span class="mk-link-dom">indieweb.org</span>
+                    <span class="mk-link-t" data-i18n="mk_link_t">Local-first social apps in 2027</span>
+                    <span class="mk-read" data-i18n="mk_read">Reader View</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mk-post" data-mk-net="bsky" data-mk-boost="0">
+                <div class="mk-phead">
+                  <div class="mk-av a2">R</div>
+                  <div class="mk-who"><div class="mk-name">Rita Lopes</div><div class="mk-handle">@rita.bsky.social</div></div>
+                  <span class="mk-netdot bsky"></span>
+                  <span class="mk-time">31m</span>
+                </div>
+                <div class="mk-ptext" data-i18n="mk_p2">Quick tip: try filtering only Bluesky or Mastodon right from the tabs above.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mk-col" id="mkDeckColNotifs">
+            <div class="mk-col-h"><span class="mk-col-h-left"><span data-i18n="mk_notifs">Notifications</span> <span class="mk-badge" id="mkDeckNotifBadge">3</span></span><button type="button" class="mk-link-btn" id="mkDeckMarkRead" data-i18n="mk_mark_read">Mark read</button></div>
+            <div class="mk-tabs" data-mk-filter-group="deck-notifs">
+              <button type="button" class="mk-tab is-on" data-mk-nfilter="all" data-i18n="mk_all">All</button>
+              <button type="button" class="mk-tab" data-mk-nfilter="reply" data-i18n="mk_replies">Replies</button>
+              <button type="button" class="mk-tab" data-mk-nfilter="like" data-i18n="mk_likes">Likes</button>
+              <button type="button" class="mk-tab" data-mk-nfilter="boost" data-i18n="mk_boosts">Boosts</button>
+            </div>
+            <div class="mk-col-b" id="mkDeckNotifBody">
+              <div class="mk-post is-fresh" data-mk-ntype="reply">
+                <div class="mk-phead">
+                  <div class="mk-av a2">R</div>
+                  <div class="mk-who"><div class="mk-name">Rita Lopes</div><div class="mk-handle" data-i18n="mk_replied">replied to you</div></div>
+                  <span class="mk-netdot bsky"></span>
+                  <span class="mk-time">1m</span>
+                </div>
+                <div class="mk-ptext" data-i18n="mk_n1">The new alt-text modal makes describing photos on mobile way easier!</div>
+              </div>
+              <div class="mk-post is-fresh" data-mk-ntype="like">
+                <div class="mk-phead">
+                  <div class="mk-av a4">D</div>
+                  <div class="mk-who"><div class="mk-name">Diogo Costa</div><div class="mk-handle" data-i18n="mk_liked">liked your post</div></div>
+                  <span class="mk-netdot masto"></span>
+                  <span class="mk-time">11m</span>
+                </div>
+                <div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_n2">Shipping v1.9.4 today — dedicated alt-text editor…</div>
+              </div>
+              <div class="mk-post is-fresh" data-mk-ntype="boost">
+                <div class="mk-phead">
+                  <div class="mk-av a3">T</div>
+                  <div class="mk-who"><div class="mk-name">Tiago Mendes</div><div class="mk-handle" data-i18n="mk_boosted">boosted your post</div></div>
+                  <span class="mk-netdot masto"></span>
+                  <span class="mk-time">24m</span>
+                </div>
+                <div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_p1">Reading the unified timeline feels so calm once cross-posts are merged automatically.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mk-col" id="mkDeckColProfile" hidden>
+            <div class="mk-col-h"><span class="mk-col-h-left" data-i18n="mk_profile">Profile</span><span class="col-h-sub" data-i18n="mk_accounts">2 accounts</span></div>
+            <div class="mk-col-b is-pad">
+              <div class="mk-acct-row"><span style="display:inline-flex;align-items:center;gap:7px"><span class="mk-netdot bsky"></span><span>@demo.bsky.social</span></span><span class="col-h-sub">430</span></div>
+              <div class="mk-acct-row"><span style="display:inline-flex;align-items:center;gap:7px"><span class="mk-netdot masto"></span><span>@demo@mastodon.social</span></span><span class="col-h-sub">545</span></div>
+              <div class="mk-post" style="margin-top:4px">
+                <div class="mk-name" data-i18n="mk_weekly">Weekly summary</div>
+                <div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_weekly_sub">14 posts · 62 likes · 9 replies across both networks.</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="mk-glass-arrow l" id="mkDeckPrevBtn" hidden aria-label="Scroll Deck left"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+          <button type="button" class="mk-glass-arrow r" id="mkDeckNextBtn" aria-label="Scroll Deck right"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+
+      <div class="demo-stage" id="previewSingle" hidden>
+        <div class="mk-single-wrap" aria-label="Single column mockup">
+          <div class="mk-rail">
+            <button type="button" class="mk-rail-btn is-on" data-mk-stab="timeline" title="Timeline"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+            <button type="button" class="mk-rail-btn" data-mk-stab="search" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+            <button type="button" class="mk-rail-btn" data-mk-stab="notifs" title="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+            <button type="button" class="mk-rail-btn" data-mk-stab="messages" title="Messages"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+            <button type="button" class="mk-rail-btn" data-mk-stab="profile" title="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></button>
+          </div>
+          <div class="mk-single">
+            <div class="mk-single-head">
+              <button type="button" class="mk-tab is-on" data-mk-stab="timeline">Timeline</button>
+              <button type="button" class="mk-tab" data-mk-stab="explore" data-i18n="mk_explore">Explore</button>
+              <button type="button" class="mk-tab" data-mk-stab="search" data-i18n="mk_search">Search</button>
+              <button type="button" class="mk-tab" data-mk-stab="saved" data-i18n="mk_saved">Saved</button>
+              <button type="button" class="mk-tab" data-mk-stab="notifs" data-i18n="mk_notifs">Notifications</button>
+              <button type="button" class="mk-tab" data-mk-stab="messages" data-i18n="mk_messages">Messages</button>
+              <button type="button" class="mk-tab" data-mk-stab="profile" data-i18n="mk_profile">Profile</button>
+            </div>
+
+            <div data-mk-spanel="timeline">
+              <div class="mk-single-compose">
+                <textarea class="mk-textarea-edit" style="min-height:46px" data-i18n-ph="mk_compose_ph" placeholder="What's on your mind?"></textarea>
+                <div class="mk-send-row">
+                  <div class="net-pills"><span class="pill is-on"><span class="pill-dot dot-sky"></span><span class="pill-dot dot-masto"></span><span data-i18n="mk_both">Both</span></span></div>
+                  <button type="button" class="mk-send-btn" data-i18n="mk_publish">Publish</button>
+                </div>
+              </div>
+              <div class="mk-post">
+                <div class="mk-phead">
+                  <div class="mk-av a1">M</div>
+                  <div class="mk-who"><div class="mk-name">Marta Sousa</div><div class="mk-handle">@marta.pt</div></div>
+                  <span class="mk-netpair"><span class="mk-netdot bsky"></span><span class="mk-netdot masto"></span></span>
+                  <span class="mk-time">2m</span>
+                </div>
+                <div class="mk-ptext" data-i18n="mk_p1">Reading the unified timeline feels so calm once cross-posts are merged automatically.</div>
               </div>
               <div class="mk-post">
                 <div class="mk-phead">
@@ -489,91 +648,36 @@ footer a{text-underline-offset:4px}
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="mk-col">
-            <div class="mk-col-h"><span class="mk-col-h-left"><span data-i18n="mk_notifs">Notifications</span> <span class="mk-badge">3</span></span><span class="col-h-sub" data-i18n="mk_mark_read">Mark read</span></div>
-            <div class="mk-tabs">
-              <span class="mk-tab is-on" data-i18n="mk_all">All</span>
-              <span class="mk-tab" data-i18n="mk_replies">Replies</span>
-              <span class="mk-tab" data-i18n="mk_likes">Likes</span>
-              <span class="mk-tab" data-i18n="mk_boosts">Boosts</span>
+            <div data-mk-spanel="explore" hidden>
+              <div class="mk-post"><div class="mk-name" data-i18n="mk_trending">Trending today</div><div class="mk-chip-row"><span class="mk-chip">#Fediverse</span><span class="mk-chip">#Bluesky</span><span class="mk-chip">#LocalFirst</span><span class="mk-chip">#OpenSource</span></div></div>
+              <div class="mk-post"><div class="mk-ptext" data-i18n="mk_explore_sub">Follow Bluesky custom feeds and Mastodon lists directly inside the same workspace.</div></div>
             </div>
-            <div class="mk-col-b">
-              <div class="mk-post is-fresh">
-                <div class="mk-phead">
-                  <div class="mk-av a2">R</div>
-                  <div class="mk-who"><div class="mk-name">Rita Lopes</div><div class="mk-handle" data-i18n="mk_replied">replied to you</div></div>
-                  <span class="mk-netdot bsky"></span>
-                  <span class="mk-time">1m</span>
-                </div>
-                <div class="mk-ptext" data-i18n="mk_n1">The new alt-text modal makes describing photos on mobile way easier!</div>
-              </div>
-              <div class="mk-post">
-                <div class="mk-phead">
-                  <div class="mk-av a4">D</div>
-                  <div class="mk-who"><div class="mk-name">Diogo Costa</div><div class="mk-handle" data-i18n="mk_liked">liked your post</div></div>
-                  <span class="mk-netdot masto"></span>
-                  <span class="mk-time">11m</span>
-                </div>
-                <div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_n2">Shipping v1.9.3 today — dedicated alt-text editor…</div>
-              </div>
-            </div>
-          </div>
-          <span class="mk-glass-arrow r" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        </div>
-      </div>
 
-      <div class="demo-stage" id="previewSingle" hidden>
-        <div class="mk-single-wrap" aria-label="Single column mockup">
-          <div class="mk-rail" aria-hidden="true">
-            <span class="mk-rail-btn is-on"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
-            <span class="mk-rail-btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-            <span class="mk-rail-btn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
-            <span class="mk-rail-btn"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-            <span class="mk-rail-btn"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-          </div>
-          <div class="mk-single">
-            <div class="mk-single-head">
-              <span class="mk-tab is-on">Timeline</span>
-              <span class="mk-tab" data-i18n="mk_explore">Explore</span>
-              <span class="mk-tab" data-i18n="mk_search">Search</span>
-              <span class="mk-tab" data-i18n="mk_saved">Saved</span>
-              <span class="mk-tab" data-i18n="mk_notifs">Notifications</span>
-              <span class="mk-tab" data-i18n="mk_messages">Messages</span>
-              <span class="mk-tab" data-i18n="mk_profile">Profile</span>
+            <div data-mk-spanel="search" hidden>
+              <div class="mk-search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="mk-search-input" data-i18n-ph="mk_search_ph" placeholder="Search posts, users or #hashtags…" /></div>
+              <div class="mk-chip-row"><span class="mk-chip">#Mastodon</span><span class="mk-chip">#IndieWeb</span><span class="mk-chip">#PWA</span></div>
             </div>
-            <div class="mk-single-compose">
-              <div class="mk-textarea" style="min-height:46px" data-i18n="mk_compose_ph">What's on your mind?</div>
-              <div class="mk-send-row">
-                <div class="net-pills"><span class="pill is-on"><span class="pill-dot dot-sky"></span><span class="pill-dot dot-masto"></span><span data-i18n="mk_both">Both</span></span></div>
-                <span class="mk-send-btn" data-i18n="mk_publish">Publish</span>
-              </div>
+
+            <div data-mk-spanel="saved" hidden>
+              <div class="mk-chip-row"><span class="mk-chip" data-i18n="mk_col_all">All · 12</span><span class="mk-chip" data-i18n="mk_col_read">Reading list · 5</span><span class="mk-chip" data-i18n="mk_col_ref">Tech · 7</span></div>
+              <div class="mk-post"><div class="mk-name" data-i18n="mk_link_t">Local-first social apps in 2027</div><div class="mk-handle">indieweb.org</div></div>
             </div>
-            <div class="mk-post">
-              <div class="mk-phead">
-                <div class="mk-av a1">M</div>
-                <div class="mk-who"><div class="mk-name">Marta Sousa</div><div class="mk-handle">@marta.pt</div></div>
-                <span class="mk-netpair"><span class="mk-netdot bsky"></span><span class="mk-netdot masto"></span></span>
-                <span class="mk-time">2m</span>
-              </div>
-              <div class="mk-ptext" data-i18n="mk_p1">Reading the unified timeline feels so calm once cross-posts are merged automatically.</div>
+
+            <div data-mk-spanel="notifs" hidden>
+              <div class="mk-post is-fresh"><div class="mk-phead"><div class="mk-av a2">R</div><div class="mk-who"><div class="mk-name">Rita Lopes</div><div class="mk-handle" data-i18n="mk_replied">replied to you</div></div><span class="mk-netdot bsky"></span><span class="mk-time">1m</span></div><div class="mk-ptext" data-i18n="mk_n1">The new alt-text modal makes describing photos on mobile way easier!</div></div>
+              <div class="mk-post"><div class="mk-phead"><div class="mk-av a4">D</div><div class="mk-who"><div class="mk-name">Diogo Costa</div><div class="mk-handle" data-i18n="mk_liked">liked your post</div></div><span class="mk-netdot masto"></span><span class="mk-time">11m</span></div></div>
             </div>
-            <div class="mk-post">
-              <div class="mk-phead">
-                <div class="mk-av a3">T</div>
-                <div class="mk-who"><div class="mk-name">Tiago Mendes</div><div class="mk-handle">@tiago.mastodon.social</div></div>
-                <span class="mk-edited" data-i18n="mk_edited">· Edited</span>
-                <span class="mk-time">18m</span>
-              </div>
-              <div class="mk-link-card">
-                <div class="mk-link-thumb" aria-hidden="true"></div>
-                <div class="mk-link-info">
-                  <span class="mk-link-dom">indieweb.org</span>
-                  <span class="mk-link-t" data-i18n="mk_link_t">Local-first social apps in 2027</span>
-                  <span class="mk-read" data-i18n="mk_read">Reader View</span>
-                </div>
-              </div>
+
+            <div data-mk-spanel="messages" hidden>
+              <div class="mk-dm-row"><div class="mk-av a2">R</div><div class="mk-who"><div class="mk-name">Rita Lopes <span class="mk-netdot bsky"></span></div><div class="mk-dm-snip" data-i18n="mk_dm1">Did you test the liquid glass pill on iOS?</div></div><span class="mk-time">4m</span></div>
+              <div class="mk-dm-row"><div class="mk-av a3">T</div><div class="mk-who"><div class="mk-name">Tiago Mendes <span class="mk-netdot masto"></span></div><div class="mk-dm-snip" data-i18n="mk_dm2">Love the new Deck scroll arrows!</div></div><span class="mk-time">1h</span></div>
+            </div>
+
+            <div data-mk-spanel="profile" hidden>
+              <div class="mk-acct-row"><span style="display:inline-flex;align-items:center;gap:7px"><span class="mk-netdot bsky"></span><span>@demo.bsky.social</span></span><span class="col-h-sub">430</span></div>
+              <div class="mk-acct-row"><span style="display:inline-flex;align-items:center;gap:7px"><span class="mk-netdot masto"></span><span>@demo@mastodon.social</span></span><span class="col-h-sub">545</span></div>
+              <div class="mk-post" style="margin-top:4px"><div class="mk-name" data-i18n="mk_weekly">Weekly summary</div><div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_weekly_sub">14 posts · 62 likes · 9 replies across both networks.</div></div>
             </div>
           </div>
         </div>
@@ -586,12 +690,12 @@ footer a{text-underline-offset:4px}
             <div class="mk-phone-top">
               <span class="mk-phone-brand">Masto<span style="color:#9AD4FF;margin-left:-3px">Sky</span></span>
               <span class="mk-phone-icons">
-                <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 1 1 0 4h-.09c-.64.07-1.15.49-1.41 1.09z"/></svg>
+                <button type="button" class="mk-phone-top-btn" data-mk-ptab="saved" aria-label="Saved"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+                <button type="button" class="mk-phone-top-btn" data-mk-ptab="profile" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 1 1 0 4h-.09c-.64.07-1.15.49-1.41 1.09z"/></svg></button>
               </span>
             </div>
 
-            <div class="mk-phone-body" id="mkPhoneFeed">
+            <div class="mk-phone-body" data-mk-ppanel="timeline">
               <div class="mk-post">
                 <div class="mk-phead">
                   <div class="mk-av a1">M</div>
@@ -600,11 +704,12 @@ footer a{text-underline-offset:4px}
                   <span class="mk-time">2m</span>
                 </div>
                 <div class="mk-ptext" data-i18n="mk_p1">Reading the unified timeline feels so calm once cross-posts are merged automatically.</div>
-                <div class="mk-phone-img"><span class="mk-phone-alt-chip">✓ ALT</span></div>
+                <div class="mk-phone-img"><button type="button" class="mk-phone-alt-chip" id="mkPhoneAltBtn">✓ ALT</button></div>
                 <div class="mk-acts">
-                  <span><svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5M4 12h11a4 4 0 0 1 4 4v1"/></svg>3</span>
-                  <span><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>5</span>
-                  <span><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>14</span>
+                  <button type="button" aria-label="Reply"><svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5M4 12h11a4 4 0 0 1 4 4v1"/></svg><span>3</span></button>
+                  <button type="button" class="is-boost" data-mk-toggle="boost" aria-label="Repost"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg><span data-count="5">5</span></button>
+                  <button type="button" class="is-like" data-mk-toggle="like" aria-label="Like"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg><span data-count="14">14</span></button>
+                  <button type="button" class="is-save" data-mk-toggle="save" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
                 </div>
               </div>
               <div class="mk-post">
@@ -624,46 +729,80 @@ footer a{text-underline-offset:4px}
               </div>
             </div>
 
-            <div class="mk-phone-body" id="mkPhoneNotifs" hidden>
-              <div class="mk-tabs" style="margin:0 -12px 4px;padding:0 8px">
-                <span class="mk-tab is-on" data-i18n="mk_all">All</span>
-                <span class="mk-tab" data-i18n="mk_replies">Replies</span>
-                <span class="mk-tab" data-i18n="mk_likes">Likes</span>
-                <span class="mk-tab" data-i18n="mk_boosts">Boosts</span>
+            <div class="mk-phone-body" data-mk-ppanel="search" hidden>
+              <div class="mk-search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="mk-search-input" data-i18n-ph="mk_search_ph" placeholder="Search posts, users or #hashtags…" /></div>
+              <div class="mk-name" style="margin-top:4px" data-i18n="mk_trending">Trending today</div>
+              <div class="mk-chip-row"><span class="mk-chip">#Fediverse</span><span class="mk-chip">#Bluesky</span><span class="mk-chip">#LocalFirst</span><span class="mk-chip">#PWA</span></div>
+              <div class="mk-post"><div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_explore_sub">Follow Bluesky custom feeds and Mastodon lists directly inside the same workspace.</div></div>
+            </div>
+
+            <div class="mk-phone-body" data-mk-ppanel="notifs" hidden>
+              <div class="mk-tabs" style="margin:0 -12px 4px;padding:0 6px" data-mk-filter-group="phone-notifs">
+                <button type="button" class="mk-tab is-on" data-mk-pnfilter="all" data-i18n="mk_all">All</button>
+                <button type="button" class="mk-tab" data-mk-pnfilter="reply" data-i18n="mk_replies">Replies</button>
+                <button type="button" class="mk-tab" data-mk-pnfilter="like" data-i18n="mk_likes">Likes</button>
+                <button type="button" class="mk-tab" data-mk-pnfilter="boost" data-i18n="mk_boosts">Boosts</button>
               </div>
-              <div class="mk-post is-fresh">
-                <div class="mk-phead">
-                  <div class="mk-av a2">R</div>
-                  <div class="mk-who"><div class="mk-name">Rita Lopes</div><div class="mk-handle" data-i18n="mk_replied">replied to you</div></div>
-                  <span class="mk-netdot bsky"></span>
-                  <span class="mk-time">1m</span>
-                </div>
+              <div class="mk-acct-row" style="padding:4px 0 6px"><span class="col-h-sub" id="mkPhoneUnreadTxt">3 unread</span><button type="button" class="mk-link-btn" id="mkPhoneMarkRead" data-i18n="mk_mark_read">Mark read</button></div>
+              <div class="mk-post is-fresh" data-mk-pntype="reply">
+                <div class="mk-phead"><div class="mk-av a2">R</div><div class="mk-who"><div class="mk-name">Rita Lopes</div><div class="mk-handle" data-i18n="mk_replied">replied to you</div></div><span class="mk-netdot bsky"></span><span class="mk-time">1m</span></div>
                 <div class="mk-ptext" data-i18n="mk_n1">The new alt-text modal makes describing photos on mobile way easier!</div>
               </div>
-              <div class="mk-post">
-                <div class="mk-phead">
-                  <div class="mk-av a4">D</div>
-                  <div class="mk-who"><div class="mk-name">Diogo Costa</div><div class="mk-handle" data-i18n="mk_liked">liked your post</div></div>
-                  <span class="mk-netdot masto"></span>
-                  <span class="mk-time">11m</span>
-                </div>
-                <div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_n2">Shipping v1.9.3 today — dedicated alt-text editor…</div>
+              <div class="mk-post is-fresh" data-mk-pntype="like">
+                <div class="mk-phead"><div class="mk-av a4">D</div><div class="mk-who"><div class="mk-name">Diogo Costa</div><div class="mk-handle" data-i18n="mk_liked">liked your post</div></div><span class="mk-netdot masto"></span><span class="mk-time">11m</span></div>
+                <div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_n2">Shipping v1.9.4 today — dedicated alt-text editor…</div>
+              </div>
+              <div class="mk-post is-fresh" data-mk-pntype="boost">
+                <div class="mk-phead"><div class="mk-av a3">T</div><div class="mk-who"><div class="mk-name">Tiago Mendes</div><div class="mk-handle" data-i18n="mk_boosted">boosted your post</div></div><span class="mk-netdot masto"></span><span class="mk-time">24m</span></div>
               </div>
             </div>
 
-            <span class="mk-phone-fab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+            <div class="mk-phone-body" data-mk-ppanel="messages" hidden>
+              <div class="mk-dm-row"><div class="mk-av a2">R</div><div class="mk-who"><div class="mk-name">Rita Lopes <span class="mk-netdot bsky"></span></div><div class="mk-dm-snip" data-i18n="mk_dm1">Did you test the liquid glass pill on iOS?</div></div><span class="mk-time">4m</span></div>
+              <div class="mk-dm-row"><div class="mk-av a3">T</div><div class="mk-who"><div class="mk-name">Tiago Mendes <span class="mk-netdot masto"></span></div><div class="mk-dm-snip" data-i18n="mk_dm2">Love the new Deck scroll arrows!</div></div><span class="mk-time">1h</span></div>
+              <div class="mk-dm-row"><div class="mk-av a4">D</div><div class="mk-who"><div class="mk-name">Diogo Costa <span class="mk-netdot bsky"></span></div><div class="mk-dm-snip" data-i18n="mk_dm3">Reader View works great on mobile.</div></div><span class="mk-time">3h</span></div>
+            </div>
+
+            <div class="mk-phone-body" data-mk-ppanel="saved" hidden>
+              <div class="mk-chip-row"><span class="mk-chip" data-i18n="mk_col_all">All · 12</span><span class="mk-chip" data-i18n="mk_col_read">Reading list · 5</span><span class="mk-chip" data-i18n="mk_col_ref">Tech · 7</span></div>
+              <div class="mk-post"><div class="mk-name" data-i18n="mk_link_t">Local-first social apps in 2027</div><div class="mk-handle">indieweb.org</div></div>
+              <div class="mk-post"><div class="mk-ptext" data-i18n="mk_p1">Reading the unified timeline feels so calm once cross-posts are merged automatically.</div></div>
+            </div>
+
+            <div class="mk-phone-body" data-mk-ppanel="profile" hidden>
+              <div class="mk-acct-row"><span style="display:inline-flex;align-items:center;gap:7px"><span class="mk-netdot bsky"></span><span>@demo.bsky.social</span></span><span class="col-h-sub">430</span></div>
+              <div class="mk-acct-row"><span style="display:inline-flex;align-items:center;gap:7px"><span class="mk-netdot masto"></span><span>@demo@mastodon.social</span></span><span class="col-h-sub">545</span></div>
+              <div class="mk-post" style="margin-top:4px"><div class="mk-name" data-i18n="mk_weekly">Weekly summary</div><div class="mk-ptext" style="color:var(--muted)" data-i18n="mk_weekly_sub">14 posts · 62 likes · 9 replies across both networks.</div></div>
+            </div>
+
+            <div class="mk-sheet-scrim" id="mkPhoneAltSheet" hidden>
+              <div class="mk-sheet">
+                <div class="mk-sheet-h"><span data-i18n="mk_alt_title">Alternative description (alt text)</span><button type="button" class="mk-link-btn" id="mkCloseAltSheet">✕</button></div>
+                <div class="mk-textarea" data-i18n="mk_alt_full">Full golden moon glowing over a calm night sky above rooftops in Lisbon.</div>
+              </div>
+            </div>
+
+            <div class="mk-sheet-scrim" id="mkPhoneComposeSheet" hidden>
+              <div class="mk-sheet">
+                <div class="mk-sheet-h"><span data-i18n="mk_compose_h">New post</span><button type="button" class="mk-link-btn" id="mkCloseComposeSheet">✕</button></div>
+                <textarea class="mk-textarea-edit" id="mkPhoneTextarea" maxlength="300" data-i18n-ph="mk_compose_ph" placeholder="What's on your mind?"></textarea>
+                <div class="mk-send-row"><span class="col-h-sub" id="mkPhoneCount">0 / 300</span><button type="button" class="mk-send-btn" id="mkPhonePublish" data-i18n="mk_publish">Publish</button></div>
+              </div>
+            </div>
+
+            <button type="button" class="mk-phone-fab" id="mkPhoneFab" aria-label="New post"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
             <div class="mk-phone-pill" role="tablist" aria-label="Mobile tabs preview">
-              <button type="button" class="mk-ptab is-on" data-mk-ptab="feed"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Timeline</span></button>
-              <button type="button" class="mk-ptab" data-mk-ptab="feed"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span data-i18n="mk_search">Search</span></button>
-              <button type="button" class="mk-ptab" data-mk-ptab="notifs"><span class="mk-ptab-badge">3</span><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span data-i18n="mk_notifs">Notifications</span></button>
-              <button type="button" class="mk-ptab" data-mk-ptab="feed"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="mk_messages">Messages</span></button>
-              <button type="button" class="mk-ptab" data-mk-ptab="feed"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span data-i18n="mk_profile">Profile</span></button>
+              <button type="button" class="mk-ptab is-on" data-mk-ptab="timeline"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Timeline</span></button>
+              <button type="button" class="mk-ptab" data-mk-ptab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span data-i18n="mk_search">Search</span></button>
+              <button type="button" class="mk-ptab" data-mk-ptab="notifs"><span class="mk-ptab-badge" id="mkPhoneNotifBadge">3</span><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span data-i18n="mk_notifs">Notifications</span></button>
+              <button type="button" class="mk-ptab" data-mk-ptab="messages"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="mk_messages">Messages</span></button>
+              <button type="button" class="mk-ptab" data-mk-ptab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span data-i18n="mk_profile">Profile</span></button>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <p class="preview-caption" data-i18n="prev_cap">Interactive mockups of MastoSky (v1.9.3): instant load, zero buffering — switch between Deck view, single-column desktop mode, and the iPhone PWA (tap Notifications inside the phone).</p>
+    <p class="preview-caption" data-i18n="prev_cap">Interactive mockups of MastoSky (v1.9.4): every tab, filter, compose sheet, reaction and ALT chip is clickable — no buffering or real account data.</p>
   </section>
 
   <section id="what">
@@ -777,9 +916,28 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
       prev_deck: "Deck columns (PC)",
       prev_single: "Single column (PC)",
       prev_mobile: "Mobile (iPhone PWA)",
-      prev_cap: "Interactive mockups of MastoSky (v1.9.3): instant load, zero buffering — switch between Deck view, single-column desktop mode, and the iPhone PWA (tap Notifications inside the phone).",
+      prev_cap: "Interactive mockups of MastoSky (v1.9.4): every tab, filter, compose sheet, reaction and ALT chip is clickable — no buffering or real account data.",
+      mk_drafts: "Drafts · 1",
+      mk_p2: "Quick tip: try filtering only Bluesky or Mastodon right from the tabs above.",
+      mk_boosted: "boosted your post",
+      mk_accounts: "2 accounts",
+      mk_weekly: "Weekly summary",
+      mk_weekly_sub: "14 posts · 62 likes · 9 replies across both networks.",
+      mk_trending: "Trending today",
+      mk_explore_sub: "Follow Bluesky custom feeds and Mastodon lists directly inside the same workspace.",
+      mk_search_ph: "Search posts, users or #hashtags…",
+      mk_col_all: "All · 12",
+      mk_col_read: "Reading list · 5",
+      mk_col_ref: "Tech · 7",
+      mk_dm1: "Did you test the liquid glass pill on iOS?",
+      mk_dm2: "Love the new Deck scroll arrows!",
+      mk_dm3: "Reader View works great on mobile.",
+      mk_alt_title: "Alternative description (alt text)",
+      mk_alt_full: "Full golden moon glowing over a calm night sky above rooftops in Lisbon.",
+      mk_posted: "Demo post sent!",
+      mk_unread: "{n} unread",
       mk_compose_h: "New post",
-      mk_compose_txt: "Shipping v1.9.3 today — dedicated alt-text editor, liquid glass mobile pill and smoother Deck scrolling.",
+      mk_compose_txt: "Shipping v1.9.4 today — dedicated alt-text editor, liquid glass mobile pill and smoother Deck scrolling.",
       mk_compose_ph: "What's on your mind?",
       mk_alt_preview: "Night sky over Lisbon rooftop…",
       mk_thread: "+ Thread",
@@ -801,7 +959,7 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
       mk_replied: "replied to you",
       mk_liked: "liked your post",
       mk_n1: "The new alt-text modal makes describing photos on mobile way easier!",
-      mk_n2: "Shipping v1.9.3 today — dedicated alt-text editor…",
+      mk_n2: "Shipping v1.9.4 today — dedicated alt-text editor…",
       mk_explore: "Explore",
       mk_search: "Search",
       mk_saved: "Saved",
@@ -864,9 +1022,28 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
       prev_deck: "Vista em colunas (Deck)",
       prev_single: "Coluna única (PC)",
       prev_mobile: "Telemóvel (PWA iOS)",
-      prev_cap: "Mockups interativos do MastoSky (v1.9.3): carregamento instantâneo — alterna entre a vista Deck, coluna única no PC e a PWA no iPhone (toca em Notificações dentro do telemóvel).",
+      prev_cap: "Mockups interativos do MastoSky (v1.9.4): todos os separadores, filtros, folha de compor, reações e chip ALT são clicáveis — sem buffering nem dados reais.",
+      mk_drafts: "Rascunhos · 1",
+      mk_p2: "Dica rápida: experimenta filtrar só Bluesky ou só Mastodon nos separadores acima.",
+      mk_boosted: "partilhou o teu post",
+      mk_accounts: "2 contas",
+      mk_weekly: "Resumo semanal",
+      mk_weekly_sub: "14 posts · 62 gostos · 9 respostas nas duas redes.",
+      mk_trending: "Em destaque hoje",
+      mk_explore_sub: "Acompanha feeds personalizados do Bluesky e listas do Mastodon no mesmo espaço.",
+      mk_search_ph: "Pesquisar posts, perfis ou #hashtags…",
+      mk_col_all: "Tudo · 12",
+      mk_col_read: "Leitura · 5",
+      mk_col_ref: "Tecnologia · 7",
+      mk_dm1: "Já testaste a cápsula liquid glass no iOS?",
+      mk_dm2: "Adorei as novas setas de scroll no Deck!",
+      mk_dm3: "O Reader View funciona muito bem no mobile.",
+      mk_alt_title: "Descrição alternativa (alt text)",
+      mk_alt_full: "Lua cheia dourada num céu noturno calmo sobre os telhados de Lisboa.",
+      mk_posted: "Post de demonstração enviado!",
+      mk_unread: "{n} não lidas",
       mk_compose_h: "Novo post",
-      mk_compose_txt: "Saiu a v1.9.3 — editor dedicado de alt-text, cápsula liquid glass no mobile e scroll mais fluido no Deck.",
+      mk_compose_txt: "Saiu a v1.9.4 — editor dedicado de alt-text, cápsula liquid glass no mobile e scroll mais fluido no Deck.",
       mk_compose_ph: "O que queres dizer?",
       mk_alt_preview: "Céu noturno sobre telhado em Lisboa…",
       mk_thread: "+ Fio",
@@ -888,7 +1065,7 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
       mk_replied: "respondeu-te",
       mk_liked: "gostou do teu post",
       mk_n1: "O novo modal de alt-text torna muito mais fácil descrever fotos no telemóvel!",
-      mk_n2: "Saiu a v1.9.3 — editor dedicado de alt-text…",
+      mk_n2: "Saiu a v1.9.4 — editor dedicado de alt-text…",
       mk_explore: "Em Alta",
       mk_search: "Pesquisa",
       mk_saved: "Guardados",
@@ -956,6 +1133,10 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
       var k = el.getAttribute("data-i18n");
       if (d[k] !== undefined) el.textContent = d[k];
     });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n-ph");
+      if (d[k] !== undefined) el.setAttribute("placeholder", d[k]);
+    });
     document.querySelectorAll("[data-i18n-fact]").forEach(function (el) {
       el.textContent = d.facts[+el.getAttribute("data-i18n-fact")];
     });
@@ -993,20 +1174,146 @@ python3 app.py --open</pre><button class="copy" type="button" data-i18n="copy">C
     });
   });
 
+  /* Mobile tabs (all 5 + saved shortcut) */
   document.querySelectorAll("[data-mk-ptab]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var target = btn.getAttribute("data-mk-ptab");
-      var feedEl = document.getElementById("mkPhoneFeed");
-      var notifEl = document.getElementById("mkPhoneNotifs");
-      if (feedEl && notifEl) {
-        feedEl.hidden = target !== "feed";
-        notifEl.hidden = target !== "notifs";
-      }
-      document.querySelectorAll("[data-mk-ptab]").forEach(function (b) {
-        b.classList.toggle("is-on", b === btn);
+      document.querySelectorAll("[data-mk-ppanel]").forEach(function (p) {
+        p.hidden = p.getAttribute("data-mk-ppanel") !== target;
+      });
+      document.querySelectorAll(".mk-ptab").forEach(function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-mk-ptab") === target);
+      });
+      document.querySelectorAll(".mk-phone-top-btn").forEach(function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-mk-ptab") === target);
       });
     });
   });
+
+  /* Single-column tabs & left rail */
+  document.querySelectorAll("[data-mk-stab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-mk-stab");
+      document.querySelectorAll("[data-mk-spanel]").forEach(function (p) {
+        p.hidden = p.getAttribute("data-mk-spanel") !== target;
+      });
+      document.querySelectorAll("[data-mk-stab]").forEach(function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-mk-stab") === target);
+      });
+    });
+  });
+
+  /* Deck timeline filters */
+  document.querySelectorAll("[data-mk-filter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var f = btn.getAttribute("data-mk-filter");
+      document.querySelectorAll("[data-mk-filter]").forEach(function (b) {
+        b.classList.toggle("is-on", b === btn);
+      });
+      document.querySelectorAll("#mkDeckTlBody .mk-post").forEach(function (p) {
+        var net = p.getAttribute("data-mk-net");
+        var isBoost = p.getAttribute("data-mk-boost") === "1";
+        var show = f === "all" || (f === "noboost" && !isBoost) || net === "both" || net === f;
+        p.hidden = !show;
+      });
+    });
+  });
+
+  /* Deck & Phone notification filters */
+  document.querySelectorAll("[data-mk-nfilter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var f = btn.getAttribute("data-mk-nfilter");
+      document.querySelectorAll("[data-mk-nfilter]").forEach(function (b) { b.classList.toggle("is-on", b === btn); });
+      document.querySelectorAll("#mkDeckNotifBody .mk-post").forEach(function (p) {
+        p.hidden = !(f === "all" || p.getAttribute("data-mk-ntype") === f);
+      });
+    });
+  });
+  document.querySelectorAll("[data-mk-pnfilter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var f = btn.getAttribute("data-mk-pnfilter");
+      document.querySelectorAll("[data-mk-pnfilter]").forEach(function (b) { b.classList.toggle("is-on", b === btn); });
+      document.querySelectorAll("[data-mk-pntype]").forEach(function (p) {
+        p.hidden = !(f === "all" || p.getAttribute("data-mk-pntype") === f);
+      });
+    });
+  });
+
+  /* Mark notifications as read */
+  var deckMarkBtn = document.getElementById("mkDeckMarkRead");
+  if (deckMarkBtn) deckMarkBtn.addEventListener("click", function () {
+    document.querySelectorAll("#mkDeckNotifBody .mk-post.is-fresh").forEach(function (p) { p.classList.remove("is-fresh"); });
+    var b = document.getElementById("mkDeckNotifBadge"); if (b) b.hidden = true;
+  });
+  var phoneMarkBtn = document.getElementById("mkPhoneMarkRead");
+  if (phoneMarkBtn) phoneMarkBtn.addEventListener("click", function () {
+    document.querySelectorAll("[data-mk-pntype].is-fresh").forEach(function (p) { p.classList.remove("is-fresh"); });
+    var b = document.getElementById("mkPhoneNotifBadge"); if (b) b.hidden = true;
+    var u = document.getElementById("mkPhoneUnreadTxt"); if (u) u.textContent = (T[lang].mk_unread || "{n} unread").replace("{n}", "0");
+  });
+
+  /* Deck target pills + live composer rings */
+  document.querySelectorAll("#mkDeckNetPills [data-mk-target]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("#mkDeckNetPills [data-mk-target]").forEach(function (b) { b.classList.toggle("is-on", b === btn); });
+    });
+  });
+  var dta = document.getElementById("mkDeckTextarea");
+  if (dta) {
+    var syncDeckRings = function () {
+      var n = dta.value.length;
+      var cb = document.getElementById("mkDeckCountB"), cm = document.getElementById("mkDeckCountM");
+      var rb = document.getElementById("mkDeckRingB"), rm = document.getElementById("mkDeckRingM");
+      if (cb) cb.textContent = n + "/300";
+      if (cm) cm.textContent = n + "/500";
+      if (rb) rb.setAttribute("stroke-dasharray", Math.min(50, Math.round(n / 300 * 50)) + " 50");
+      if (rm) rm.setAttribute("stroke-dasharray", Math.min(50, Math.round(n / 500 * 50)) + " 50");
+    };
+    dta.addEventListener("input", syncDeckRings);
+    syncDeckRings();
+  }
+  var deckPub = document.getElementById("mkDeckPublish");
+  if (deckPub) deckPub.addEventListener("click", function () {
+    var toast = document.getElementById("mkDeckToast");
+    if (toast) { toast.textContent = T[lang].mk_posted; setTimeout(function () { toast.textContent = ""; }, 2200); }
+  });
+
+  /* Deck edge arrows: swap between Compose+Timeline+Notifs and Timeline+Notifs+Profile */
+  var prevBtn = document.getElementById("mkDeckPrevBtn"), nextBtn = document.getElementById("mkDeckNextBtn");
+  var colCompose = document.getElementById("mkDeckColCompose"), colProfile = document.getElementById("mkDeckColProfile");
+  if (prevBtn && nextBtn && colCompose && colProfile) {
+    nextBtn.addEventListener("click", function () {
+      colCompose.hidden = true; colProfile.hidden = false;
+      nextBtn.hidden = true; prevBtn.hidden = false;
+    });
+    prevBtn.addEventListener("click", function () {
+      colCompose.hidden = false; colProfile.hidden = true;
+      prevBtn.hidden = true; nextBtn.hidden = false;
+    });
+  }
+
+  /* Interactive like / boost / bookmark toggles */
+  document.querySelectorAll("[data-mk-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var on = btn.classList.toggle("is-on");
+      var num = btn.querySelector("[data-count]");
+      if (num) num.textContent = String(parseInt(num.getAttribute("data-count"), 10) + (on ? 1 : 0));
+    });
+  });
+
+  /* Phone ALT chip & FAB compose sheet */
+  var altBtn = document.getElementById("mkPhoneAltBtn"), altSheet = document.getElementById("mkPhoneAltSheet"), closeAlt = document.getElementById("mkCloseAltSheet");
+  if (altBtn && altSheet) altBtn.addEventListener("click", function () { altSheet.hidden = false; });
+  if (closeAlt && altSheet) closeAlt.addEventListener("click", function () { altSheet.hidden = true; });
+  if (altSheet) altSheet.addEventListener("click", function (e) { if (e.target === altSheet) altSheet.hidden = true; });
+
+  var fab = document.getElementById("mkPhoneFab"), compSheet = document.getElementById("mkPhoneComposeSheet"), closeComp = document.getElementById("mkCloseComposeSheet");
+  var pta = document.getElementById("mkPhoneTextarea"), pcnt = document.getElementById("mkPhoneCount"), ppub = document.getElementById("mkPhonePublish");
+  if (fab && compSheet) fab.addEventListener("click", function () { compSheet.hidden = false; if (pta) pta.focus(); });
+  if (closeComp && compSheet) closeComp.addEventListener("click", function () { compSheet.hidden = true; });
+  if (compSheet) compSheet.addEventListener("click", function (e) { if (e.target === compSheet) compSheet.hidden = true; });
+  if (pta && pcnt) pta.addEventListener("input", function () { pcnt.textContent = pta.value.length + " / 300"; });
+  if (ppub && compSheet) ppub.addEventListener("click", function () { if (pta) pta.value = ""; if (pcnt) pcnt.textContent = "0 / 300"; compSheet.hidden = true; });
 
   document.querySelectorAll(".copy").forEach(function (copyBtn) {
     copyBtn.addEventListener("click", function () {

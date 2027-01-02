@@ -84,6 +84,21 @@
       color-scheme: light;
     }
 
+    .brand-logo-dark,
+    .brand-logo-light {
+      height: 40px;
+      width: auto;
+      margin-left: -2px;
+    }
+
+    @media (max-width: 767px) {
+      .brand-logo-dark,
+      .brand-logo-light {
+        height: 30px;
+        margin-left: -1px;
+      }
+    }
+
     .brand-logo-dark {
       display: none !important
     }
@@ -2106,6 +2121,29 @@
       gap: 2px;
       transform-origin: top left;
       animation: popIn .14s ease-out
+    }
+
+    .emoji-ac-menu {
+      min-width: 210px;
+      max-width: 280px;
+      max-height: 248px;
+    }
+
+    .emoji-ac-glyph {
+      font-size: 18px;
+      line-height: 1;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .emoji-ac-code {
+      font-size: var(--fs-xs);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .mention-ac-item {

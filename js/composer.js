@@ -4369,32 +4369,122 @@
       ctx.restore();
     }
 
+    function isCardVideoMedia(m) {
+      if (!m) return false;
+      const tp = String(m.type || "").toLowerCase();
+      if (tp === "video" || tp === "gifv") return true;
+      return /\.(m3u8|mp4|webm|mov)(?:[?#]|$)/i.test(String(m.url || ""));
+    }
+
+    function getCardMediaImgSrc(m) {
+      if (!m) return "";
+      if (m.type === "external" || isCardVideoMedia(m)) {
+        return m.thumb || m.poster || m.preview_url || "";
+      }
+      return m.url || m.thumb || "";
+    }
+
+    function drawVideoPlayOverlay(ctx, x, y, w, h) {
+      const r = Math.min(44, Math.max(24, Math.round(Math.min(w, h) * 0.14)));
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(8, 12, 24, 0.72)";
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, Math.round(r * 0.08));
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.stroke();
+
+      const tri = r * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(cx - tri * 0.65, cy - tri);
+      ctx.lineTo(cx + tri * 1.15, cy);
+      ctx.lineTo(cx - tri * 0.65, cy + tri);
+      ctx.closePath();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.restore();
+    }
+
     async function drawMediaGrid(ctx, mediaList, boxX, boxY, boxW, boxH, preloadedImgs = null, isLight = false) {
       const count = Math.min(mediaList.length, 4);
       const gap = 12;
       const radius = 18;
 
       const loadedImgs = preloadedImgs || await Promise.all(
-        mediaList.slice(0, count).map(m => {
-          const src = (m.type === "external") ? m.thumb : (m.url || m.thumb);
-          return loadImgSafe(src);
-        })
+        mediaList.slice(0, count).map(m => loadImgSafe(getCardMediaImgSrc(m)))
       );
 
       if (count === 1) {
         const m0 = mediaList[0];
+        const isVid = isCardVideoMedia(m0);
         if (loadedImgs[0]) {
           if (m0.type === "external") {
             drawExternalPreviewFrame(ctx, loadedImgs[0], boxX, boxY, boxW, boxH, radius, m0, isLight);
           } else {
-            // Para imagens normais (fotografias/posters) usa "contain" com moldura suave para evitar cortes
-            drawRoundedImage(ctx, loadedImgs[0], boxX, boxY, boxW, boxH, radius, "contain", isLight);
+            // Para imagens normais (fotografias/posters): ajusta a moldura à proporção real sem barras laterais vazias
+            const img0 = loadedImgs[0];
+            const nw = img0.naturalWidth || img0.width || 1;
+            const nh = img0.naturalHeight || img0.height || 1;
+            const ratio = nw / nh;
+            let drawW = boxW;
+            let drawH = boxH;
+            if (nw / nh > boxW / boxH) {
+              drawH = Math.round(boxW / ratio);
+            } else {
+              drawW = Math.round(boxH * ratio);
+            }
+            const drawX = Math.round(boxX + (boxW - drawW) / 2);
+            const drawY = Math.round(boxY + (boxH - drawH) / 2);
+
+            if (ratio < 0.62 && boxW - drawW > 80) {
+              // Fundo desfocado muito subtil apenas para screenshots extremamente altos
+              ctx.save();
+              ctx.beginPath();
+              ctx.roundRect(boxX, boxY, boxW, boxH, radius);
+              ctx.clip();
+              ctx.globalAlpha = isLight ? 0.18 : 0.26;
+              try { ctx.filter = "blur(26px)"; } catch (_) { }
+              const scaleCover = Math.max(boxW / nw, boxH / nh) * 1.15;
+              const cw = nw * scaleCover;
+              const ch = nh * scaleCover;
+              ctx.drawImage(img0, boxX + (boxW - cw) / 2, boxY + (boxH - ch) / 2, cw, ch);
+              ctx.restore();
+            }
+
+            ctx.save();
+            ctx.shadowColor = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(0, 0, 0, 0.42)";
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetY = 8;
+            ctx.beginPath();
+            ctx.roundRect(drawX, drawY, drawW, drawH, radius);
+            ctx.fillStyle = isLight ? "#FFFFFF" : "#0A0E1B";
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(drawX, drawY, drawW, drawH, radius);
+            ctx.clip();
+            ctx.drawImage(img0, drawX, drawY, drawW, drawH);
+            if (isVid) drawVideoPlayOverlay(ctx, drawX, drawY, drawW, drawH);
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.roundRect(drawX, drawY, drawW, drawH, radius);
+            ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.12)" : "rgba(255, 255, 255, 0.14)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
           }
         } else {
           if (m0.type === "external") {
             drawRichLinkCard(ctx, boxX, boxY, boxW, boxH, radius, m0, isLight);
+          } else if (isVid) {
+            drawMediaFallback(ctx, boxX, boxY, boxW, boxH, radius, currentLang === "en" ? "Video attached" : "Vídeo anexado", isLight);
           } else {
-            drawMediaFallback(ctx, boxX, boxY, boxW, boxH, radius, "🖼️ Imagem", isLight);
+            drawMediaFallback(ctx, boxX, boxY, boxW, boxH, radius, currentLang === "en" ? "Image" : "Imagem", isLight);
           }
         }
       } else if (count === 2) {
@@ -4530,10 +4620,7 @@
     async function preloadCardMediaImgs(mediaList) {
       if (!mediaList || !mediaList.length) return [];
       return Promise.all(
-        mediaList.slice(0, 4).map(m => {
-          const src = (m.type === "external") ? m.thumb : (m.url || m.thumb);
-          return loadImgSafe(src);
-        })
+        mediaList.slice(0, 4).map(m => loadImgSafe(getCardMediaImgSrc(m)))
       );
     }
 
@@ -4563,8 +4650,22 @@
       if (qMediaList.length) {
         if (qMediaList.length === 1 && qMediaList[0].type === "external") {
           qMediaH = (qImgs && qImgs[0]) ? 290 : 155;
+        } else if (qMediaList.length === 1 && qImgs && qImgs[0]) {
+          const img0 = qImgs[0];
+          const nw = img0.naturalWidth || img0.width || 1;
+          const nh = img0.naturalHeight || img0.height || 1;
+          const ratio = nw / nh;
+          if (ratio >= 1.6) {
+            qMediaH = Math.min(440, Math.max(240, Math.round(innerW / ratio)));
+          } else if (ratio >= 1.15) {
+            qMediaH = Math.min(520, Math.round(innerW / ratio));
+          } else if (ratio >= 0.85) {
+            qMediaH = Math.min(640, Math.round(innerW / ratio));
+          } else {
+            qMediaH = Math.min(820, Math.max(420, Math.round(innerW / Math.max(0.75, ratio))));
+          }
         } else {
-          qMediaH = 240;
+          qMediaH = 340;
         }
       }
       const quoteH = pad * 2 + headH + 10 + textH + (qMediaH > 0 ? 12 + qMediaH : 0);
@@ -4720,9 +4821,11 @@
             // Quase quadrado (1:1)
             mediaH = 620;
           } else {
-            // Retrato / Cartaz vertical (ex: 4:5, 2:3, 9:16)
-            mediaH = Math.min(760, Math.max(520, Math.round(availW / Math.max(0.68, ratio))));
+            // Retrato / Cartaz vertical (ex: 4:5, 2:3, 9:16) — teto maior para manter boa leitura sem cortar
+            mediaH = Math.min(1050, Math.max(560, Math.round(availW / Math.max(0.72, ratio))));
           }
+        } else if (mediaList.length === 1 && isCardVideoMedia(mediaList[0]) && !preloadedImgs[0]) {
+          mediaH = 120;
         } else {
           mediaH = 430;
         }
@@ -4985,7 +5088,7 @@
       }
 
       // 11. Rodapé com a marca MastoSky à direita (canto inferior esquerdo livre para o badge ALT)
-      const logoImg = await loadImgSafe(isLight ? "/brand/logo-lockup-light.svg?v=2" : "/brand/logo-lockup-dark.svg?v=2");
+      const logoImg = await loadImgSafe(isLight ? "/brand/logo-lockup-light.svg?v=3" : "/brand/logo-lockup-dark.svg?v=3");
       const logoW = 146;
       const logoH = 33;
       const logoX = cardX + cardW - logoW;

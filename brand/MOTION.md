@@ -46,8 +46,8 @@ Sistema de movimento editorial para a identidade MastoSky, construído inteirame
 | `logo-mark-dark-animated.svg` | `0 0 160 120` | Símbolo animado para fundos escuros |
 | `logo-mark-light-animated.svg` | `0 0 160 120` | Símbolo animado para fundos claros |
 | `logo-mark-mono-animated.svg` | `0 0 160 120` | Símbolo monocromático (`currentColor`) |
-| `logo-lockup-dark-animated.svg` | `0 0 530 120` | Logótipo completo para cabeçalho escuro |
-| `logo-lockup-light-animated.svg` | `0 0 530 120` | Logótipo completo para cabeçalho claro |
+| `logo-lockup-dark-animated.svg` | `0 0 436 108` | Logótipo completo para cabeçalho escuro |
+| `logo-lockup-light-animated.svg` | `0 0 436 108` | Logótipo completo para cabeçalho claro |
 | `star-badge-animated.svg` | `0 0 24 24` | Estrela dourada isolada animada |
 | `social-card-pt-animated.svg` | `1200×630` | Cartão editorial animado (PT) |
 | `social-card-en-animated.svg` | `1200×630` | Cartão editorial animado (EN) |

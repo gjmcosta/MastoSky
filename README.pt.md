@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="brand/social-card-pt.png?v=1.9.3" alt="MastoSky" width="600">
+  <img src="brand/social-card-pt.png?v=1.9.4" alt="MastoSky" width="600">
 </p>
 
 # MastoSky
@@ -42,6 +42,7 @@ Página do projeto: **[gjmcosta.github.io/MastoSky](https://gjmcosta.github.io/M
 ### IA Opcional e Pegada Técnica
 - **Alt-Text e Tradução com IA (opcional):** Gera descrições acessíveis (WCAG) para imagens e traduz posts ou notificações inline usando **Ollama** (100% local), **Google Gemini** (camada gratuita) ou qualquer API compatível com **OpenAI**.
 - **Zero Dependências em Runtime:** O backend usa apenas a biblioteca padrão do Python 3 (`app.py`); o frontend é HTML, CSS e JS puros e modularizados (`index.html`, `app.css` e `js/*.js`). Sem `pip install`, sem Node.js.
+- **Novo Wordmark Bold, Autocomplete de Emojis, Cross-post Vertical/Vídeo e Mockups Clicáveis (v1.9.4):** Branding unificado na app, builds mobile, docs e cartões sociais/OG `1200×630` regenerados com o novo wordmark `MastoSky` (`40px` desktop / `30px` mobile); autocomplete de emojis por `:shortcode` (PT/EN) no compositor, fios, edição e DMs; melhoria nos cartões de cross-post verticais, citações com imagem e vídeos (miniatura real + botão *Play*); e todos os menus clicáveis nos mockups do GitHub Pages.
 - **Cápsula Liquid Glass Mobile, Scroll Deck macOS e Mockups do Site (v1.9.3):** Transformada a barra inferior mobile numa cápsula flutuante em *Liquid Glass* com *auto-hide* sincronizado no scroll (destaque ativo limpo sem cortar `Notificações`), adicionado `overscroll-behavior-x: none/contain` e setas laterais em *Liquid Glass* no fundo do Deck para navegação fluida no trackpad do macOS, e substituídos os vídeos antigos (`~2.9 MB`) do site GitHub Pages por mockups interativos em HTML/CSS.
 - **Editor Dedicado de Alt-Text e Auto-Resize (v1.9.2):** Adicionado modal dedicado de alt-text (`#altTextModalOverlay`) para imagens e vídeos no compositor e fios, com pré-visualização ampliada, `textarea` multi-linha, contador de carateres, geração com IA (`#i-sparkles`) e atalhos `Cmd/Ctrl+Enter` / `Escape`; substituídos os `<input>` apertados por gatilhos clicáveis compactos; `#editPostMediaAlts` atualizado para `textarea` com auto-resize (`16px` em mobile para evitar zoom automático no iOS).
 - **Coerência Deck, Coluna Única e Mobile (v1.9.1):** Corrigido o corte residual de `2px` nos chips de rede das notificações mobile, achatadas as publicações agendadas no Deck com rótulos curtos e `tabular-nums`, simplificada a barra lateral desktop para 8 botões essenciais sempre visíveis com seta `Ir para o topo` suave, e achatadas a Timeline e as Notificações em Coluna Única.

@@ -2500,14 +2500,254 @@
       }, 240);
     }
 
+    /* Autocomplete de emojis por :shortcode (EN + PT) */
+    const EMOJI_SHORTCODES = [
+      ["😄", "smile", "sorrir feliz alegre"],
+      ["😁", "grin", "sorriso dentes"],
+      ["😂", "joy", "rir riso chorar"],
+      ["🤣", "rofl", "gargalhada rir"],
+      ["😊", "blush", "corar simpatico"],
+      ["🙂", "slight_smile", "ok leve sorriso"],
+      ["😉", "wink", "piscar olho"],
+      ["😍", "heart_eyes", "apaixonado amor"],
+      ["🥰", "love", "carinho amor"],
+      ["😘", "kiss", "beijo"],
+      ["😎", "cool", "oculos fixe"],
+      ["🤩", "star_struck", "estrelas uau"],
+      ["🥳", "party", "festa parabens"],
+      ["🤔", "thinking", "pensar duvida"],
+      ["🧐", "monocle", "analisar"],
+      ["🤨", "raised_eyebrow", "suspeito"],
+      ["😅", "sweat_smile", "alivio nervoso"],
+      ["😮", "open_mouth", "surpresa uau"],
+      ["😱", "scream", "susto medo"],
+      ["😢", "cry", "triste chorar"],
+      ["😭", "sob", "chorar muito"],
+      ["😡", "angry", "zangado raiva"],
+      ["😴", "sleep", "sono dormir"],
+      ["🤯", "mind_blown", "explodir cabeca"],
+      ["🙃", "upside_down", "ironia"],
+      ["🫠", "melting", "derreter"],
+      ["🙏", "pray", "obrigado porfavor"],
+      ["👏", "clap", "palmas aplausos"],
+      ["🙌", "raised_hands", "yay festa"],
+      ["👍", "thumbsup", "bom sim fixa +1"],
+      ["👎", "thumbsdown", "nao mau -1"],
+      ["👌", "ok_hand", "ok perfeito"],
+      ["✌️", "victory", "paz"],
+      ["🤞", "crossed_fingers", "sorte dedos"],
+      ["🤝", "handshake", "acordo aperto"],
+      ["💪", "muscle", "forca"],
+      ["👋", "wave", "ola adeus"],
+      ["👀", "eyes", "olhos ver"],
+      ["🧠", "brain", "cerebro ideia"],
+      ["❤️", "heart", "coracao amor red"],
+      ["💜", "purple_heart", "coracao roxo"],
+      ["💙", "blue_heart", "coracao azul"],
+      ["💚", "green_heart", "coracao verde"],
+      ["🧡", "orange_heart", "coracao laranja"],
+      ["💛", "yellow_heart", "coracao amarelo"],
+      ["🖤", "black_heart", "coracao preto"],
+      ["🤍", "white_heart", "coracao branco"],
+      ["💔", "broken_heart", "coracao partido"],
+      ["🔥", "fire", "fogo chama hot"],
+      ["✨", "sparkles", "brilho estrelas"],
+      ["⭐", "star", "estrela"],
+      ["🌟", "glowing_star", "estrela brilho"],
+      ["⚡", "zap", "raio rapido"],
+      ["💡", "bulb", "ideia luz"],
+      ["🎉", "tada", "festa confete parabens"],
+      ["🚀", "rocket", "foguete lancar"],
+      ["✅", "check", "certo feito ok"],
+      ["❌", "cross", "erro nao x"],
+      ["⚠️", "warning", "aviso alerta"],
+      ["ℹ️", "info", "informacao"],
+      ["📌", "pin", "fixar"],
+      ["🔗", "link", "ligacao"],
+      ["📷", "camera", "foto imagem"],
+      ["🎬", "clapper", "video filme"],
+      ["🎵", "music", "musica som"],
+      ["🎧", "headphones", "auscultadores"],
+      ["📚", "books", "livros ler"],
+      ["💻", "laptop", "computador codigo"],
+      ["📱", "phone", "telemovel mobile"],
+      ["🤖", "robot", "ia bot"],
+      ["🔒", "lock", "privado seguro"],
+      ["🔓", "unlock", "aberto"],
+      ["🌍", "earth", "mundo terra"],
+      ["☀️", "sun", "sol bomdia"],
+      ["🌙", "moon", "lua noite"],
+      ["🌈", "rainbow", "arcoiris"],
+      ["☔", "rain", "chuva"],
+      ["❄️", "snow", "neve frio"],
+      ["🌊", "wave_water", "mar onda"],
+      ["☕", "coffee", "cafe"],
+      ["🍵", "tea", "cha"],
+      ["🍺", "beer", "cerveja"],
+      ["🍷", "wine", "vinho"],
+      ["🍕", "pizza", "comida"],
+      ["🍰", "cake", "bolo"],
+      ["🐱", "cat", "gato"],
+      ["🐶", "dog", "cao"],
+      ["🦋", "butterfly", "borboleta bluesky"],
+      ["🐘", "elephant", "elefante mastodon"],
+      ["🦊", "fox", "raposa"],
+      ["🦉", "owl", "mocho"],
+      ["🌱", "seedling", "planta crescer"],
+      ["🇵🇹", "portugal", "pt bandeira"],
+      ["🇪🇺", "eu", "europa"],
+      ["🇬🇧", "uk", "reino unido"],
+      ["🇺🇸", "us", "eua"],
+      ["🇧🇷", "brasil", "br"],
+      ["💯", "100", "cem perfeito"],
+      ["➕", "plus", "mais"],
+      ["💬", "speech", "conversa mensagem"],
+      ["🧵", "thread", "fio"]
+    ];
+
+    const emojiAcState = {
+      ta: null,
+      start: 0,
+      end: 0,
+      items: [],
+      activeIdx: 0
+    };
+
+    function closeEmojiAc() {
+      const menu = $("emojiAcMenu");
+      if (menu) menu.hidden = true;
+      emojiAcState.ta = null;
+      emojiAcState.items = [];
+      emojiAcState.activeIdx = 0;
+    }
+
+    function positionEmojiAcMenu(ta) {
+      const menu = $("emojiAcMenu");
+      if (!menu || !ta) return;
+      const r = ta.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - r.bottom;
+      menu.style.left = Math.max(8, Math.min(window.innerWidth - 230, r.left)) + "px";
+      if (spaceBelow >= 210 || spaceBelow >= r.top) {
+        menu.style.top = Math.min(window.innerHeight - 16, r.bottom + 4) + "px";
+        menu.style.bottom = "auto";
+      } else {
+        menu.style.bottom = (window.innerHeight - r.top + 4) + "px";
+        menu.style.top = "auto";
+      }
+    }
+
+    function renderEmojiAcMenu() {
+      const menu = $("emojiAcMenu");
+      if (!menu) return;
+      if (!emojiAcState.ta || !emojiAcState.items.length) {
+        menu.hidden = true;
+        return;
+      }
+      menu.replaceChildren();
+      emojiAcState.items.forEach((entry, idx) => {
+        const btn = el("button", "mention-ac-item" + (idx === emojiAcState.activeIdx ? " active" : ""));
+        btn.type = "button";
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", idx === emojiAcState.activeIdx ? "true" : "false");
+        const glyph = el("span", "emoji-ac-glyph", entry[0]);
+        const code = el("span", "emoji-ac-code", ":" + entry[1] + ":");
+        btn.append(glyph, code);
+        btn.onmousedown = (e) => {
+          e.preventDefault();
+          insertEmojiAc(idx);
+        };
+        menu.append(btn);
+      });
+      positionEmojiAcMenu(emojiAcState.ta);
+      menu.hidden = false;
+    }
+
+    function insertEmojiAc(idx) {
+      const ta = emojiAcState.ta;
+      const entry = emojiAcState.items[idx];
+      if (!ta || !entry) return;
+      const val = ta.value;
+      const before = val.slice(0, emojiAcState.start);
+      const after = val.slice(emojiAcState.end);
+      const insertText = entry[0];
+      ta.value = before + insertText + after;
+      const caret = before.length + insertText.length;
+      ta.focus();
+      try { ta.setSelectionRange(caret, caret); } catch (_) { }
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+      closeEmojiAc();
+    }
+
+    function updateEmojiAutocomplete(ta) {
+      if (!ta) return;
+      const caret = typeof ta.selectionStart === "number" ? ta.selectionStart : ta.value.length;
+      const before = ta.value.slice(0, caret);
+      const m = before.match(/(^|[\s([{"']):([a-zA-Z0-9_+-]{1,24})$/);
+      if (!m) {
+        closeEmojiAc();
+        return;
+      }
+      const query = m[2].toLowerCase();
+      const matches = [];
+      for (const entry of EMOJI_SHORTCODES) {
+        const name = entry[1];
+        const aliases = entry[2] || "";
+        if (name.startsWith(query)) {
+          matches.unshift(entry);
+        } else if (name.includes(query) || aliases.includes(query)) {
+          matches.push(entry);
+        }
+      }
+      if (!matches.length) {
+        closeEmojiAc();
+        return;
+      }
+      closeMentionAc();
+      emojiAcState.ta = ta;
+      emojiAcState.start = caret - m[2].length - 1;
+      emojiAcState.end = caret;
+      emojiAcState.items = matches.slice(0, 8);
+      emojiAcState.activeIdx = 0;
+      renderEmojiAcMenu();
+    }
+
     document.addEventListener("input", (e) => {
       const tEl = e.target;
       if (tEl && (tEl.id === "text" || tEl.classList.contains("thread-textarea"))) {
         updateMentionAutocomplete(tEl);
+        updateEmojiAutocomplete(tEl);
+      } else if (tEl && (tEl.id === "editPostText" || tEl.id === "convoInput" || tEl.id === "newConvoText")) {
+        updateEmojiAutocomplete(tEl);
       }
     });
 
     document.addEventListener("keydown", (e) => {
+      const eMenu = $("emojiAcMenu");
+      if (eMenu && !eMenu.hidden && emojiAcState.items.length) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          e.stopPropagation();
+          emojiAcState.activeIdx = (emojiAcState.activeIdx + 1) % emojiAcState.items.length;
+          renderEmojiAcMenu();
+          return;
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          e.stopPropagation();
+          emojiAcState.activeIdx = (emojiAcState.activeIdx - 1 + emojiAcState.items.length) % emojiAcState.items.length;
+          renderEmojiAcMenu();
+          return;
+        } else if (e.key === "Enter" || e.key === "Tab") {
+          e.preventDefault();
+          e.stopPropagation();
+          insertEmojiAc(emojiAcState.activeIdx);
+          return;
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closeEmojiAc();
+          return;
+        }
+      }
       const menu = $("mentionAcMenu");
       if (!menu || menu.hidden || !mentionAcState.items.length) return;
       if (e.key === "ArrowDown") {
@@ -2535,6 +2775,10 @@
       const menu = $("mentionAcMenu");
       if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== mentionAcState.ta) {
         closeMentionAc();
+      }
+      const eMenu = $("emojiAcMenu");
+      if (eMenu && !eMenu.hidden && !eMenu.contains(e.target) && e.target !== emojiAcState.ta) {
+        closeEmojiAc();
       }
     });
 

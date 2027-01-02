@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
 > **Data de atualização:** 2 de Janeiro de 2027  
-> **Versão:** v1.9.3  
+> **Versão:** v1.9.4  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 235 testes no total (`python3 -m unittest discover -s tests -v` — 232 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -415,6 +415,11 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Cápsula mobile *liquid glass* (`app.css`, `js/composer.js`, `tests/test_app.py`):* `.side-nav-inner` transformada em cápsula flutuante (`border-radius: 999px`, `blur(16px) saturate(165%)`) com *auto-hide* sincronizado no *scroll down* / reabre no *scroll up* e ao chegar ao fundo (`nearBottom`), destaque ativo limpo por cor `--accent` + ícone `stroke-width: 2.2` (sem fundo oval nem truncamento `...` em `Notificações`) e badge ligeiramente afastado do sino.
   - *Scroll horizontal Deck no macOS (`app.css`, `index.html`, `js/composer.js`, `js/features.js`, `js/i18n.js`):* `overscroll-behavior-x: none/contain` contra gestos Back/Forward acidentais, removido `scroll-snap-type: x proximity` no desktop (mantido no iPad), barra horizontal mais legível no hover e setas laterais flutuantes em *liquid glass* (`bottom: 24px`).
   - *Site GitHub Pages (`docs/index.html`):* removidos os 3 vídeos antigos (`demo-*.mp4`, `~2.9 MB`) e substituídos por 3 mockups HTML/CSS interativos instantâneos em PT/EN (Deck, Coluna Única e iPhone PWA).
+- **Novo Wordmark Bold, Emoji Autocomplete, Cross-post Vertical/Vídeo & Mockups Clicáveis (v1.9.4 — 2 Jan 2027):**
+  - *Branding unificado (`brand/`, `docs/`, `index.html`, `app.css`, `js/composer.js`, `mobile/`):* novo lockup `MastoSky` com tipografia real Bold `700`, *kerning* natural, `viewBox="0 0 436 108"`, estrela do olho reforçada (`+12%`), altura `40px` desktop / `30px` mobile, cache-buster `?v=3` (e `?v=1.9.4` em favicons/cards), novos `social-card-en.png`, `social-card-pt.png` e `docs/og-card.png` (`1200×630`) regenerados com o ícone B2 + novo wordmark.
+  - *Autocomplete de emojis (`index.html`, `app.css`, `js/features.js`):* menu `#emojiAcMenu` acionado por `:` (ex.: `:smi`, `:fogo`, `:rocket`) no compositor, fios, edição e DMs, com pesquisa EN/PT, navegação por teclado (`↑`/`↓`, `Enter`/`Tab`, `Escape`) e zero dependências externas.
+  - *Cartões de cross-post (`js/composer.js`):* imagens verticais únicas com teto até `1050px` e moldura ajustada à proporção real (fundo *blur* sutil apenas em extremos `< 0.62`); citações com altura proporcional real (`qMediaH` até `640px`/`820px` em vez de `240px` fixo); vídeos carregam a miniatura real (`m.thumb`/`m.poster`) com botão *Play* sobreposto e fallback limpo `"Vídeo anexado"`.
+  - *Site GitHub Pages (`docs/index.html`):* todos os separadores, filtros, folha de compor, reações e chip `✓ ALT` totalmente clicáveis nos 3 mockups (Deck, Coluna Única e iPhone PWA).
 
 ---
 
