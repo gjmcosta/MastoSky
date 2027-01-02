@@ -1,7 +1,7 @@
 # 🚀 MastoSky — Relatório de Progresso e Estado do Projeto (PROGRESS.md)
 
-> **Data de atualização:** 1 de Janeiro de 2027  
-> **Versão:** v1.9.2  
+> **Data de atualização:** 2 de Janeiro de 2027  
+> **Versão:** v1.9.3  
 > **Repositório:** `gjmcosta/MastoSky` (Branch: `main`)  
 > **Testes Automatizados:** 235 testes no total (`python3 -m unittest discover -s tests -v` — 232 offline aprovados + 3 que requerem DNS/loopback ativo)
 
@@ -411,6 +411,10 @@ O **MastoSky** é um cliente web local-first unificado para **Bluesky** e **Mast
   - *Compositor e fios (`index.html`, `js/composer.js`, `js/feeds.js`, `js/core.js`, `js/i18n.js`, `app.css`):* novo modal `#altTextModalOverlay` com pré-visualização ampliada (imagem ou vídeo), `<textarea>` multi-linha (`2000` carateres) com contador, botão **Gerar com IA** (`#i-sparkles`), atalhos `Cmd/Ctrl+Enter` e `Escape`, e gatilhos compactos `.prev-alt-trigger` nos cartões (em vez de `<input>` apertados).
   - *Ícone SVG:* substituído o emoji `✨` nos cartões de imagem por `#i-sparkles` (`.prev-ai-quick-btn`), mantendo `.prev-ai-btn` e compatibilidade com geração automática.
   - *Modal de edição de publicação (`js/features.js`, `app.css`):* `#editPostMediaAlts` migrado de `<input>` de linha única para `<textarea rows="2">` com `autoResizeEditAlt()` até `160px` (`font-size: 16px` em `< 768px` para evitar zoom automático no iOS).
+- **Liquid Glass Mobile Pill, Scroll Deck macOS & Mockups do Site (v1.9.3 — 2 Jan 2027):**
+  - *Cápsula mobile *liquid glass* (`app.css`, `js/composer.js`, `tests/test_app.py`):* `.side-nav-inner` transformada em cápsula flutuante (`border-radius: 999px`, `blur(16px) saturate(165%)`) com *auto-hide* sincronizado no *scroll down* / reabre no *scroll up* e ao chegar ao fundo (`nearBottom`), destaque ativo limpo por cor `--accent` + ícone `stroke-width: 2.2` (sem fundo oval nem truncamento `...` em `Notificações`) e badge ligeiramente afastado do sino.
+  - *Scroll horizontal Deck no macOS (`app.css`, `index.html`, `js/composer.js`, `js/features.js`, `js/i18n.js`):* `overscroll-behavior-x: none/contain` contra gestos Back/Forward acidentais, removido `scroll-snap-type: x proximity` no desktop (mantido no iPad), barra horizontal mais legível no hover e setas laterais flutuantes em *liquid glass* (`bottom: 24px`).
+  - *Site GitHub Pages (`docs/index.html`):* removidos os 3 vídeos antigos (`demo-*.mp4`, `~2.9 MB`) e substituídos por 3 mockups HTML/CSS interativos instantâneos em PT/EN (Deck, Coluna Única e iPhone PWA).
 
 ---
 
